@@ -21,11 +21,15 @@ $hb_dir   = HB_SEED_DIR;
 $hb_live  = 'production' === wp_get_environment_type();
 
 function hb_log( $t ) {
-	WP_CLI::log( '  ' . $t );
+	if ( class_exists( 'WP_CLI' ) ) {
+		WP_CLI::log( '  ' . $t );
+	} else {
+		echo '  ' . $t . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
 }
 
 /* ---------------------------------------------------------------- Allgemein */
-if ( in_array( get_option( 'blogname' ), array( '', 'WordPress', 'Mein Blog' ), true ) ) {
+if ( in_array( get_option( 'blogname' ), array( '', 'WordPress', 'Mein Blog', 'My WordPress Website', 'Meine WordPress-Website' ), true ) ) {
 	update_option( 'blogname', 'Hangboard Manufaktur' );
 }
 if ( in_array( get_option( 'blogdescription' ), array( '', 'Eine weitere WordPress-Website', 'Just another WordPress site' ), true ) ) {
@@ -455,4 +459,4 @@ hb_menue_anlegen( 'Footer Shop', 'footer_shop', array( array( 'Konfigurator', $k
 hb_menue_anlegen( 'Footer Info', 'footer_info', array( array( 'Werkstatt & Über uns', $ids['ueber-uns'] ), array( 'Häufige Fragen', $ids['faq'] ), array( 'Ratgeber', $ids['ratgeber'] ), array( 'Kontakt', $ids['kontakt'] ), array( 'Versand & Zahlung', $ids['versand-und-zahlung'] ) ) );
 hb_menue_anlegen( 'Footer Rechtliches', 'footer_recht', array( array( 'Impressum', $ids['impressum'] ), array( 'Datenschutz', $ids['datenschutz'] ), array( 'AGB', $ids['agb'] ), array( 'Widerrufsbelehrung', $ids['widerruf'] ), array( 'Barrierefreiheit', $ids['barrierefreiheit'] ) ) );
 
-WP_CLI::success( 'Shop eingerichtet. Startseite: ' . home_url( '/' ) . ' · Konfigurator: ' . get_permalink( $k ) );
+hb_log( 'Fertig: Shop eingerichtet. Startseite: ' . home_url( '/' ) . ' · Konfigurator: ' . get_permalink( $k ) );

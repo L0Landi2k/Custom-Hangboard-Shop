@@ -1,0 +1,66 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Hangboard-Shop",
+    "description": "WooCommerce-Shop mit 3D-Konfigurator und Beispieldaten zum Testen im Browser.",
+    "author": "L0Landi2k"
+  },
+  "landingPage": "/",
+  "preferredVersions": { "php": "8.3", "wp": "latest" },
+  "features": { "networking": true },
+  "login": true,
+  "steps": [
+    { "step": "defineWpConfigConsts", "consts": { "WP_ENVIRONMENT_TYPE": "staging" } },
+    { "step": "setSiteLanguage", "language": "de_DE" },
+    {
+      "step": "installPlugin",
+      "pluginData": { "resource": "wordpress.org/plugins", "slug": "woocommerce" },
+      "options": { "activate": true }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
+        "ref": "claude/project-thread-1w8dmh",
+        "refType": "branch",
+        "path": "wp-content/themes/hangboard"
+      },
+      "options": { "activate": true, "targetFolderName": "hangboard" }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
+        "ref": "claude/project-thread-1w8dmh",
+        "refType": "branch",
+        "path": "wp-content/plugins/hangboard-shop"
+      },
+      "options": { "activate": true, "targetFolderName": "hangboard-shop" }
+    },
+    {
+      "step": "writeFiles",
+      "writeToPath": "/wordpress/hb-setup",
+      "filesTree": {
+        "resource": "git:directory",
+        "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
+        "ref": "claude/project-thread-1w8dmh",
+        "refType": "branch",
+        "path": "setup"
+      }
+    },
+    {
+      "step": "writeFiles",
+      "writeToPath": "/wordpress/hb-playground",
+      "filesTree": {
+        "resource": "git:directory",
+        "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
+        "ref": "claude/project-thread-1w8dmh",
+        "refType": "branch",
+        "path": "playground"
+      }
+    },
+    { "step": "runPHP", "code": "<?php require '/wordpress/hb-playground/seed-playground.php';" }
+  ]
+}

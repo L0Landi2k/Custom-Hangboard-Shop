@@ -8,6 +8,12 @@ direkter Erzeugung der NC-HOPS-Fräsprogramme (`.hop`) für die Holz-Her Evoluti
 
 ## Im Browser testen (ohne Installation)
 
+**Schnell, ohne Konto:** [Shop in WordPress Playground öffnen](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/L0Landi2k/Custom-Hangboard-Shop/claude/project-thread-1w8dmh/playground/blueprint.json)
+Läuft komplett im eigenen Browser (1–2 Minuten Aufbau), kostet nichts und verschwindet beim Schließen des Tabs.
+Bestellungen, .hop-Download und Backend funktionieren; Mails werden nicht verschickt. Backend-Login: `admin` / `password`.
+
+**Dauerhafter, mit Mails:** GitHub Codespaces (verbraucht Codespaces-Kontingent):
+
 [![In GitHub Codespaces öffnen](https://github.com/codespaces/badge.svg)](https://codespaces.new/L0Landi2k/Custom-Hangboard-Shop)
 
 Ein Klick baut den kompletten Shop mit Beispieldaten in einem GitHub Codespace auf (ca. 3–5 Minuten).
