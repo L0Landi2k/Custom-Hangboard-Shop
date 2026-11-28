@@ -46,8 +46,8 @@ fs.mkdirSync(OUT, { recursive: true });
   const schraeg = { x: -0.42, y: 0.22, z: 1, zoom: 1.0 };
   await board("classic", "Buche", "hero-classic.png", schraeg, [1400, 900]);
   await board("classic", "Buche", "hangboard-classic.png", { x: -0.3, y: 0.18, z: 1, zoom: 1.0 }, [1200, 900]);
-  await board("kompakt", "Esche", "hangboard-kompakt.png", { x: 0.35, y: 0.2, z: 1, zoom: 1.0 }, [1200, 900]);
-  await board("pro", "Ahorn", "hangboard-pro.png", { x: -0.3, y: 0.15, z: 1, zoom: 1.0 }, [1200, 900]);
+  await board("kompakt", "Esche", "hangboard-kompakt.png", { x: 0.35, y: 0.2, z: 1, zoom: 1.25 }, [1200, 900]);
+  await board("pro", "Ahorn", "hangboard-pro.png", { x: -0.3, y: 0.15, z: 1, zoom: 1.2 }, [1200, 900]);
   await board("pro", "Buche", "hangboard-detail.png", { x: -0.55, y: 0.35, z: 1, zoom: 0.45, ziel: [-150, 30, 0] }, [1200, 1000]);
 
   // Holzoberflaechen aus derselben Textur wie in der 3D-Ansicht

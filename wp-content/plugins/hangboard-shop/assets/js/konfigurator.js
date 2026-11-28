@@ -397,9 +397,16 @@
     else { griffEditor(); }
     renderStatus(); renderSumme();
     $("[data-feld-zustand]").value = JSON.stringify(Core.kompakt(S));
-    if (ansicht === "3d" && drei) drei.aktualisiere(S, CFG);
+    if (ansicht === "3d" && drei) dreiSpaeter();
     if (D.admin) adminJson();
     speichern();
+  }
+
+  /* 3D neu aufbauen, aber hoechstens alle 150 ms (das Ausfraesen der Griffe kostet Rechenzeit) */
+  var dreiTimer = null;
+  function dreiSpaeter() {
+    if (dreiTimer) return;
+    dreiTimer = setTimeout(function () { dreiTimer = null; if (drei && ansicht === "3d") drei.aktualisiere(S, CFG); }, 150);
   }
 
   /* Ansicht 2D/3D */
