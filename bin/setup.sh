@@ -35,6 +35,11 @@ if ! wp core is-installed >/dev/null 2>&1; then
   wp core install --url="$WP_URL" --title="Hangboard Manufaktur" --admin_user="$ADMIN_USER" --admin_password="$ADMIN_PASSWORD" --admin_email="$ADMIN_EMAIL" --skip-email
 fi
 
+# Adresse nachziehen, falls sich WP_URL geändert hat (z. B. in GitHub Codespaces)
+if [ "$(wp option get home 2>/dev/null)" != "$WP_URL" ]; then
+  wp option update home "$WP_URL" >/dev/null && wp option update siteurl "$WP_URL" >/dev/null && echo "  Adresse: $WP_URL"
+fi
+
 info "Sprache Deutsch"
 wp language core install de_DE --activate >/dev/null 2>&1 || warn "Deutsches Sprachpaket nicht geladen (keine Verbindung zu wordpress.org?). Später unter Dashboard → Aktualisierungen nachholen."
 

@@ -1,4 +1,5 @@
 /* Hangboard-Konfigurator. Farben/Schriften kommen vom Theme (--hb-*), sonst gelten die Fallbacks. */
+.hbk [hidden] { display: none !important; }
 .hbk {
   --k-ink: var(--hb-ink, #16140f);
   --k-paper: var(--hb-paper, #f6f2ea);

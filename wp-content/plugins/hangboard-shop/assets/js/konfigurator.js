@@ -406,7 +406,7 @@
   function setzeAnsicht(a) {
     ansicht = a;
     $$("[data-ansicht]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.ansicht === a)); });
-    svg.hidden = a !== "2d"; $("[data-3d]").hidden = a !== "3d";
+    svg.toggleAttribute("hidden", a !== "2d"); $("[data-3d]").hidden = a !== "3d";
     if (a === "3d") lade3d();
   }
   $$("[data-ansicht]").forEach(function (b) { b.addEventListener("click", function () { setzeAnsicht(b.dataset.ansicht); }); });

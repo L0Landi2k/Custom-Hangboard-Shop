@@ -38,7 +38,7 @@ $haupt   = array( hb_konfigurator_url() => 'Konfigurator' ) + array_slice( $haup
 		</nav>
 		<div class="hb-kopf__aktionen">
 			<?php if ( function_exists( 'wc_get_page_permalink' ) ) : ?>
-				<a class="hb-kopf__icon" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>" aria-label="Mein Konto"><?php echo hb_icon( 'konto' ); // phpcs:ignore ?></a>
+				<a class="hb-kopf__icon hb-kopf__konto" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>" aria-label="Mein Konto"><?php echo hb_icon( 'konto' ); // phpcs:ignore ?></a>
 			<?php endif; ?>
 			<?php hb_warenkorb_link(); ?>
 			<a class="hb-button hb-button--klein hb-kopf__cta" href="<?php echo esc_url( hb_konfigurator_url() ); ?>">Jetzt gestalten</a>

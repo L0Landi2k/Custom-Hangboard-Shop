@@ -6,6 +6,15 @@ direkter Erzeugung der NC-HOPS-Fräsprogramme (`.hop`) für die Holz-Her Evoluti
 
 > Markenname „Hangboard Manufaktur“, Preise, Bankdaten und Rechtstexte sind **Platzhalter**.
 
+## Im Browser testen (ohne Installation)
+
+[![In GitHub Codespaces öffnen](https://github.com/codespaces/badge.svg)](https://codespaces.new/L0Landi2k/Custom-Hangboard-Shop)
+
+Ein Klick baut den kompletten Shop mit Beispieldaten in einem GitHub Codespace auf (ca. 3–5 Minuten).
+Danach öffnet sich der Shop im Browser, Login `admin` / `admin`. Die Mails liegen im Reiter *PORTS* unter Port 8025.
+Für private Konten sind 60 Stunden im Monat kostenlos. Codespace nach dem Testen unter
+github.com/codespaces stoppen oder löschen.
+
 ## Schnellstart (lokal)
 
 Voraussetzung: Docker Desktop (Windows/Mac) bzw. Docker + Compose (Linux).
