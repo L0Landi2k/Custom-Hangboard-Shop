@@ -1,0 +1,12 @@
+{
+  "name": "hangboard-konfigurator-3d",
+  "private": true,
+  "description": "Baut assets/js/konfigurator-3d.js (three.js, nur benoetigte Teile, minifiziert). Ergebnis ist eingecheckt; Bauen nur noetig, wenn src/ geaendert wird.",
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --minify --target=es2019 --legal-comments=eof --outfile=../../wp-content/plugins/hangboard-shop/assets/js/konfigurator-3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "three": "0.187.0"
+  }
+}

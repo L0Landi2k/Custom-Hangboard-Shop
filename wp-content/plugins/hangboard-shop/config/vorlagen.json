@@ -1,0 +1,75 @@
+[
+  {
+    "key": "classic",
+    "titel": "Classic 600",
+    "untertitel": "Der Allrounder für zu Hause",
+    "text": "Drei Leisten, Zwei- und Dreifingertaschen, Mono und eine gerundete Griffkante zum Aufwärmen.",
+    "zustand": {
+      "brett": {"laenge_x": 600, "hoehe_y": 180, "dicke_z": 35, "material": "Buche"},
+      "griffkante": true,
+      "elemente": [
+        {"name": "Leiste 4F links", "x": 150, "y": 125, "breite": 110, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Leiste 10mm", "x": 300, "y": 125, "breite": 110, "hoehe": 25, "tiefe": 10, "eckradius": 7},
+        {"name": "Leiste 4F rechts", "x": 450, "y": 125, "breite": 110, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Tasche 3F links", "x": 110, "y": 72, "breite": 80, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Tasche 2F links", "x": 210, "y": 72, "breite": 55, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Mono", "x": 300, "y": 72, "breite": 28, "hoehe": 28, "tiefe": 15, "eckradius": 8},
+        {"name": "Tasche 2F rechts", "x": 390, "y": 72, "breite": 55, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Tasche 3F rechts", "x": 490, "y": 72, "breite": 80, "hoehe": 30, "tiefe": 20, "eckradius": 8}
+      ]
+    }
+  },
+  {
+    "key": "kompakt",
+    "titel": "Kompakt 450",
+    "untertitel": "Klein, leicht, auch für den Türrahmen",
+    "text": "Zwei Vierfinger-Leisten, zwei Dreifingertaschen und Mono. Passt über fast jede Tür.",
+    "zustand": {
+      "brett": {"laenge_x": 450, "hoehe_y": 150, "dicke_z": 30, "material": "Esche"},
+      "griffkante": true,
+      "elemente": [
+        {"name": "Leiste 4F links", "x": 120, "y": 110, "breite": 110, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Leiste 4F rechts", "x": 330, "y": 110, "breite": 110, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Tasche 3F links", "x": 95, "y": 70, "breite": 80, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Mono", "x": 225, "y": 70, "breite": 28, "hoehe": 28, "tiefe": 15, "eckradius": 8},
+        {"name": "Tasche 3F rechts", "x": 355, "y": 70, "breite": 80, "hoehe": 30, "tiefe": 20, "eckradius": 8}
+      ]
+    }
+  },
+  {
+    "key": "pro",
+    "titel": "Pro 750",
+    "untertitel": "Für ambitioniertes Fingertraining",
+    "text": "Abgestufte Leisten von 20 bis 10 mm, Taschen in drei Tiefen, Henkel zum Aufwärmen.",
+    "zustand": {
+      "brett": {"laenge_x": 750, "hoehe_y": 220, "dicke_z": 40, "material": "Ahorn"},
+      "griffkante": true,
+      "elemente": [
+        {"name": "Henkel links", "x": 95, "y": 160, "breite": 120, "hoehe": 40, "tiefe": 24, "eckradius": 12},
+        {"name": "Leiste 20mm", "x": 255, "y": 165, "breite": 140, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Leiste 15mm", "x": 420, "y": 165, "breite": 140, "hoehe": 30, "tiefe": 15, "eckradius": 8},
+        {"name": "Henkel rechts", "x": 655, "y": 160, "breite": 120, "hoehe": 40, "tiefe": 24, "eckradius": 12},
+        {"name": "Leiste 10mm links", "x": 150, "y": 112, "breite": 110, "hoehe": 25, "tiefe": 10, "eckradius": 7},
+        {"name": "Leiste 12mm", "x": 375, "y": 112, "breite": 140, "hoehe": 25, "tiefe": 12, "eckradius": 7},
+        {"name": "Leiste 10mm rechts", "x": 600, "y": 112, "breite": 110, "hoehe": 25, "tiefe": 10, "eckradius": 7},
+        {"name": "Tasche 3F links", "x": 90, "y": 67, "breite": 80, "hoehe": 30, "tiefe": 20, "eckradius": 8},
+        {"name": "Tasche 2F links", "x": 200, "y": 67, "breite": 55, "hoehe": 30, "tiefe": 15, "eckradius": 8},
+        {"name": "Mono links", "x": 300, "y": 67, "breite": 28, "hoehe": 28, "tiefe": 20, "eckradius": 8},
+        {"name": "Mono rechts", "x": 450, "y": 67, "breite": 28, "hoehe": 28, "tiefe": 20, "eckradius": 8},
+        {"name": "Tasche 2F rechts", "x": 550, "y": 67, "breite": 55, "hoehe": 30, "tiefe": 15, "eckradius": 8},
+        {"name": "Tasche 3F rechts", "x": 660, "y": 67, "breite": 80, "hoehe": 30, "tiefe": 20, "eckradius": 8}
+      ]
+    }
+  },
+  {
+    "key": "leer",
+    "titel": "Freie Gestaltung",
+    "untertitel": "Leeres Brett, deine Regeln",
+    "text": "Starte mit einem leeren Brett und setze jeden Griff selbst.",
+    "zustand": {
+      "brett": {"laenge_x": 600, "hoehe_y": 180, "dicke_z": 35, "material": "Buche"},
+      "griffkante": true,
+      "elemente": []
+    }
+  }
+]

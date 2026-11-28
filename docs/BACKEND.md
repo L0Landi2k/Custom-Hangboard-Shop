@@ -1,0 +1,64 @@
+# Bedienung im Backend
+
+Alles Hangboard-Spezifische liegt unter **WooCommerce → Hangboard**.
+
+## Preise (Reiter „Preise“)
+
+Preis = Grundpreis + Holzaufschlag + je Griff + Aufschlag für tiefe Griffe + Griffkante,
+aufgerundet auf ,90 €. Alle Werte sind Platzhalter. Änderungen gelten sofort im Konfigurator
+**und** auf dem Server. Hier auch: Holzarten (Name, Aufschlag, Farbe), maximale Griffanzahl,
+Lieferzeittext.
+
+## Fertigung (Reiter „Fertigung“)
+
+Die Werkzeugtabelle als JSON: Werkzeugnummern, Durchmesser, Drehzahl, Vorschub, Zustellung,
+Mindestabstände, Spannzone. Daraus leitet sich ab, **was der Konfigurator zulässt**
+(z. B. kleinster Eckradius = Radius des kleinsten Fräsers).
+
+- Beim Speichern wird geprüft, ob alles gültig ist. Ungültiges wird nicht übernommen.
+- „Auf Standard zurücksetzen“ lädt `config/werkzeuge.json` aus dem Plugin.
+- Werkzeugnummern sind noch fiktiv (101–104, 201). Bitte an die echte Maschine anpassen.
+
+## Marketing (Reiter „Marketing“)
+
+GA4-ID, Meta-Pixel-ID, Newsletter-Shortcode. Siehe [MARKETING-SEO.md](MARKETING-SEO.md).
+
+## Firma (Reiter „Firma“)
+
+Firmenname, Anschrift, Telefon, E-Mail, USt-IdNr. Diese Daten erscheinen automatisch im
+Impressum, im Footer und in den Suchmaschinen-Daten.
+
+## Bestellungen bearbeiten
+
+1. WooCommerce → Bestellungen. Spalte **Fertigung** zeigt, ob eine Bestellung Hangboards enthält.
+2. Bestellung öffnen → Box **Hangboard-Fertigung**: Maße, Griffliste, Prüfergebnis,
+   Downloads `.hop`, `.json`, Vorschau.
+3. Mehrere Bestellungen: anhaken → Aktion **Fertigungsdateien herunterladen (ZIP)**.
+   Das ZIP enthält pro Position einen Ordner plus `Fertigungsliste.csv`.
+4. Programmname: `HB-<Bestellnummer>-<Position>`.
+5. In HOPS öffnen, **simulieren**, erst dann fräsen.
+
+## Konfigurator-Produkt
+
+Das Produkt „Dein Hangboard“ hat das Häkchen **„Hangboard-Konfigurator“** (Reiter Allgemein).
+Text, Bilder und SEO-Angaben normal im Produkt pflegen. Der Preis im Produkt ist nur der
+„ab“-Preis für Übersichten, der echte Preis kommt aus dem Konfigurator.
+
+## Vorlagen
+
+Die Startbretter (Classic, Kompakt, Pro, Leer) stehen in `config/vorlagen.json` im Plugin.
+Jede Vorlage lässt sich auch direkt verlinken: `/konfigurator/?vorlage=pro`.
+
+## Seiten und Inhalte
+
+Alle Seiten sind normale WordPress-Seiten und im Block-Editor änderbar. Die Startseite besteht
+aus Abschnitten (Muster), die man in der Seitenleiste unter „Muster → Hangboard“ wiederfindet.
+Geänderte Seiten werden vom Einrichtungsskript **nicht** überschrieben.
+
+Kurztexte im Kopf (Hinweisleiste) und Fußzeile: Design → Customizer.
+
+## Kundenlinks
+
+Jede Konfiguration lässt sich als Link teilen („Link teilen“ im Konfigurator). In der
+Bestellung gibt es „Konfiguration öffnen“, um das Brett im Konfigurator anzusehen.
+Kunden können über „Erneut bestellen“ dasselbe Brett noch einmal kaufen.

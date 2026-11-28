@@ -1,0 +1,329 @@
+<?php
+/**
+ * Konfiguration: Kundenzustand pruefen, in Generator-Bestellung umwandeln, Preis rechnen.
+ *
+ * Reine Logik ohne WordPress-Aufrufe (ausser in den mit "wp" markierten Helfern),
+ * damit sie im Paritaetstest per PHP-CLI laufen kann.
+ *
+ * @package HangboardShop
+ */
+
+defined( 'ABSPATH' ) || defined( 'HBS_CLI' ) || exit;
+
+class HBS_Konfiguration {
+
+	const EPS = 1e-9;
+
+	/** Standardwerte aller Einstellungen. Preise sind PLATZHALTER bis zur Vollkostenkalkulation. */
+	public static function standard_einstellungen() {
+		return array(
+			'preise'          => array(
+				'grund'         => 39,
+				'je_griff'      => 6,
+				'je_griff_tief' => 2,
+				'tief_ab'       => 20,
+				'griffkante'    => 9,
+			),
+			'materialien'     => array(
+				array( 'name' => 'Buche', 'satz' => 12, 'farbe' => '#d9b68a', 'text' => 'Hart, fein, klassisch hell. Unser Standard.' ),
+				array( 'name' => 'Esche', 'satz' => 14, 'farbe' => '#e2cba3', 'text' => 'Zäh und elastisch, lebhafte Maserung.' ),
+				array( 'name' => 'Ahorn', 'satz' => 17, 'farbe' => '#efdcbc', 'text' => 'Sehr hell, sehr glatte Oberfläche.' ),
+			),
+			'max_griffe'      => 24,
+			'ui_max_hoehe'    => 400,
+			'lieferzeit'      => 'Gefertigt in 7–10 Werktagen',
+			'werkzeuge_json'  => '',
+			'ga4_id'          => '',
+			'meta_pixel_id'   => '',
+			'newsletter_code' => '',
+			'firma'           => '',
+			'strasse'         => '',
+			'plz_ort'         => '',
+			'telefon'         => '',
+			'email'           => '',
+			'instagram'       => '',
+			'youtube'         => '',
+			'produkt_id'      => 0,
+		);
+	}
+
+	/** Werkzeug-/Maschinenkonfiguration (werkzeuge.json oder Ueberschreibung aus den Einstellungen). */
+	public static function werkzeug_cfg( array $einst = array() ) {
+		if ( ! empty( $einst['werkzeuge_json'] ) ) {
+			$cfg = json_decode( $einst['werkzeuge_json'], true );
+			if ( is_array( $cfg ) && self::werkzeug_cfg_gueltig( $cfg ) ) {
+				return $cfg;
+			}
+		}
+		return json_decode( file_get_contents( dirname( __DIR__ ) . '/config/werkzeuge.json' ), true );
+	}
+
+	/** Minimalpruefung, damit eine kaputte Einstellung den Shop nicht lahmlegt. */
+	public static function werkzeug_cfg_gueltig( $cfg ) {
+		if ( ! is_array( $cfg ) ) {
+			return false;
+		}
+		foreach ( array( 'maschine', 'grenzen', 'werkzeuge', 'standard' ) as $k ) {
+			if ( empty( $cfg[ $k ] ) || ! is_array( $cfg[ $k ] ) ) {
+				return false;
+			}
+		}
+		foreach ( array( 'max_spannhoehe_y', 'spannzone_unten_y', 'sicherheitshoehe_z', 'hops_version', 'wzgv', 'werkzeugbefehl' ) as $k ) {
+			if ( ! isset( $cfg['maschine'][ $k ] ) ) {
+				return false;
+			}
+		}
+		foreach ( array( 'brett_x_min', 'brett_x_max', 'brett_y_min', 'brett_z_min', 'brett_z_max', 'min_restboden', 'min_randabstand', 'min_steg' ) as $k ) {
+			if ( ! isset( $cfg['grenzen'][ $k ] ) || ! is_numeric( $cfg['grenzen'][ $k ] ) ) {
+				return false;
+			}
+		}
+		foreach ( $cfg['werkzeuge'] as $wz ) {
+			if ( ! isset( $wz['typ'], $wz['vorschub'], $wz['eintauch'], $wz['austauch'], $wz['drehzahl'], $wz['durchmesser'] ) ) {
+				return false;
+			}
+			if ( 'schaft' === $wz['typ'] && ! isset( $wz['schneidenlaenge'], $wz['max_zustellung'], $wz['ueberlappung'], $wz['rampenwinkel'] ) ) {
+				return false;
+			}
+			if ( 'radius' === $wz['typ'] && ! isset( $wz['radius'], $wz['spitzen_durchmesser'], $wz['vorschnitt'] ) ) {
+				return false;
+			}
+		}
+		$t = self::taschen_werkzeuge( $cfg );
+		return ! empty( $t ) && isset( $cfg['standard']['griffkante'], $cfg['werkzeuge'][ $cfg['standard']['griffkante'] ] );
+	}
+
+	/** Reihenfolge der automatischen Werkzeugwahl: Standard-Taschenfraeser zuerst, dann kleinere Durchmesser. */
+	public static function taschen_werkzeuge( array $cfg ) {
+		$liste = array();
+		foreach ( $cfg['werkzeuge'] as $nr => $wz ) {
+			if ( 'schaft' === $wz['typ'] ) {
+				$liste[ (string) $nr ] = $wz['durchmesser'];
+			}
+		}
+		$std = isset( $cfg['standard']['tasche'] ) ? (string) $cfg['standard']['tasche'] : '';
+		if ( ! isset( $liste[ $std ] ) ) {
+			return array_keys( $liste );
+		}
+		$rest = array_filter(
+			$liste,
+			function ( $d ) use ( $liste, $std ) {
+				return $d < $liste[ $std ];
+			}
+		);
+		arsort( $rest );
+		return array_merge( array( $std ), array_map( 'strval', array_keys( $rest ) ) );
+	}
+
+	/** Daten fuer das JavaScript (CFG in konfigurator-core.js). */
+	public static function js_cfg( array $einst ) {
+		$cfg = self::werkzeug_cfg( $einst );
+		$wz  = array();
+		foreach ( $cfg['werkzeuge'] as $nr => $w ) {
+			$wz[ (string) $nr ] = array(
+				'typ'             => $w['typ'],
+				'durchmesser'     => $w['durchmesser'],
+				'schneidenlaenge' => isset( $w['schneidenlaenge'] ) ? $w['schneidenlaenge'] : 0,
+				'radius'          => isset( $w['radius'] ) ? $w['radius'] : 0,
+			);
+		}
+		return array(
+			'maschine'           => array(
+				'max_spannhoehe_y'  => $cfg['maschine']['max_spannhoehe_y'],
+				'spannzone_unten_y' => $cfg['maschine']['spannzone_unten_y'],
+			),
+			'grenzen'            => $cfg['grenzen'],
+			'werkzeuge'          => $wz,
+			'taschen_werkzeuge'  => self::taschen_werkzeuge( $cfg ),
+			'griffkante_werkzeug' => (string) $cfg['standard']['griffkante'],
+			'preise'             => array_map( 'floatval', $einst['preise'] ),
+			'materialien'        => $einst['materialien'],
+			'ui'                 => array(
+				'max_hoehe_y' => (float) $einst['ui_max_hoehe'],
+				'max_griffe'  => (int) $einst['max_griffe'],
+			),
+		);
+	}
+
+	private static function rnd( $v ) {
+		// Wie Math.round(v*10)/10 in JS (rundet .5 Richtung +unendlich).
+		return floor( $v * 10 + 0.5 ) / 10;
+	}
+
+	private static function box( array $el ) {
+		return array( $el['x'] - $el['breite'] / 2, $el['y'] - $el['hoehe'] / 2, $el['x'] + $el['breite'] / 2, $el['y'] + $el['hoehe'] / 2 );
+	}
+
+	public static function werkzeug_fuer( array $cfg, array $el ) {
+		$liste = self::taschen_werkzeuge( $cfg );
+		foreach ( $liste as $nr ) {
+			$w = $cfg['werkzeuge'][ $nr ];
+			$d = $w['durchmesser'];
+			if ( $el['eckradius'] >= $d / 2 - self::EPS && min( $el['breite'], $el['hoehe'] ) >= $d + 1 && max( $el['breite'], $el['hoehe'] ) >= 2 * $d && $el['tiefe'] <= $w['schneidenlaenge'] - 2 ) {
+				return $nr;
+			}
+		}
+		return $liste[0];
+	}
+
+	/**
+	 * Kundenzustand (JSON-String oder Array) streng einlesen.
+	 *
+	 * @return array{0:?array,1:string[]} [zustand, fehler]
+	 */
+	public static function lies_zustand( $roh, array $einst ) {
+		$d = is_array( $roh ) ? $roh : json_decode( (string) $roh, true );
+		if ( ! is_array( $d ) || ! isset( $d['brett'] ) || ! is_array( $d['brett'] ) || ! isset( $d['elemente'] ) || ! is_array( $d['elemente'] ) ) {
+			return array( null, array( 'Die Konfiguration konnte nicht gelesen werden. Bitte Seite neu laden.' ) );
+		}
+		$fehler = array();
+		$zahl   = function ( $v ) {
+			return ( is_int( $v ) || is_float( $v ) || ( is_string( $v ) && is_numeric( $v ) ) ) && is_finite( (float) $v );
+		};
+		$b = array();
+		foreach ( array( 'laenge_x', 'hoehe_y', 'dicke_z' ) as $k ) {
+			if ( ! isset( $d['brett'][ $k ] ) || ! $zahl( $d['brett'][ $k ] ) ) {
+				return array( null, array( 'Brettmaß fehlt.' ) );
+			}
+			$b[ $k ] = self::rnd( (float) $d['brett'][ $k ] );
+		}
+		$namen         = wp_list_pluck_safe( $einst['materialien'], 'name' );
+		$b['material'] = isset( $d['brett']['material'] ) && is_string( $d['brett']['material'] ) ? $d['brett']['material'] : '';
+		if ( ! in_array( $b['material'], $namen, true ) ) {
+			$fehler[] = 'Bitte eine Holzart wählen.';
+		}
+		$elemente = array_values( $d['elemente'] );
+		if ( count( $elemente ) > (int) $einst['max_griffe'] ) {
+			return array( null, array( 'Maximal ' . (int) $einst['max_griffe'] . ' Griffe pro Brett.' ) );
+		}
+		$els = array();
+		foreach ( $elemente as $i => $e ) {
+			if ( ! is_array( $e ) ) {
+				return array( null, array( 'Griff ' . ( $i + 1 ) . ' ist ungültig.' ) );
+			}
+			$el = array( 'name' => isset( $e['name'] ) && is_scalar( $e['name'] ) ? mb_substr( (string) $e['name'], 0, 40 ) : 'Griff ' . ( $i + 1 ) );
+			foreach ( array( 'x', 'y', 'breite', 'hoehe', 'tiefe', 'eckradius' ) as $k ) {
+				if ( ! isset( $e[ $k ] ) || ! $zahl( $e[ $k ] ) ) {
+					return array( null, array( 'Griff ' . ( $i + 1 ) . ': Maß fehlt.' ) );
+				}
+				$el[ $k ] = self::rnd( (float) $e[ $k ] );
+			}
+			$els[] = $el;
+		}
+		$s = array(
+			'brett'      => $b,
+			'griffkante' => ! empty( $d['griffkante'] ),
+			'elemente'   => $els,
+		);
+		if ( ! $els && ! $s['griffkante'] ) {
+			$fehler[] = 'Das Brett braucht mindestens einen Griff oder die Griffkante.';
+		}
+		$max_y = min( (float) $einst['ui_max_hoehe'], (float) self::werkzeug_cfg( $einst )['maschine']['max_spannhoehe_y'] );
+		if ( $b['hoehe_y'] > $max_y ) {
+			$fehler[] = 'Bretthöhe maximal ' . $max_y . ' mm.';
+		}
+		return array( $s, $fehler );
+	}
+
+	/** Bestellung im Generator-Schema (Werkzeugwahl immer serverseitig). */
+	public static function bestellung( array $s, array $cfg, $nummer = 'HB-ENTWURF' ) {
+		$best = array(
+			'bestellnummer' => HBS_Hops_Generator::ascii_text( $nummer, 30 ) ? HBS_Hops_Generator::ascii_text( $nummer, 30 ) : 'HB-ENTWURF',
+			'brett'         => $s['brett'],
+			'elemente'      => array(),
+		);
+		foreach ( $s['elemente'] as $i => $e ) {
+			$name               = HBS_Hops_Generator::ascii_text( $e['name'] );
+			$best['elemente'][] = array(
+				'typ'       => 'tasche',
+				'name'      => '' !== $name ? $name : 'Griff ' . ( $i + 1 ),
+				'x'         => $e['x'],
+				'y'         => $e['y'],
+				'breite'    => $e['breite'],
+				'hoehe'     => $e['hoehe'],
+				'tiefe'     => $e['tiefe'],
+				'eckradius' => $e['eckradius'],
+				'werkzeug'  => self::werkzeug_fuer( $cfg, $e ),
+			);
+		}
+		if ( $s['griffkante'] ) {
+			$best['elemente'][] = array( 'typ' => 'griffkante', 'name' => 'Griffkante oben', 'werkzeug' => (string) $cfg['standard']['griffkante'] );
+		}
+		return $best;
+	}
+
+	/**
+	 * Vollpruefung: Zustand lesen, Bestellung bauen, kompletten Generator laufen lassen (Stufe 1 + 2).
+	 *
+	 * @return array{ok:bool,fehler:string[],zustand:?array,bestellung:?array}
+	 */
+	public static function pruefe( $roh, array $einst ) {
+		list( $s, $fehler ) = self::lies_zustand( $roh, $einst );
+		if ( null === $s ) {
+			return array( 'ok' => false, 'fehler' => $fehler, 'zustand' => null, 'bestellung' => null );
+		}
+		$cfg  = self::werkzeug_cfg( $einst );
+		$best = self::bestellung( $s, $cfg );
+		if ( $best['elemente'] ) {
+			try {
+				HBS_Hops_Generator::erzeuge( $best, $cfg );
+			} catch ( HBS_Pruef_Fehler $e ) {
+				$fehler = array_merge( $fehler, $e->fehler ? $e->fehler : array( $e->getMessage() ) );
+			}
+		}
+		return array( 'ok' => ! $fehler, 'fehler' => $fehler, 'zustand' => $s, 'bestellung' => $best );
+	}
+
+	/** Preis (brutto) – gleiche Formel wie preis() in konfigurator-core.js. */
+	public static function preis( array $s, array $einst ) {
+		$p    = array_map( 'floatval', $einst['preise'] );
+		$satz = 0.0;
+		foreach ( $einst['materialien'] as $m ) {
+			if ( $m['name'] === $s['brett']['material'] ) {
+				$satz = (float) $m['satz'];
+			}
+		}
+		$flaeche = ( $s['brett']['laenge_x'] / 1000 ) * ( $s['brett']['hoehe_y'] / 1000 );
+		$holz    = $flaeche * $s['brett']['dicke_z'] * $satz;
+		$n       = count( $s['elemente'] );
+		$tief    = 0;
+		foreach ( $s['elemente'] as $e ) {
+			if ( $e['tiefe'] >= $p['tief_ab'] ) {
+				++$tief;
+			}
+		}
+		$summe = 0.0;
+		$summe += $p['grund'];
+		$summe += $holz;
+		$summe += $n * $p['je_griff'] + $tief * $p['je_griff_tief'];
+		if ( $s['griffkante'] ) {
+			$summe += $p['griffkante'];
+		}
+		return ceil( $summe ) - 0.1;
+	}
+
+	/** Kurzbeschreibung fuer Warenkorb, Bestellung, E-Mail. */
+	public static function zusammenfassung( array $s ) {
+		$f = function ( $v ) {
+			return str_replace( '.', ',', rtrim( rtrim( sprintf( '%.1f', $v ), '0' ), '.' ) );
+		};
+		$n = count( $s['elemente'] );
+		return array(
+			'Maße'       => $f( $s['brett']['laenge_x'] ) . ' × ' . $f( $s['brett']['hoehe_y'] ) . ' × ' . $f( $s['brett']['dicke_z'] ) . ' mm',
+			'Holz'       => $s['brett']['material'],
+			'Griffe'     => $n . ' ' . ( 1 === $n ? 'Griff' : 'Griffe' ),
+			'Griffkante' => $s['griffkante'] ? 'gerundet (R10)' : 'ohne',
+		);
+	}
+}
+
+/** wp_list_pluck ohne WordPress (fuer CLI-Tests). */
+function wp_list_pluck_safe( $liste, $feld ) {
+	$out = array();
+	foreach ( (array) $liste as $x ) {
+		if ( is_array( $x ) && isset( $x[ $feld ] ) ) {
+			$out[] = $x[ $feld ];
+		}
+	}
+	return $out;
+}
