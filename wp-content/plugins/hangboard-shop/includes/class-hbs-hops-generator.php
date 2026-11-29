@@ -173,6 +173,17 @@ class HBS_Hops_Generator {
 		}
 		$taschen = array();
 		$kanten  = array();
+		$rand_nr = null;
+		$rwz     = null;
+		if ( isset( $best['taschenrand'] ) ) {
+			$rand_nr = is_scalar( $best['taschenrand'] ) ? (string) $best['taschenrand'] : '';
+			$rwz     = isset( $cfg['werkzeuge'][ $rand_nr ] ) ? $cfg['werkzeuge'][ $rand_nr ] : null;
+			if ( null === $rwz || ! isset( $rwz['typ'] ) || 'radius' !== $rwz['typ'] ) {
+				$fehler[] = sprintf( 'Taschenrand: Werkzeug %s ist kein Abrundfräser der Werkzeugliste', $rand_nr );
+				$rwz      = null;
+			}
+		}
+		$r_rand = $rwz ? (float) $rwz['radius'] : 0.0;
 		foreach ( $best['elemente'] as $i => &$el ) {
 			if ( ! is_array( $el ) ) {
 				throw new HBS_Pruef_Fehler( 'Element ' . ( $i + 1 ) . ' ist ungültig' );
@@ -256,7 +267,19 @@ class HBS_Hops_Generator {
 				$x1   = $el['x'] + $el['breite'] / 2;
 				$y0   = $el['y'] - $el['hoehe'] / 2;
 				$y1   = $el['y'] + $el['hoehe'] / 2;
-				$rand = $g['min_randabstand'];
+				$rand = max( $g['min_randabstand'], $r_rand );
+				if ( $rwz ) {
+					$c   = $rwz['spitzen_durchmesser'] / 2.0;
+					$ry0 = $keil > 0 ? $y0 + $r_rand * self::tan_grad( $el['sloper'] ) : $y0;
+					if ( $el['tiefe'] < $r_rand - 1e-9 ) {
+						$fehler[] = sprintf( '%s: zu flach für Taschenrand R%s (min. %s mm tief)', $ctx, self::g( $r_rand ), self::g( $r_rand ) );
+					}
+					if ( min( $x1 - $x0, $y1 - $ry0 ) < 2 * $c - 1e-9 ) {
+						$fehler[] = sprintf( '%s: zu schmal für den Abrundfräser (min. %s mm)', $ctx, self::g( 2 * $c ) );
+					}
+					$el['_rbox'] = array( $x0, $ry0, $x1, $y1 );
+					$el['_rand'] = $rand_nr;
+				}
 				if ( $x0 < $rand || $x1 > $b['laenge_x'] - $rand ) {
 					$fehler[] = sprintf( '%s: zu nah an linker/rechter Kante (min. %s mm)', $ctx, self::g( $rand ) );
 				}
@@ -304,22 +327,24 @@ class HBS_Hops_Generator {
 		if ( count( $kanten ) > 1 ) {
 			$fehler[] = 'Nur eine Griffkante pro Brett erlaubt';
 		}
-		$nt = count( $taschen );
+		$nt   = count( $taschen );
+		$steg = max( $g['min_steg'], 2 * $r_rand );
 		for ( $i = 0; $i < $nt; $i++ ) {
 			for ( $j = $i + 1; $j < $nt; $j++ ) {
 				$a    = $taschen[ $i ]['_box'];
 				$c    = $taschen[ $j ]['_box'];
 				$abst = max( $c[0] - $a[2], $a[0] - $c[2], $c[1] - $a[3], $a[1] - $c[3] );
-				if ( $abst < $g['min_steg'] ) {
-					$fehler[] = sprintf( '%s / %s: Steg %s mm < %s mm', $taschen[ $i ]['name'], $taschen[ $j ]['name'], str_replace( '.', ',', sprintf( '%.1f', $abst ) ), self::g( $g['min_steg'] ) );
+				if ( $abst < $steg ) {
+					$fehler[] = sprintf( '%s / %s: Steg %s mm < %s mm', $taschen[ $i ]['name'], $taschen[ $j ]['name'], str_replace( '.', ',', sprintf( '%.1f', $abst ) ), self::g( $steg ) );
 				}
 			}
 		}
 		foreach ( $kanten as $k ) {
 			$rk = self::kantenmass( $cfg, $k );
 			foreach ( $taschen as $t ) {
-				if ( $t['_box'][3] > $b['hoehe_y'] - $rk - $g['min_steg'] ) {
-					$fehler[] = sprintf( '%s: zu nah an der Griffkante (%s + Steg %s mm)', $t['name'], self::g( $rk ), self::g( $g['min_steg'] ) );
+				$st = max( $g['min_steg'], $r_rand );
+				if ( $t['_box'][3] > $b['hoehe_y'] - $rk - $st ) {
+					$fehler[] = sprintf( '%s: zu nah an der Griffkante (%s + Steg %s mm)', $t['name'], self::g( $rk ), self::g( $st ) );
 				}
 			}
 		}
@@ -562,6 +587,28 @@ class HBS_Hops_Generator {
 		}
 	}
 
+	/**
+	 * Vorderkante rund um die Tasche mit dem Abrundfraeser runden (siehe Python fraese_taschenrand).
+	 */
+	private static function fraese_taschenrand( HBS_Hops_Programm $p, array $el, array $wz ) {
+		list( $x0, $y0, $x1, $y1 ) = $el['_rbox'];
+		$c  = $wz['spitzen_durchmesser'] / 2.0;
+		$cx = ( $x0 + $x1 ) / 2.0;
+		$cy = ( $y0 + $y1 ) / 2.0;
+		$z  = -$wz['radius'];
+		$vs = $wz['vorschnitt'];
+		foreach ( ( $vs > 0 ? array( $vs, 0.0 ) : array( 0.0 ) ) as $v ) {
+			$a  = max( ( $x1 - $x0 ) / 2.0 - $c - $v, 0.0 );
+			$bb = max( ( $y1 - $y0 ) / 2.0 - $c - $v, 0.0 );
+			$cc = min( max( $el['eckradius'] - $c - $v, 0.0 ), $a, $bb );
+			$p->sp( $cx, $cy + $bb, $p->sicher_z );
+			self::schleife( $p, $cx, $cy, $a, $bb, $cc, $z );
+			$p->g01( $p->pos[0], $p->pos[1], $p->sicher_z );
+			$p->ep();
+		}
+		return $vs > 0 ? 2 : 1;
+	}
+
 	/** Stufe 2: unabhaengige Pruefung auf den erzeugten Bewegungen. */
 	private static function pruefe_ergebnis( HBS_Hops_Programm $p, array $b, array $taschen, array $kanten, array $cfg ) {
 		$fehler    = array();
@@ -614,6 +661,26 @@ class HBS_Hops_Generator {
 				}
 				if ( $z < -$t['tiefe'] - 1e-6 ) {
 					$fehler[] = sprintf( '%s: tiefer als bestellt', $op );
+				}
+			}
+		}
+		foreach ( $taschen as $t ) {
+			if ( ! isset( $t['_rand'] ) ) {
+				continue;
+			}
+			$wz                        = $cfg['werkzeuge'][ $t['_rand'] ];
+			$c                         = $wz['spitzen_durchmesser'] / 2.0;
+			list( $x0, $y0, $x1, $y1 ) = $t['_rbox'];
+			foreach ( $p->bewegungen as $bw ) {
+				list( $op, $x, $y, $z ) = $bw;
+				if ( $op !== $t['name'] . ' Rand' || $z >= 0 ) {
+					continue;
+				}
+				if ( $x - $c < $x0 - 1e-3 || $x + $c > $x1 + 1e-3 || $y - $c < $y0 - 1e-3 || $y + $c > $y1 + 1e-3 ) {
+					$fehler[] = sprintf( '%s: Spitze verlässt Tasche bei X%.3f Y%.3f', $op, $x, $y );
+				}
+				if ( $z < -$wz['radius'] - 1e-6 || $z < -$t['tiefe'] - 1e-6 ) {
+					$fehler[] = sprintf( '%s: zu tief', $op );
 				}
 			}
 		}
@@ -734,16 +801,32 @@ class HBS_Hops_Generator {
 		foreach ( $sl as $e ) {
 			$schritte[] = array( 'sloper', $e, $e['sloper_werkzeug'] );
 		}
+		// Werkzeugwechsel sparen: V-Oberkante direkt nach den Slopern, runde Oberkante direkt
+		// nach dem Taschenrand (gleicher Fraeser = kein Wechsel).
 		foreach ( $kanten as $e ) {
-			$schritte[] = array( 'kante', $e, $e['werkzeug'] );
+			if ( 'v' === $cfg['werkzeuge'][ $e['werkzeug'] ]['typ'] ) {
+				$schritte[] = array( 'kante', $e, $e['werkzeug'] );
+			}
+		}
+		foreach ( $taschen as $e ) {
+			if ( isset( $e['_rand'] ) ) {
+				$schritte[] = array( 'rand', $e, $e['_rand'] );
+			}
+		}
+		foreach ( $kanten as $e ) {
+			if ( 'v' !== $cfg['werkzeuge'][ $e['werkzeug'] ]['typ'] ) {
+				$schritte[] = array( 'kante', $e, $e['werkzeug'] );
+			}
 		}
 		$aktuelles = null;
+		$wechsel   = array();
 		foreach ( $schritte as $schritt ) {
 			list( $art, $el, $nr ) = $schritt;
 			$wz = $cfg['werkzeuge'][ $nr ];
 			if ( $nr !== $aktuelles ) {
 				$p->werkzeug( $m['werkzeugbefehl'], $nr, $wz );
 				$aktuelles = $nr;
+				$wechsel[] = $nr;
 			}
 			$p->op = $el['name'];
 			if ( 'tasche' === $art ) {
@@ -757,6 +840,10 @@ class HBS_Hops_Generator {
 					'%s: Tasche %s×%s T%s R%s mit WZ %s, %d Zustellungen, %d Bahnen je Ebene',
 					$el['name'], self::g( $el['breite'] ), self::g( $el['hoehe'] ), self::g( $el['tiefe'] ), self::g( $el['eckradius'] ), $nr, $n_z, $n_b
 				);
+			} elseif ( 'rand' === $art ) {
+				$p->op     = $el['name'] . ' Rand';
+				$n         = self::fraese_taschenrand( $p, $el, $wz );
+				$bericht[] = sprintf( '%s: Taschenrand R%s mit WZ %s, %s', $el['name'], self::g( $wz['radius'] ), $nr, $n > 1 ? 'Vor- + Fertigschnitt' : '1 Schnitt' );
 			} elseif ( 'sloper' === $art ) {
 				$p->op     = $el['name'] . ' Sloper';
 				$n_z       = self::fraese_sloper( $p, $el, $wz );
@@ -772,6 +859,7 @@ class HBS_Hops_Generator {
 				);
 			}
 		}
+		$bericht[] = sprintf( 'Werkzeuge: %d (%s), also %d Wechsel nach dem ersten Einwechseln', count( $wechsel ), implode( ', ', $wechsel ), count( $wechsel ) - 1 );
 		self::pruefe_ergebnis( $p, $b, $taschen, $kanten, $cfg );
 		list( $kz, $name ) = self::kopf( $best, $b, $cfg );
 		$text              = implode( "\r\n", array_merge( $kz, $p->zeilen ) ) . "\r\n";
@@ -812,6 +900,10 @@ class HBS_Hops_Generator {
 		$o[]  = sprintf( '<text x="%g" y="%g">0/0</text>', $fx( 0 ) - 18, $fy( 0 ) + 12 );
 		foreach ( $erg['taschen'] as $t ) {
 			list( $x0, $y0, $x1, $y1 ) = $t['_box'];
+			if ( isset( $t['_rand'] ) ) {
+				$rr  = $cfg['werkzeuge'][ $t['_rand'] ]['radius'];
+				$o[] = sprintf( '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#e2c9a0" stroke="none"/>', $fx( $x0 - $rr ), $fy( $y1 + $rr ), ( $x1 - $x0 + 2 * $rr ) * $s, ( $y1 - $y0 + 2 * $rr ) * $s, ( $t['eckradius'] + $rr ) * $s );
+			}
 			$o[] = sprintf( '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#b98" stroke="black"/>', $fx( $x0 ), $fy( $y1 ), ( $x1 - $x0 ) * $s, ( $y1 - $y0 ) * $s, $t['eckradius'] * $s );
 		}
 		foreach ( $erg['kanten'] as $k ) {

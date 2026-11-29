@@ -188,16 +188,16 @@
   });
   function freiePosition(el) {
     var b = S.brett, g = CFG.grenzen;
-    var yMin = Math.max(g.min_randabstand, CFG.maschine.spannzone_unten_y) + el.hoehe / 2;
-    var yMax = b.hoehe_y - (S.griffkante ? kantenMass() + g.min_steg : g.min_randabstand) - el.hoehe / 2;
-    var xMin = g.min_randabstand + el.breite / 2, xMax = b.laenge_x - g.min_randabstand - el.breite / 2;
+    var yMin = Math.max(randMin(), CFG.maschine.spannzone_unten_y) + el.hoehe / 2;
+    var yMax = b.hoehe_y - (S.griffkante ? kantenMass() + Math.max(g.min_steg, Core.randRadius(CFG)) : randMin()) - el.hoehe / 2;
+    var xMin = randMin() + el.breite / 2, xMax = b.laenge_x - randMin() - el.breite / 2;
     for (var y = yMax; y >= yMin - EPS; y -= 5) {
       for (var k = 0; k < 400; k++) {
         var off = Math.ceil(k / 2) * 5 * (k % 2 ? 1 : -1), xx = b.laenge_x / 2 + off;
         if (Math.abs(off) > b.laenge_x) break;
         if (xx < xMin - EPS || xx > xMax + EPS) continue;
         var t = { x: Math.round(xx / 5) * 5, y: Math.round(y / 5) * 5, breite: el.breite, hoehe: el.hoehe }, a = box(t);
-        var ok = S.elemente.every(function (o) { var c = box(o); return Math.max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3]) >= g.min_steg; });
+        var ok = S.elemente.every(function (o) { var c = box(o); return Math.max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3]) >= stegMin(); });
         if (ok) return { x: t.x, y: t.y };
       }
     }
@@ -220,7 +220,10 @@
     })[0] || null;
   }
   /* Abstand, ab dem ein Griff an der Mitte einrastet statt ein Paar zu bilden */
-  function mitteFang(el) { return el.breite / 2 + CFG.grenzen.min_steg / 2; }
+  /* Mindestabstaende inkl. Kantenrundung der Griffe (Abrundfraeser braucht Platz) */
+  function stegMin() { return Math.max(CFG.grenzen.min_steg, 2 * Core.randRadius(CFG)); }
+  function randMin() { return Math.max(CFG.grenzen.min_randabstand, Core.randRadius(CFG)); }
+  function mitteFang(el) { return el.breite / 2 + stegMin() / 2; }
   function seitenNamen(name) {
     var basis = name.replace(/\s+(links|rechts)(\s+\d+)?$/, "");
     return [basis + " links", basis + " rechts"];
@@ -240,10 +243,10 @@
   }
   function freiesPaar(el) {
     var b = S.brett, g = CFG.grenzen;
-    var yMin = Math.max(g.min_randabstand, CFG.maschine.spannzone_unten_y) + el.hoehe / 2;
-    var yMax = b.hoehe_y - (S.griffkante ? kantenMass() + g.min_steg : g.min_randabstand) - el.hoehe / 2;
-    var xMin = g.min_randabstand + el.breite / 2, xMax = b.laenge_x / 2 - mitteFang(el);
-    var frei = function (a) { return S.elemente.every(function (o) { var c = box(o); return Math.max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3]) >= g.min_steg; }); };
+    var yMin = Math.max(randMin(), CFG.maschine.spannzone_unten_y) + el.hoehe / 2;
+    var yMax = b.hoehe_y - (S.griffkante ? kantenMass() + Math.max(g.min_steg, Core.randRadius(CFG)) : randMin()) - el.hoehe / 2;
+    var xMin = randMin() + el.breite / 2, xMax = b.laenge_x / 2 - mitteFang(el);
+    var frei = function (a) { return S.elemente.every(function (o) { var c = box(o); return Math.max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3]) >= stegMin(); }); };
     for (var y = yMax; y >= yMin - EPS; y -= 5) {
       for (var xx = Math.floor(xMax / 5) * 5; xx >= xMin - EPS; xx -= 5) {
         var t = { x: xx, y: Math.round(y / 5) * 5, breite: el.breite, hoehe: el.hoehe };
@@ -310,8 +313,8 @@
       h += '<rect x="0" y="0" width="' + DX + '" height="' + KM + '" fill="url(#hbk-kante)"/>';
       h += '<text class="hbk-s-zonetxt" x="' + (DX - 6) + '" y="' + (KM - 2.5) + '" font-size="' + Math.min(fs * 0.8, KM * 0.85) + '" text-anchor="end">' + (kw.typ === "v" ? "Fase " + fmt(kw.winkel / 2) + "°" : "Griffkante R" + fmt(kw.radius)) + "</text>";
     }
-    var ax0 = g.min_randabstand, ax1 = DX - g.min_randabstand, ay0 = Math.max(g.min_randabstand, sz);
-    var ay1 = DY - (S.griffkante ? kantenMass() + g.min_steg : g.min_randabstand);
+    var ax0 = randMin(), ax1 = DX - randMin(), ay0 = Math.max(randMin(), sz);
+    var ay1 = DY - (S.griffkante ? kantenMass() + Math.max(g.min_steg, Core.randRadius(CFG)) : randMin());
     if (ay1 > ay0) h += '<rect class="hbk-s-bereich" x="' + ax0 + '" y="' + Y(ay1) + '" width="' + (ax1 - ax0) + '" height="' + (ay1 - ay0) + '"/>';
     h += '<line class="hbk-s-mitte' + (spiegel ? " ist-spiegel" : "") + '" x1="' + DX / 2 + '" y1="' + (-mT + 4) + '" x2="' + DX / 2 + '" y2="' + (DY + 6) + '"/>';
     S.elemente.forEach(function (el) {
@@ -421,8 +424,8 @@
     var b = S.brett, g = CFG.grenzen, maxT = 0;
     CFG.taschen_werkzeuge.forEach(function (nr) { maxT = Math.max(maxT, CFG.werkzeuge[nr].schneidenlaenge - 2); });
     var lim = {
-      breite: [13, Math.max(13, Math.min(400, b.laenge_x - 2 * g.min_randabstand)), 1],
-      hoehe: [13, Math.max(13, Math.min(150, b.hoehe_y - 2 * g.min_randabstand)), 1],
+      breite: [13, Math.max(13, Math.min(400, b.laenge_x - 2 * randMin())), 1],
+      hoehe: [13, Math.max(13, Math.min(150, b.hoehe_y - 2 * randMin())), 1],
       tiefe: [3, Math.max(3, Math.min(b.dicke_z - g.min_restboden, maxT)), 0.5],
       eckradius: [3, Math.max(3, Math.min(el.breite, el.hoehe) / 2), 0.5]
     };
@@ -550,6 +553,8 @@
     zeichne();
     brettUpd.forEach(function (f) { f(); });
     $$('input[name="hbk-holz"]').forEach(function (r) { r.checked = r.value === S.brett.material; });
+    var ri = $("[data-randinfo]"), rR = Core.randRadius(CFG);
+    if (ri && rR) ri.textContent = "Alle Griffränder fräsen wir mit einem Radius von " + fmt(rR) + " mm rund, sauber und ohne scharfe Kante. Danach wird das Brett geschliffen und mit Hartwachsöl geölt.";
     faseRegler();
     $("[data-brett-info]").textContent = fmt(S.brett.laenge_x) + " × " + fmt(S.brett.hoehe_y) + " × " + fmt(S.brett.dicke_z) + " mm";
     $("[data-griffe-info]").textContent = S.elemente.length + (S.elemente.length === 1 ? " Griff" : " Griffe");

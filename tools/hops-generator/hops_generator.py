@@ -257,6 +257,31 @@ def kantenmass(cfg, k):
     return wz["radius"]
 
 
+# --------------------------------------------------------------------------- Taschenrand
+
+def fraese_taschenrand(p, el, wz):
+    """Vorderkante rund um die Tasche mit dem Abrundfraeser runden.
+
+    Die Spitze (Durchmesser spitzen_durchmesser) laeuft auf Tiefe R an der Taschenwand entlang,
+    das Radiusprofil darueber rundet die Kante zur Sichtflaeche. Beim Sloper wird die untere
+    Wand auf Tiefe R genommen (_rbox), so bleibt das Profil ueber der Schraege.
+    """
+    x0, y0, x1, y1 = el["_rbox"]
+    c = wz["spitzen_durchmesser"] / 2.0
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    z = -wz["radius"]
+    vs = wz["vorschnitt"]
+    for v in ((vs, 0.0) if vs > 0 else (0.0,)):
+        a = max((x1 - x0) / 2.0 - c - v, 0.0)
+        b = max((y1 - y0) / 2.0 - c - v, 0.0)
+        cc = min(max(el["eckradius"] - c - v, 0.0), a, b)
+        p.sp(cx, cy + b, p.sicher_z)
+        schleife(p, cx, cy, a, b, cc, z)
+        p.g01(p.pos[0], p.pos[1], p.sicher_z)
+        p.ep()
+    return 2 if vs > 0 else 1
+
+
 # --------------------------------------------------------------------------- Griffkante
 
 def fraese_griffkante(p, el, wz, brett):
@@ -303,6 +328,14 @@ def pruefe_bestellung(best, cfg):
     if not isinstance(elemente, list) or not elemente:
         raise PruefFehler("Keine Elemente in der Bestellung")
     taschen, kanten = [], []
+    rand_nr, rwz = best.get("taschenrand"), None
+    if rand_nr is not None:
+        rand_nr = str(rand_nr)
+        rwz = cfg["werkzeuge"].get(rand_nr)
+        if rwz is None or rwz.get("typ") != "radius":
+            fehler.append("Taschenrand: Werkzeug %s ist kein Abrundfraeser der Werkzeugliste" % rand_nr)
+            rwz = None
+    R_rand = rwz["radius"] if rwz else 0.0
     for i, el in enumerate(elemente):
         el.setdefault("name", "Element %d" % (i + 1))
         el["name"] = ascii_text(str(el["name"])) or "Element %d" % (i + 1)
@@ -358,7 +391,16 @@ def pruefe_bestellung(best, cfg):
                 fehler.append("%s: Tiefe %g > Schneidenlaenge - 2 mm" % (ctx, el["tiefe"]))
             x0, x1 = el["x"] - el["breite"] / 2, el["x"] + el["breite"] / 2
             y0, y1 = el["y"] - el["hoehe"] / 2, el["y"] + el["hoehe"] / 2
-            rand = g["min_randabstand"]
+            rand = max(g["min_randabstand"], R_rand)
+            if rwz:
+                c = rwz["spitzen_durchmesser"] / 2.0
+                ry0 = y0 + R_rand * tan_grad(el["sloper"]) if keil > 0 else y0
+                if el["tiefe"] < R_rand - 1e-9:
+                    fehler.append("%s: zu flach fuer Taschenrand R%g (min. %g mm tief)" % (ctx, R_rand, R_rand))
+                if min(x1 - x0, y1 - ry0) < 2 * c - 1e-9:
+                    fehler.append("%s: zu schmal fuer den Abrundfraeser (min. %g mm)" % (ctx, 2 * c))
+                el["_rbox"] = (x0, ry0, x1, y1)
+                el["_rand"] = rand_nr
             if x0 < rand or x1 > b["laenge_x"] - rand:
                 fehler.append("%s: zu nah an linker/rechter Kante (min. %g mm)" % (ctx, rand))
             if y1 > b["hoehe_y"] - rand:
@@ -390,19 +432,21 @@ def pruefe_bestellung(best, cfg):
             kanten.append(el)
     if len(kanten) > 1:
         fehler.append("Nur eine Griffkante pro Brett erlaubt")
-    # Stege zwischen Taschen
+    # Stege zwischen Taschen (mit Taschenrand: beide Rundungen muessen Platz haben)
+    steg = max(g["min_steg"], 2 * R_rand)
     for i in range(len(taschen)):
         for j in range(i + 1, len(taschen)):
             a, c = taschen[i]["_box"], taschen[j]["_box"]
             abst = max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3])
-            if abst < g["min_steg"]:
-                fehler.append("%s / %s: Steg %.1f mm < %g mm" % (taschen[i]["name"], taschen[j]["name"], abst, g["min_steg"]))
+            if abst < steg:
+                fehler.append("%s / %s: Steg %.1f mm < %g mm" % (taschen[i]["name"], taschen[j]["name"], abst, steg))
     # Taschen gegen Griffkante
     for k in kanten:
         R = kantenmass(cfg, k)
         for t in taschen:
-            if t["_box"][3] > b["hoehe_y"] - R - g["min_steg"]:
-                fehler.append("%s: zu nah an der Griffkante (%g + Steg %g)" % (t["name"], R, g["min_steg"]))
+            st = max(g["min_steg"], R_rand)
+            if t["_box"][3] > b["hoehe_y"] - R - st:
+                fehler.append("%s: zu nah an der Griffkante (%g + Steg %g)" % (t["name"], R, st))
     if fehler:
         raise PruefFehler("Bestellung abgelehnt:\n  - " + "\n  - ".join(fehler))
     return b, taschen, kanten
@@ -445,6 +489,19 @@ def pruefe_ergebnis(p, b, taschen, kanten, cfg):
                 fehler.append("%s: V-Fraeser verlaesst Tasche bei X%.3f Y%.3f" % (op, x, y))
             if z < -t["tiefe"] - 1e-6:
                 fehler.append("%s: tiefer als bestellt" % op)
+    for t in taschen:
+        if "_rand" not in t:
+            continue
+        wz = cfg["werkzeuge"][t["_rand"]]
+        c = wz["spitzen_durchmesser"] / 2.0
+        x0, y0, x1, y1 = t["_rbox"]
+        for op, x, y, z in p.bewegungen:
+            if op != t["name"] + " Rand" or z >= 0:
+                continue
+            if x - c < x0 - 1e-3 or x + c > x1 + 1e-3 or y - c < y0 - 1e-3 or y + c > y1 + 1e-3:
+                fehler.append("%s: Spitze verlaesst Tasche bei X%.3f Y%.3f" % (op, x, y))
+            if z < -wz["radius"] - 1e-6 or z < -t["tiefe"] - 1e-6:
+                fehler.append("%s: zu tief" % op)
     for k in kanten:
         wz = cfg["werkzeuge"][k["werkzeug"]]
         if wz["typ"] == "v":
@@ -518,13 +575,20 @@ def erzeuge(best, cfg):
     # Reihenfolge: Taschen (Schaftfraeser), dann Sloper (V-Fraeser), zuletzt die Oberkante.
     schritte = [("tasche", e, e["werkzeug"]) for e in sorted(taschen, key=lambda e: e["werkzeug"])]
     schritte += [("sloper", e, e["sloper_werkzeug"]) for e in sorted([t for t in taschen if t["sloper"] != 0], key=lambda e: e["sloper_werkzeug"])]
-    schritte += [("kante", e, e["werkzeug"]) for e in kanten]
+    # Werkzeugwechsel sparen: V-Oberkante direkt nach den Slopern, runde Oberkante direkt nach dem
+    # Taschenrand (gleicher Fraeser = kein Wechsel).
+    v_kanten = [e for e in kanten if cfg["werkzeuge"][e["werkzeug"]]["typ"] == "v"]
+    schritte += [("kante", e, e["werkzeug"]) for e in v_kanten]
+    schritte += [("rand", e, e["_rand"]) for e in taschen if "_rand" in e]
+    schritte += [("kante", e, e["werkzeug"]) for e in kanten if e not in v_kanten]
     aktuelles = None
+    wechsel = []
     for art, el, nr in schritte:
         wz = cfg["werkzeuge"][nr]
         if nr != aktuelles:
             p.werkzeug(m["werkzeugbefehl"], nr, wz)
             aktuelles = nr
+            wechsel.append(nr)
         p.op = el["name"]
         if art == "tasche":
             ef = el
@@ -535,6 +599,11 @@ def erzeuge(best, cfg):
             n_z, n_b = fraese_tasche(p, ef, wz)
             bericht.append("%s: Tasche %gx%g T%g R%g mit WZ %s, %d Zustellungen, %d Bahnen je Ebene"
                            % (el["name"], el["breite"], el["hoehe"], el["tiefe"], el["eckradius"], nr, n_z, n_b))
+        elif art == "rand":
+            p.op = el["name"] + " Rand"
+            n = fraese_taschenrand(p, el, wz)
+            bericht.append("%s: Taschenrand R%g mit WZ %s, %s" % (el["name"], wz["radius"], nr,
+                                                                "Vor- + Fertigschnitt" if n > 1 else "1 Schnitt"))
         elif art == "sloper":
             p.op = el["name"] + " Sloper"
             n_z = fraese_sloper(p, el, wz)
@@ -548,6 +617,8 @@ def erzeuge(best, cfg):
             bericht.append("%s: Griffkante R%g oben (Y=%g) mit WZ %s, %s"
                            % (el["name"], wz["radius"], b["hoehe_y"], nr,
                               "Vor- + Fertigschnitt" if wz["vorschnitt"] > 0 else "1 Schnitt"))
+    bericht.append("Werkzeuge: %d (%s), also %d Wechsel nach dem ersten Einwechseln"
+                   % (len(wechsel), ", ".join(wechsel), len(wechsel) - 1))
     pruefe_ergebnis(p, b, taschen, kanten, cfg)
     kz, name = kopf(best, b, cfg)
     text = "\r\n".join(kz + p.zeilen) + "\r\n"
@@ -570,6 +641,10 @@ def svg_vorschau(p, b, taschen, kanten, cfg):
     o.append('<text x="%g" y="%g">0/0</text>' % (X(0) - 18, Y(0) + 12))
     for t in taschen:
         x0, y0, x1, y1 = t["_box"]
+        if "_rand" in t:
+            R = cfg["werkzeuge"][t["_rand"]]["radius"]
+            o.append('<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#e2c9a0" stroke="none"/>'
+                     % (X(x0 - R), Y(y1 + R), (x1 - x0 + 2 * R) * s, (y1 - y0 + 2 * R) * s, (t["eckradius"] + R) * s))
         o.append('<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#b98" stroke="black"/>'
                  % (X(x0), Y(y1), (x1 - x0) * s, (y1 - y0) * s, t["eckradius"] * s))
     for k in kanten:

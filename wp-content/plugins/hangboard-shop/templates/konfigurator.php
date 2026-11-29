@@ -86,7 +86,7 @@ defined( 'ABSPATH' ) || exit;
 			<div class="hbk-karte" role="tabpanel" id="hbk-p-kante" aria-labelledby="hbk-tab-kante" data-panel="kante" hidden>
 				<h2 class="hbk-h2">Oberkante</h2>
 				<div class="hbk-kanten" role="radiogroup" aria-label="Form der Oberkante" data-kanten></div>
-				<p class="hbk-klein">Alle Bretter werden geschliffen und mit Hartwachsöl geölt. Kanten sind gebrochen, Griffe innen gerundet.</p>
+				<p class="hbk-klein" data-randinfo>Alle Bretter werden geschliffen und mit Hartwachsöl geölt. Kanten sind gebrochen, Griffe innen gerundet.</p>
 				<button type="button" class="hbk-weiter" data-weiter="montage">Weiter zur Montage <span aria-hidden="true">→</span></button>
 			</div>
 

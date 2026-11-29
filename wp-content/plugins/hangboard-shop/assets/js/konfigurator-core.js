@@ -36,6 +36,9 @@
   /* Hoehe des Keils, den der V-Fraeser beim Sloper abtraegt (0 ohne Sloper) */
   function keil(CFG, el) { return el.sloper && vWerkzeug(CFG, el.sloper) && el.sloper > 0 && el.sloper < 60 ? el.tiefe * tanGrad(el.sloper) : 0; }
   function kantenWz(CFG, S) { return gueltigeKante(CFG, S.kante); }
+  /* Abrundfraeser fuer den Taschenrand (null = Taschen werden nicht gerundet) */
+  function randWz(CFG) { var nr = CFG.taschenrand_werkzeug; return nr && CFG.werkzeuge[nr] && CFG.werkzeuge[nr].typ === "radius" ? nr : null; }
+  function randRadius(CFG) { var nr = randWz(CFG); return nr ? CFG.werkzeuge[nr].radius : 0; }
   /* Wie weit die Oberkante in die Sichtflaeche reicht (Radius oder Fase) */
   function kantenmass(CFG, S) {
     var w = CFG.werkzeuge[kantenWz(CFG, S)];
@@ -61,7 +64,8 @@
     if (CFG.materialien && !CFG.materialien.some(function (x) { return x.name === b.material; })) F.push({ ids: [], msg: "Bitte eine Holzart wählen." });
     if (!S.elemente.length && !S.griffkante) F.push({ ids: [], msg: "Das Brett braucht mindestens einen Griff oder die Griffkante." });
     if (ui.max_griffe && S.elemente.length > ui.max_griffe) F.push({ ids: [], msg: "Maximal " + ui.max_griffe + " Griffe pro Brett." });
-    var rand = g.min_randabstand, unten = Math.max(rand, m.spannzone_unten_y);
+    var rnr = randWz(CFG), RR = randRadius(CFG);
+    var rand = Math.max(g.min_randabstand, RR), unten = Math.max(rand, m.spannzone_unten_y);
     S.elemente.forEach(function (el) {
       var nr = werkzeugFuer(CFG, el), w = CFG.werkzeuge[nr], d = w.durchmesser, r = d / 2, n = el.name || "Griff", id = [el.id];
       var k = 0;
@@ -85,6 +89,11 @@
       if (el.tiefe > b.dicke_z - g.min_restboden) F.push({ ids: id, msg: n + ": " + fmt(el.tiefe) + " mm Tiefe lässt weniger als " + g.min_restboden + " mm Restboden." });
       if (el.tiefe > w.schneidenlaenge - 2) F.push({ ids: id, msg: n + ": " + fmt(el.tiefe) + " mm ist tiefer als die Fräserschneide erlaubt (" + (w.schneidenlaenge - 2) + " mm)." });
       var bx = box(el);
+      if (rnr) {
+        var sp = CFG.werkzeuge[rnr].spitzen_durchmesser, ry0 = k > 0 ? bx[1] + RR * tanGrad(el.sloper) : bx[1];
+        if (el.tiefe < RR - EPS) F.push({ ids: id, msg: n + ": zu flach für die Kantenrundung R" + fmt(RR) + " (mindestens " + fmt(RR) + " mm tief)." });
+        if (Math.min(bx[2] - bx[0], bx[3] - ry0) < sp - EPS) F.push({ ids: id, msg: n + ": zu schmal für den Abrundfräser (mindestens " + fmt(sp) + " mm)." });
+      }
       if (bx[0] < rand || bx[2] > b.laenge_x - rand) F.push({ ids: id, msg: n + ": zu nah an der linken oder rechten Kante (min. " + rand + " mm)." });
       if (bx[3] > b.hoehe_y - rand) F.push({ ids: id, msg: n + ": zu nah an der Oberkante (min. " + rand + " mm)." });
       if (bx[1] < unten) F.push({ ids: id, msg: m.spannzone_unten_y > rand ? n + ": ragt in die Spannzone unten (Unterkante unter " + unten + " mm)." : n + ": zu nah an der unteren Kante (mindestens " + rand + " mm)." });
@@ -92,16 +101,17 @@
     for (var i = 0; i < S.elemente.length; i++) for (var j = i + 1; j < S.elemente.length; j++) {
       var A = S.elemente[i], C = S.elemente[j], a = box(A), c = box(C);
       var abst = Math.max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3]);
-      if (abst < g.min_steg) F.push({ ids: [A.id, C.id], msg: (A.name || "Griff") + " / " + (C.name || "Griff") + ": Steg " + fmt(Math.max(abst, 0)) + " mm, mindestens " + g.min_steg + " mm nötig." });
+      var stg = Math.max(g.min_steg, 2 * RR);
+      if (abst < stg) F.push({ ids: [A.id, C.id], msg: (A.name || "Griff") + " / " + (C.name || "Griff") + ": Steg " + fmt(Math.max(abst, 0)) + " mm, mindestens " + stg + " mm nötig." });
     }
     if (S.griffkante) {
       var kw = CFG.werkzeuge[kantenWz(CFG, S)];
       if (kw.typ === "v") {
         if (!(3 <= S.fase_tiefe && S.fase_tiefe <= b.dicke_z - g.min_restboden)) F.push({ ids: [], msg: "Fase: Tiefe " + fmt(S.fase_tiefe) + " mm, möglich sind 3–" + fmt(b.dicke_z - g.min_restboden) + " mm." });
       } else if (kw.radius > b.dicke_z - g.min_restboden) F.push({ ids: [], msg: "Griffkante: Radius zu groß für diese Brettdicke." });
-      var R = kantenmass(CFG, S);
+      var R = kantenmass(CFG, S), st = Math.max(g.min_steg, RR);
       S.elemente.forEach(function (t) {
-        if (box(t)[3] > b.hoehe_y - R - g.min_steg) F.push({ ids: [t.id], msg: (t.name || "Griff") + ": zu nah an der Oberkante (Griff-Oberkante max. " + fmt(b.hoehe_y - R - g.min_steg) + " mm)." });
+        if (box(t)[3] > b.hoehe_y - R - st) F.push({ ids: [t.id], msg: (t.name || "Griff") + ": zu nah an der Oberkante (Griff-Oberkante max. " + fmt(b.hoehe_y - R - st) + " mm)." });
       });
     }
     return F;
@@ -124,6 +134,8 @@
       if (CFG.werkzeuge[nr].typ === "v") k.fase_tiefe = rnd(S.fase_tiefe);
       best.elemente.push(k);
     }
+    var rnr = randWz(CFG);
+    if (rnr) best.taschenrand = rnr;
     return best;
   }
 
@@ -211,5 +223,5 @@
     return S;
   }
 
-  return { EPS: EPS, rnd: rnd, box: box, fmt: fmt, asciiName: asciiName, werkzeugFuer: werkzeugFuer, vWerkzeug: vWerkzeug, sloperOptionen: sloperOptionen, keil: keil, kantenWz: kantenWz, kantenmass: kantenmass, kantenText: kantenText, tanGrad: tanGrad, pruefe: pruefe, bestellung: bestellung, preis: preis, kompakt: kompakt, ausDaten: ausDaten, b64urlEncode: b64urlEncode, b64urlDecode: b64urlDecode };
+  return { EPS: EPS, rnd: rnd, box: box, fmt: fmt, asciiName: asciiName, werkzeugFuer: werkzeugFuer, vWerkzeug: vWerkzeug, sloperOptionen: sloperOptionen, keil: keil, kantenWz: kantenWz, randWz: randWz, randRadius: randRadius, kantenmass: kantenmass, kantenText: kantenText, tanGrad: tanGrad, pruefe: pruefe, bestellung: bestellung, preis: preis, kompakt: kompakt, ausDaten: ausDaten, b64urlEncode: b64urlEncode, b64urlDecode: b64urlDecode };
 });

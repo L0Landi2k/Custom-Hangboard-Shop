@@ -163,6 +163,53 @@ class Pruefungen(unittest.TestCase):
         b["elemente"][1] = {"typ": "griffkante", "name": "Kante", "werkzeug": "203"}
         self.assertIn("TOOLM (203,", gen(b)[0])
 
+    def test_taschenrand(self):
+        b = mit_tasche(); b["taschenrand"] = "204"
+        text, _, p, _, taschen, _, bericht = gen(b)
+        self.assertIn("TOOLM (204,", text)
+        t = taschen[0]
+        x0, y0, x1, y1 = t["_box"]
+        n = 0
+        for op, x, y, z in p.bewegungen:
+            if op == t["name"] + " Rand" and z < 0:
+                n += 1
+                self.assertAlmostEqual(z, -5)
+                self.assertTrue(x0 + 5 - 1e-6 <= x <= x1 - 5 + 1e-6 and y0 + 5 - 1e-6 <= y <= y1 - 5 + 1e-6)
+        self.assertGreater(n, 8)
+        # Fertigschnitt liegt mit der Spitze genau an der Wand
+        ys = [y for op, x, y, z in p.bewegungen if op.endswith("Rand") and z < 0]
+        self.assertAlmostEqual(max(ys), y1 - 5)
+        self.assertTrue(any("Taschenrand R5" in z for z in bericht))
+
+    def test_taschenrand_zu_flach(self):
+        b = mit_tasche(tiefe=4); b["taschenrand"] = "204"
+        self.abgelehnt(b, "zu flach")
+
+    def test_taschenrand_sloper(self):
+        b = mit_tasche(hoehe=34, tiefe=20, sloper=30); b["taschenrand"] = "204"
+        _, _, p, _, taschen, _, _ = gen(b)
+        y0 = taschen[0]["_box"][1]
+        ys = [y for op, x, y, z in p.bewegungen if op.endswith("Rand") and z < 0]
+        # Spitze bleibt auf Tiefe 5 ueber der Schraege
+        self.assertAlmostEqual(min(ys) - 5, y0 + 5 * math.tan(math.radians(30)))
+
+    def test_taschenrand_steg(self):
+        b = copy.deepcopy(BEST)
+        b["elemente"].insert(1, dict(b["elemente"][0], name="Zweite", x=300 + 100 + 10.5))
+        gen(b)
+        b["taschenrand"] = "201"   # R10 braucht 20 mm Steg
+        self.abgelehnt(b, "Steg")
+
+    def test_werkzeugwechsel_minimal(self):
+        # Oberkante R10 und Taschenrand R10: derselbe Fraeser, nur einmal einwechseln
+        b = mit_tasche(); b["taschenrand"] = "201"
+        text, *_, bericht = gen(b)
+        self.assertEqual(text.count("TOOLM (201,"), 1)
+        self.assertIn("Werkzeuge: 2 (102, 201), also 1 Wechsel", bericht[-1])
+        b["taschenrand"] = "204"
+        text, *_, bericht = gen(b)
+        self.assertIn("Werkzeuge: 3 (102, 204, 201)", bericht[-1])
+
     def test_dicke_70(self):
         b = copy.deepcopy(BEST); b["brett"]["dicke_z"] = 70
         gen(b)

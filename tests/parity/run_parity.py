@@ -39,9 +39,12 @@ def zufall(rng):
         if rng.random() < 0.3:
             k["tiefe_zusatz"] = r1(0, 0.7)
         els.append(k)
-    return {"bestellnummer": "HB-%04d" % rng.randint(1, 9999),
+    best = {"bestellnummer": "HB-%04d" % rng.randint(1, 9999),
             "brett": {"laenge_x": dx, "hoehe_y": dy, "dicke_z": dz, "material": rng.choice(["Buche", "Esche", "Ahorn"])},
             "elemente": els}
+    if rng.random() < 0.5:
+        best["taschenrand"] = rng.choice(["204", "204", "201", "202", "102", "999", 204])
+    return best
 
 
 def gueltig_nah(rng):
@@ -68,7 +71,10 @@ def gueltig_nah(rng):
         if nr.startswith("30"):
             k["fase_tiefe"] = rng.choice([8, 10, 12.5, 15])
         els.append(k)
-    return {"bestellnummer": "HB-%d" % rng.randint(1, 99999), "brett": {"laenge_x": dx, "hoehe_y": dy, "dicke_z": dz, "material": "Buche"}, "elemente": els}
+    best = {"bestellnummer": "HB-%d" % rng.randint(1, 99999), "brett": {"laenge_x": dx, "hoehe_y": dy, "dicke_z": dz, "material": "Buche"}, "elemente": els}
+    if rng.random() < 0.6:
+        best["taschenrand"] = rng.choice(["204", "204", "201"])
+    return best
 
 
 def main():

@@ -132,6 +132,7 @@ class HBS_Konfiguration {
 				'durchmesser'     => $w['durchmesser'],
 				'schneidenlaenge' => isset( $w['schneidenlaenge'] ) ? $w['schneidenlaenge'] : 0,
 				'radius'          => isset( $w['radius'] ) ? $w['radius'] : 0,
+				'spitzen_durchmesser' => isset( $w['spitzen_durchmesser'] ) ? $w['spitzen_durchmesser'] : 0,
 				'winkel'          => isset( $w['winkel'] ) ? $w['winkel'] : 0,
 				'bezeichnung'     => isset( $w['bezeichnung'] ) ? $w['bezeichnung'] : '',
 			);
@@ -145,6 +146,7 @@ class HBS_Konfiguration {
 			'werkzeuge'          => $wz,
 			'taschen_werkzeuge'  => self::taschen_werkzeuge( $cfg ),
 			'griffkante_werkzeug' => (string) $cfg['standard']['griffkante'],
+			'taschenrand_werkzeug' => (string) self::rand_werkzeug( $cfg ),
 			'preise'             => self::preise( $einst ),
 			'materialien'        => self::materialien( $einst ),
 			'ui'                 => array(
@@ -191,6 +193,12 @@ class HBS_Konfiguration {
 	}
 
 	/** Gueltiges Werkzeug fuer die Oberkante (Radius- oder V-Fraeser), sonst Standard. */
+	/** Abrundfraeser fuer den Taschenrand (standard.taschenrand), '' = Taschen nicht runden. */
+	public static function rand_werkzeug( array $cfg ) {
+		$nr = isset( $cfg['standard']['taschenrand'] ) && is_scalar( $cfg['standard']['taschenrand'] ) ? (string) $cfg['standard']['taschenrand'] : '';
+		return '' !== $nr && isset( $cfg['werkzeuge'][ $nr ]['typ'] ) && 'radius' === $cfg['werkzeuge'][ $nr ]['typ'] ? $nr : '';
+	}
+
 	public static function kanten_werkzeug( array $cfg, $k ) {
 		$k = ( is_string( $k ) || is_int( $k ) ) ? (string) $k : '';
 		if ( '' !== $k && isset( $cfg['werkzeuge'][ $k ] ) && in_array( $cfg['werkzeuge'][ $k ]['typ'], array( 'radius', 'v' ), true ) ) {
@@ -322,6 +330,10 @@ class HBS_Konfiguration {
 				$k['fase_tiefe'] = isset( $s['fase_tiefe'] ) ? $s['fase_tiefe'] : 15.0;
 			}
 			$best['elemente'][] = $k;
+		}
+		$rand = self::rand_werkzeug( $cfg );
+		if ( '' !== $rand ) {
+			$best['taschenrand'] = $rand;
 		}
 		return $best;
 	}

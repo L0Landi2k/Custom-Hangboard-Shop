@@ -35,6 +35,7 @@ Die Oberkante (Y = DY) ist frei, deshalb sitzt dort die Griffkante. Das Brett wi
 
 - `tasche`: x/y = Mitte, breite (X), hoehe (Y), tiefe (positiv), eckradius (≥ Fraeserradius). Optional `werkzeug`.
 - `tasche` optional mit `sloper` (Grad, z. B. 30): die untere Auflageflaeche faellt nach vorne ab. Der Generator sucht dazu den V-Fraeser mit halbem Spitzenwinkel = Neigung (60° → 30°, 45° → 22,5°).
+- optional auf oberster Ebene `"taschenrand": "204"`: alle Taschen bekommen rundum eine Kantenrundung mit diesem Abrundfraeser. Der Konfigurator setzt das aus `standard.taschenrand` in `werkzeuge.json` (leer/entfernt = Taschen nicht runden).
 - `griffkante`: Oberkante ueber die ganze Laenge. Mit Abrundfraeser (201 R10, 202 R15, 203 R20) gerundet, optional `richtung` (`minus_x`/`plus_x`), `tiefe_zusatz` (0–0,5 mm). Mit V-Fraeser (301/302) als Fase, dann Pflichtfeld `fase_tiefe` (mm in Z).
 
 ## Was der Generator fraest
@@ -42,8 +43,24 @@ Die Oberkante (Y = DY) ist frei, deshalb sitzt dort die Griffkante. Das Brett wi
 - **Tasche:** konzentrische Bahnen von innen nach aussen, letzte Bahn = Schlichtbahn an der Wand. Eintauchen per Zickzack-Rampe (8° bei D12), mehrere Zustellungen bis Endtiefe. Nur gerade Linien (G01) und Boegen im Uhrzeigersinn (G02C). Keine HOPS-Taschenmakros, weil unklar ist, welche Makroversion HOPS 6.6 hat.
 - **Griffkante:** Abrundfraeser faehrt ausserhalb des Bretts an (X < 0 bzw. X > DX), Vorschnitt 1 mm weiter aussen, dann Fertigschnitt. Fraeserspitze buendig mit Oberkante, Tiefe = Radius.
 - **Sloper (V-Fraeser, nur 3 Achsen):** Der Schaftfraeser raeumt die Tasche ohne den Keil an der Unterkante aus (Hoehe des Keils = Tiefe × tan Neigung). Dann faehrt der V-Fraeser den Keil in Ebenen von oben nach unten ab: Ebenenabstand 0,4 × Kegelhoehe, Bahnabstand 0,4 × D, die Fraeserflanke liegt immer genau auf der Schraege. So schneidet nur der Kegel, der Schaft beruehrt kein Material. An den Taschenenden laeuft die Schraege kegelfoermig aus.
+- **Taschenrand (Abrundfraeser):** Die Spitze faehrt auf Tiefe R rundum an der Taschenwand (Vor- + Fertigschnitt), das Radiusprofil darueber rundet die Kante zur Sichtflaeche. Ecken mit Eckradius kleiner als halber Spitzen-D werden mit spitzer Bahn gefahren (kein Ueberfraesen, Rundung in der Ecke etwas kleiner). Beim Sloper laeuft die Spitze auf Tiefe R ueber der Schraege (untere Bahn um R × tan Neigung hoeher). Voraussetzung: Tasche mindestens R tief, mindestens Spitzen-D breit/hoch, Steg ≥ 2 R, Randabstand ≥ R.
 - **Fase oben:** gleiches Verfahren mit dem V-Fraeser, Anfahren ausserhalb des Bretts.
-- Reihenfolge: erst alle Taschen (Brett noch steif), dann Sloper, dann Oberkante. Gleiches Werkzeug wird nur einmal eingewechselt.
+- Reihenfolge (jedes Werkzeug nur einmal einwechseln): Taschen mit Schaftfraeser(n) → Sloper mit V-Fraeser → Fase oben (gleicher V-Fraeser) → Taschenrand mit Abrundfraeser → runde Oberkante (wenn gleicher Abrundfraeser: kein Wechsel). Der Bericht nennt am Ende die Anzahl der Werkzeuge und Wechsel.
+
+## Werkzeugwechsel (Stand 29.11.2026)
+
+| Brett | Werkzeuge | Wechsel |
+|---|---|---|
+| Classic 580 / Kompakt 450 | D12, R5 (Taschenrand), R10 (Oberkante) | 2 |
+| Pro 650 (mit Sloper) | D12, V60°, R5, R10 | 3 |
+| ohne Taschenrand (alt) | D12, R10 | 1 |
+
+Ideen fuer spaeter (erst mit Praxiszeiten aus HOPS/Maschine bewerten):
+1. **Mehrere Bretter in einer Aufspannung** (Endlosmaterial, Spannhoehe 90 cm): ein Programm fuer 2–4 Bretter, jedes Werkzeug nur einmal pro Charge. Groesster Hebel.
+2. **Oberkante und Taschenrand mit demselben Radius** (z. B. beide R6 oder R8): ein Abrundfraeser weniger, ein Wechsel weniger.
+3. **Nur ein Schaftfraeser:** Eckradius im Konfigurator auf mindestens 6 mm begrenzen, dann reicht immer der D12 (heute schon Standard; D8/D6 nur bei kleinen Ecken).
+4. **Fase statt Radius oben**, wenn das Brett ohnehin einen Sloper hat: V-Fraeser ist dann schon drin.
+5. Wechselzeit der Maschine messen (Magazin oder Hand) und als Kosten je Wechsel in die Kalkulation nehmen.
 
 ## Pruefungen im Generator
 
@@ -60,6 +77,7 @@ Stufe 2 (fertiges Programm, unabhaengig nachgerechnet): kein Fraeserpunkt ausser
 | 104 | D6 (vorhanden) | Feinarbeit | 20000 / 2000 / 800 |
 | 201 | **Abrundfraeser HW R10**, Spitzen-D 10 (Neukauf) | Griffkante | 16000 / 3000 / 1500 |
 | 202 / 203 | Abrundfraeser R15 / R20 (optional) | Griffkante gross | 14000 / 12000 |
+| 204 | **Abrundfraeser HW R5**, Spitzen-D 10, D20 (Neukauf) | Taschenrand (alle Griffe) | 18000 / 3500 / 1500 |
 | 301 | **V-Nutfraeser HW 60°, D16** (Neukauf) | Sloper 30°, Fase 30° | 18000 / 2500 / 800 |
 | 302 | V-Nutfraeser HW 45°, D16 (optional) | Sloper 22,5° | 18000 / 2500 / 800 |
 

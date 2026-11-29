@@ -29,6 +29,7 @@ Mindestabstände, Spannzone (Standard 0 mm: das Brett wird von hinten angesaugt,
 
 - Beim Speichern wird geprüft, ob alles gültig ist. Ungültiges wird nicht übernommen.
 - „Auf Standard zurücksetzen“ lädt `config/werkzeuge.json` aus dem Plugin.
+- `standard.taschenrand` (Standard `204`, Abrundfräser R5): damit werden alle Griffränder rundum gerundet. Anderen Abrundfräser eintragen (z. B. `201` für R10, dann reicht ein Fräser für Oberkante und Griffe) oder den Eintrag löschen, um nicht zu runden. Der Konfigurator passt Mindestabstände und -tiefen automatisch an.
 - Werkzeugnummern sind noch fiktiv (101–104, 201–203, 301–302). Bitte an die echte Maschine anpassen.
 - Welche Sloper-Neigungen und Oberkanten der Konfigurator anbietet, ergibt sich aus der Werkzeugliste: jeder V-Fräser (Typ `v`, `winkel`) erzeugt einen Sloper mit halbem Winkel, jeder Abrundfräser eine Radius-Option. Fräser, die du nicht kaufst, einfach aus der Werkzeug-JSON entfernen.
 
