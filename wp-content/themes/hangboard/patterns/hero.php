@@ -52,7 +52,7 @@ $hb_konf = function_exists( 'hb_konfigurator_url' ) ? hb_konfigurator_url() : ho
 <!-- /wp:group -->
 
 <!-- wp:image {"className":"hb-hero__bild"} -->
-<figure class="wp-block-image hb-hero__bild"><img src="<?php echo esc_url( $hb_img . 'hero-classic.webp' ); ?>" alt="Hangboard Classic 600 aus Buche mit Leisten, Taschen und gerundeter Griffkante"/></figure>
+<figure class="wp-block-image hb-hero__bild"><img src="<?php echo esc_url( $hb_img . 'hero-classic.webp' ); ?>" alt="Hangboard Classic 580 aus Buche mit Henkeln, abgestuften Leisten, Taschen und gerundeter Oberkante"/></figure>
 <!-- /wp:image --></div>
 <!-- /wp:group --></section>
 <!-- /wp:group -->

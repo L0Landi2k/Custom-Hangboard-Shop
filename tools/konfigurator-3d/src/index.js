@@ -282,7 +282,7 @@ export function erstelle(host) {
     for (const el of ok) {
       const [x0, y0, x1, y1] = box(el), r = Math.max(0.5, Math.min(el.eckradius, (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01));
       const tiefe = Math.min(el.tiefe, DZ - 1);
-      const rl = Math.max(0.5, Math.min(3.5, tiefe - 1, (x1 - x0) / 4, (y1 - y0) / 4));
+      const rl = Math.max(0.5, Math.min(5, tiefe - 2, (x1 - x0) / 4, (y1 - y0) / 4));
       taschen.push([x0, y0, x1, y1]);
       const t = new Brush(taschenKoerper(x0, y0, x1, y1, r, DZ - tiefe, DZ, rl)); t.updateMatrixWorld();
       koerper = ev.evaluate(koerper, t, SUBTRACTION);

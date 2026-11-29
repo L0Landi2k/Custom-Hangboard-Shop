@@ -276,9 +276,9 @@ function hb_produkt( $slug, array $d ) {
 	return $p;
 }
 
-$bild_hero    = hb_medium( 'hangboard-classic.webp', 'Hangboard Classic 600 aus Buche' );
+$bild_hero    = hb_medium( 'hangboard-classic.webp', 'Hangboard Classic 580 aus Buche' );
 $bild_kompakt = hb_medium( 'hangboard-kompakt.webp', 'Hangboard Kompakt 450 aus Esche' );
-$bild_pro     = hb_medium( 'hangboard-pro.webp', 'Hangboard Pro 750 aus Ahorn' );
+$bild_pro     = hb_medium( 'hangboard-pro.webp', 'Hangboard Pro 650 aus Ahorn' );
 $bild_detail  = hb_medium( 'hangboard-detail.webp', 'Nahaufnahme gefräste Leiste' );
 
 // Kleinster möglicher Preis als "ab"-Preis (Preisangabe muss erreichbar sein).
