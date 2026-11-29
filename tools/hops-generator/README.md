@@ -55,6 +55,10 @@ Die Oberkante (Y = DY) ist frei, deshalb sitzt dort die Griffkante. Das Brett wi
 | Pro 650 (mit Sloper) | D12, V60°, R5, R10 | 3 |
 | ohne Taschenrand (alt) | D12, R10 | 1 |
 
+Maschine wechselt automatisch aus dem Magazin (6 oder 8 Plaetze, `maschine.magazin_plaetze` = 6 als sichere Annahme). Wechsel kosten also nur Sekunden; wichtiger ist, dass alle Fraeser einer Serie gleichzeitig ins Magazin passen. Vorschlag fuer die feste Belegung: D12 (Taschen), D8 (kleine Ecken), V 60° (Sloper/Fase), R5 (Griffraender), R10 (Oberkante), 1 Platz frei (z. B. R15/R20 oder V 45°). Der Bericht warnt, wenn ein Brett mehr Werkzeuge braucht als Plaetze da sind.
+
+Radius der Griffraender, Vergleich (Stand 11/2026, Quellen: test4climbing.com, leon-do.github.io/mmono): Beastmaker ca. 8 mm, Lattice 10 mm, Crux/Forma 6 mm, Lanta 7,5 mm, Tension ca. 3 mm; Mikroleisten (≤ 10 mm) nur leicht gerundet. Uebliche Spanne 3–10 mm. R5 ist ein Kompromiss, der auch auf 6–8-mm-Leisten noch eine Auflage laesst.
+
 Ideen fuer spaeter (erst mit Praxiszeiten aus HOPS/Maschine bewerten):
 1. **Mehrere Bretter in einer Aufspannung** (Endlosmaterial, Spannhoehe 90 cm): ein Programm fuer 2–4 Bretter, jedes Werkzeug nur einmal pro Charge. Groesster Hebel.
 2. **Oberkante und Taschenrand mit demselben Radius** (z. B. beide R6 oder R8): ein Abrundfraeser weniger, ein Wechsel weniger.

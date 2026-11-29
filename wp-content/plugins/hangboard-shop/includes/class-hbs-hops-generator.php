@@ -860,6 +860,9 @@ class HBS_Hops_Generator {
 			}
 		}
 		$bericht[] = sprintf( 'Werkzeuge: %d (%s), also %d Wechsel nach dem ersten Einwechseln', count( $wechsel ), implode( ', ', $wechsel ), count( $wechsel ) - 1 );
+		if ( ! empty( $m['magazin_plaetze'] ) && count( $wechsel ) > $m['magazin_plaetze'] ) {
+			$bericht[] = sprintf( 'ACHTUNG: %d Werkzeuge, Magazin hat nur %d Plätze', count( $wechsel ), $m['magazin_plaetze'] );
+		}
 		self::pruefe_ergebnis( $p, $b, $taschen, $kanten, $cfg );
 		list( $kz, $name ) = self::kopf( $best, $b, $cfg );
 		$text              = implode( "\r\n", array_merge( $kz, $p->zeilen ) ) . "\r\n";

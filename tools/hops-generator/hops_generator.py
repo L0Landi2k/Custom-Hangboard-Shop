@@ -619,6 +619,9 @@ def erzeuge(best, cfg):
                               "Vor- + Fertigschnitt" if wz["vorschnitt"] > 0 else "1 Schnitt"))
     bericht.append("Werkzeuge: %d (%s), also %d Wechsel nach dem ersten Einwechseln"
                    % (len(wechsel), ", ".join(wechsel), len(wechsel) - 1))
+    plaetze = m.get("magazin_plaetze")
+    if plaetze and len(wechsel) > plaetze:
+        bericht.append("ACHTUNG: %d Werkzeuge, Magazin hat nur %d Plaetze" % (len(wechsel), plaetze))
     pruefe_ergebnis(p, b, taschen, kanten, cfg)
     kz, name = kopf(best, b, cfg)
     text = "\r\n".join(kz + p.zeilen) + "\r\n"
