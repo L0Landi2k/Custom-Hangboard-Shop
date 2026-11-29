@@ -84,11 +84,8 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 
 			<div class="hbk-karte" role="tabpanel" id="hbk-p-kante" aria-labelledby="hbk-tab-kante" data-panel="kante" hidden>
-				<h2 class="hbk-h2">Griffkante</h2>
-				<label class="hbk-option">
-					<input type="checkbox" data-griffkante>
-					<span class="hbk-option__text"><strong>Obere Kante gerundet</strong><span>Großer Radius über die ganze Länge: zum Aufwärmen, für Sloper-Training und für einen sauberen Abschluss. Empfohlen.</span></span>
-				</label>
+				<h2 class="hbk-h2">Oberkante</h2>
+				<div class="hbk-kanten" role="radiogroup" aria-label="Form der Oberkante" data-kanten></div>
 				<p class="hbk-klein">Alle Bretter werden geschliffen und mit Hartwachsöl geölt. Kanten sind gebrochen, Griffe innen gerundet.</p>
 				<button type="button" class="hbk-weiter" data-weiter="montage">Weiter zur Montage <span aria-hidden="true">→</span></button>
 			</div>

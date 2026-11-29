@@ -13,7 +13,8 @@ Bereits automatisch geprüft (siehe CI): PHP-Syntax, Python-Tests, Gleichheit Py
 - [ ] Griff an den Rand oder zu nah an einen anderen ziehen → rot, Kaufen gesperrt, Meldung verständlich
 - [ ] Länge/Höhe/Dicke an die Grenzen bringen
 - [ ] Tiefe, Breite, Radius eines Griffs ändern
-- [ ] Griffkante an/aus
+- [ ] Oberkante: ohne, R10, R15, R20, Fase (Tiefe ändern) → Zeichnung, 3D und Preis passen
+- [ ] Sloper: Griff wählen → „Sloper 30°“, zu niedrige Tasche → verständliche Meldung; `.hop` in HOPS simulieren (V-Fräser fährt in Ebenen die Schräge ab)
 - [ ] Rückgängig / Wiederholen
 - [ ] 3D-Ansicht: drehen, zoomen, Holzart wechseln, Foto speichern
 - [ ] „Link teilen“ → Link in privatem Fenster öffnen → gleiches Brett

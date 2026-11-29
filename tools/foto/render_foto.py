@@ -78,6 +78,9 @@ def tasche(el):
     r = max(0.5, min(el["eckradius"], (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01))
     tiefe = min(el["tiefe"], DZ - 1)
     rl = max(0.5, min(5.0, tiefe - 2, (x1 - x0) / 4, (y1 - y0) / 4))
+    ts = math.tan(math.radians(el.get("sloper", 0) or 0))   # Sloper: untere Wand faellt nach vorne ab
+    if ts:
+        rl = min(rl, 2.0)
     ringe = [(DZ - tiefe, 0.0), (DZ - rl, 0.0)]
     for i in range(1, 9):
         t = i / 8 * math.pi / 2
@@ -86,7 +89,8 @@ def tasche(el):
     verts, faces = [], []
     n = None
     for z, e in ringe:
-        p = ring(x0, y0, x1, y1, r, e); n = len(p)
+        yu = y0 + max(0.0, DZ - z) * ts
+        p = ring(x0, yu, x1, y1, max(0.3, min(r, (y1 - yu) / 2 - 0.01)), e); n = len(p)
         verts += [(px, py, z) for px, py in p]
     for k in range(len(ringe) - 1):
         for j in range(n):

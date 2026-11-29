@@ -182,6 +182,81 @@ def fraese_tasche(p, el, wz):
     return n_z, len(bahnen)
 
 
+# --------------------------------------------------------------------------- V-Fraeser (Sloper, Fase)
+
+def v_werkzeug(cfg, neigung):
+    """V-Fraeser, dessen halber Spitzenwinkel der gewuenschten Neigung entspricht."""
+    for nr in sorted(cfg["werkzeuge"]):
+        w = cfg["werkzeuge"][nr]
+        if w.get("typ") == "v" and abs(w["winkel"] / 2.0 - neigung) < 1e-6:
+            return nr
+    return None
+
+
+def tan_grad(g):
+    return math.tan(g * (math.pi / 180.0))
+
+
+def keil_ebenen(p, wz, y_plan, tan_b, tiefe, y_ende, x_bereich):
+    """Schraege Flaeche y = y_plan + (-z) * tan_b mit dem V-Fraeser freilegen.
+
+    Der Keil zwischen dieser Flaeche und y_ende wird ebenenweise von oben nach unten
+    abgetragen. Die Flanke des Fraesers liegt dabei immer genau auf der Flaeche.
+    Ebenenabstand 0,4 x Kegelhoehe, Bahnabstand 0,4 x D: so traegt immer nur der Kegel,
+    nie der Schaft.
+    """
+    D = wz["durchmesser"]
+    H = D / 2.0 / tan_b
+    n_z = int(math.ceil(tiefe / (0.4 * H) - 1e-9))
+    w_max = 0.4 * D
+    for k in range(1, n_z + 1):
+        d = tiefe * k / n_z
+        z = -d
+        y_a = y_plan + d * tan_b
+        span = max(0.0, y_ende - y_a)
+        n_y = int(math.ceil(span / w_max - 1e-9))
+        ys = [y_a + span * j / n_y for j in range(n_y + 1)] if n_y > 0 else [y_a]
+        rho = min(D / 2.0, d * tan_b)
+        xa, xb = x_bereich(rho)
+        vor = True
+        for j, y in enumerate(ys):
+            x1, x2 = (xa, xb) if vor else (xb, xa)
+            if j == 0:
+                p.sp(x1, y, p.sicher_z)
+            p.g01(x1, y, z)
+            p.g01(x2, y, z)
+            vor = not vor
+        p.g01(p.pos[0], p.pos[1], p.sicher_z)
+        p.ep()
+    return n_z
+
+
+def fraese_sloper(p, el, wz):
+    """Untere Auflageflaeche der Tasche mit der Neigung el['sloper'] (nach vorne abfallend)."""
+    x0, y0, x1, y1 = el["_box"]
+    t = tan_grad(el["sloper"])
+    rc = el["eckradius"]
+    return keil_ebenen(p, wz, y0, t, el["tiefe"], y0 + el["tiefe"] * t,
+                       lambda rho: (x0 + max(rho, rc), x1 - max(rho, rc)))
+
+
+def fraese_fase(p, el, wz, brett):
+    """Obere Vorderkante als Schraege (Fase) mit V-Fraeser, ueber die ganze Laenge."""
+    dx, dy = brett["laenge_x"], brett["hoehe_y"]
+    t = tan_grad(wz["winkel"] / 2.0)
+    c = el["fase_tiefe"]
+    frei = wz["durchmesser"] / 2.0 + 5.0
+    return keil_ebenen(p, wz, dy - c * t, t, c, dy, lambda rho: (-frei, dx + frei))
+
+
+def kantenmass(cfg, k):
+    """Wie weit die Oberkante nach unten in die Sichtflaeche reicht (Y)."""
+    wz = cfg["werkzeuge"][k["werkzeug"]]
+    if wz["typ"] == "v":
+        return k["fase_tiefe"] * tan_grad(wz["winkel"] / 2.0)
+    return wz["radius"]
+
+
 # --------------------------------------------------------------------------- Griffkante
 
 def fraese_griffkante(p, el, wz, brett):
@@ -248,14 +323,32 @@ def pruefe_bestellung(best, cfg):
                 continue
             for k in ("x", "y", "breite", "hoehe", "tiefe", "eckradius"):
                 el[k] = zahl(el, k, ctx)
+            el["sloper"] = zahl(el, "sloper", ctx) if "sloper" in el else 0.0
+            keil = 0.0                           # Sloper: so viel Hoehe bleibt fuer den V-Fraeser stehen
+            if el["sloper"] != 0:
+                vnr = v_werkzeug(cfg, el["sloper"])
+                if not 0 < el["sloper"] < 60:
+                    fehler.append("%s: Sloper-Neigung %g Grad nicht moeglich" % (ctx, el["sloper"]))
+                elif vnr is None:
+                    fehler.append("%s: kein V-Fraeser fuer Sloper %g Grad in der Werkzeugliste" % (ctx, el["sloper"]))
+                else:
+                    el["sloper_werkzeug"] = vnr
+                    vw = cfg["werkzeuge"][vnr]
+                    keil = el["tiefe"] * tan_grad(el["sloper"])
+                    rho = min(vw["durchmesser"] / 2.0, keil)
+                    if el["hoehe"] - keil < rho - 1e-9:
+                        fehler.append("%s: zu niedrig fuer Sloper %g Grad" % (ctx, el["sloper"]))
+                    if el["breite"] - 2 * max(rho, el["eckradius"]) < 10 - 1e-9:
+                        fehler.append("%s: zu schmal fuer Sloper (V-Fraeser)" % ctx)
+            hf = el["hoehe"] - keil
             d, r = wz["durchmesser"], wz["durchmesser"] / 2.0
             if el["eckradius"] < r - 1e-9:
                 fehler.append("%s: Eckradius %g < Fraeserradius %g" % (ctx, el["eckradius"], r))
-            if el["eckradius"] > min(el["breite"], el["hoehe"]) / 2.0 + 1e-9:
+            if el["eckradius"] > min(el["breite"], hf) / 2.0 + 1e-9:
                 fehler.append("%s: Eckradius groesser als halbe Taschenbreite/-hoehe" % ctx)
-            if min(el["breite"], el["hoehe"]) < d + 1:
+            if min(el["breite"], hf) < d + 1:
                 fehler.append("%s: Tasche schmaler als Fraeser-D + 1 mm (%g)" % (ctx, d + 1))
-            if max(el["breite"], el["hoehe"]) < 2 * d:
+            if max(el["breite"], hf) < 2 * d:
                 fehler.append("%s: Tasche zu klein zum Rampen (laengere Seite < 2 x D)" % ctx)
             if el["tiefe"] <= 0:
                 fehler.append("%s: Tiefe muss > 0 sein" % ctx)
@@ -276,10 +369,16 @@ def pruefe_bestellung(best, cfg):
                 else:
                     fehler.append("%s: zu nah an unterer Kante (min. %g mm)" % (ctx, rand))
             el["_box"] = (x0, y0, x1, y1)
+            el["_fbox"] = (x0, y0 + keil, x1, y1)   # Bereich des Schaftfraesers
             taschen.append(el)
+        elif wz["typ"] == "v":
+            el["fase_tiefe"] = zahl(el, "fase_tiefe", ctx)
+            if not 3 <= el["fase_tiefe"] <= b["dicke_z"] - g["min_restboden"]:
+                fehler.append("%s: Fasentiefe %g mm ausserhalb 3..%g mm" % (ctx, el["fase_tiefe"], b["dicke_z"] - g["min_restboden"]))
+            kanten.append(el)
         else:
             if wz["typ"] != "radius":
-                fehler.append("%s: Werkzeug %s ist kein Radiusfraeser" % (ctx, nr))
+                fehler.append("%s: Werkzeug %s ist kein Radius- oder V-Fraeser" % (ctx, nr))
                 continue
             el["tiefe_zusatz"] = float(el.get("tiefe_zusatz", 0.0))
             if not 0 <= el["tiefe_zusatz"] <= 0.5:
@@ -300,10 +399,10 @@ def pruefe_bestellung(best, cfg):
                 fehler.append("%s / %s: Steg %.1f mm < %g mm" % (taschen[i]["name"], taschen[j]["name"], abst, g["min_steg"]))
     # Taschen gegen Griffkante
     for k in kanten:
-        R = cfg["werkzeuge"][k["werkzeug"]]["radius"]
+        R = kantenmass(cfg, k)
         for t in taschen:
             if t["_box"][3] > b["hoehe_y"] - R - g["min_steg"]:
-                fehler.append("%s: zu nah an der Griffkante (Radius %g + Steg %g)" % (t["name"], R, g["min_steg"]))
+                fehler.append("%s: zu nah an der Griffkante (%g + Steg %g)" % (t["name"], R, g["min_steg"]))
     if fehler:
         raise PruefFehler("Bestellung abgelehnt:\n  - " + "\n  - ".join(fehler))
     return b, taschen, kanten
@@ -322,7 +421,7 @@ def pruefe_ergebnis(p, b, taschen, kanten, cfg):
     for t in taschen:
         wz = cfg["werkzeuge"][t["werkzeug"]]
         r = wz["durchmesser"] / 2.0
-        x0, y0, x1, y1 = t["_box"]
+        x0, y0, x1, y1 = t["_fbox"]
         for op, x, y, z in p.bewegungen:
             if op != t["name"] or z >= 0:
                 continue
@@ -330,8 +429,33 @@ def pruefe_ergebnis(p, b, taschen, kanten, cfg):
                 fehler.append("%s: Fraeser verlaesst Tasche bei X%.3f Y%.3f" % (op, x, y))
             if z < -t["tiefe"] - 1e-6:
                 fehler.append("%s: tiefer als bestellt" % op)
+    for t in taschen:
+        if t["sloper"] == 0:
+            continue
+        wz = cfg["werkzeuge"][t["sloper_werkzeug"]]
+        tb = tan_grad(t["sloper"])
+        x0, y0, x1, y1 = t["_box"]
+        for op, x, y, z in p.bewegungen:
+            if op != t["name"] + " Sloper" or z >= 0:
+                continue
+            rho = min(wz["durchmesser"] / 2.0, -z * tb)
+            if y < y0 + (-z) * tb - 1e-3:
+                fehler.append("%s: V-Fraeser unter der Sloper-Flaeche (Y %.3f)" % (op, y))
+            if x - rho < x0 - 1e-3 or x + rho > x1 + 1e-3 or y + rho > y1 + 1e-3:
+                fehler.append("%s: V-Fraeser verlaesst Tasche bei X%.3f Y%.3f" % (op, x, y))
+            if z < -t["tiefe"] - 1e-6:
+                fehler.append("%s: tiefer als bestellt" % op)
     for k in kanten:
         wz = cfg["werkzeuge"][k["werkzeug"]]
+        if wz["typ"] == "v":
+            tb = tan_grad(wz["winkel"] / 2.0)
+            for op, x, y, z in p.bewegungen:
+                if op == k["name"] and z < 0:
+                    if y < b["hoehe_y"] - k["fase_tiefe"] * tb + (-z) * tb - 1e-3:
+                        fehler.append("%s: V-Fraeser unter der Fase (Y %.3f)" % (op, y))
+                    if z < -k["fase_tiefe"] - 1e-6:
+                        fehler.append("%s: zu tief" % op)
+            continue
         for op, x, y, z in p.bewegungen:
             if op == k["name"] and z < 0:
                 if y - wz["spitzen_durchmesser"] / 2.0 < b["hoehe_y"] - 1e-6:
@@ -391,21 +515,38 @@ def erzeuge(best, cfg):
     p = Programm(m["sicherheitshoehe_z"])
     bericht = []
     # Reihenfolge: erst Taschen (Brett noch voll steif), dann Griffkante. Nach Werkzeug gruppiert.
+    # Reihenfolge: Taschen (Schaftfraeser), dann Sloper (V-Fraeser), zuletzt die Oberkante.
+    schritte = [("tasche", e, e["werkzeug"]) for e in sorted(taschen, key=lambda e: e["werkzeug"])]
+    schritte += [("sloper", e, e["sloper_werkzeug"]) for e in sorted([t for t in taschen if t["sloper"] != 0], key=lambda e: e["sloper_werkzeug"])]
+    schritte += [("kante", e, e["werkzeug"]) for e in kanten]
     aktuelles = None
-    for el in sorted(taschen, key=lambda e: e["werkzeug"]) + kanten:
-        wz = cfg["werkzeuge"][el["werkzeug"]]
-        if el["werkzeug"] != aktuelles:
-            p.werkzeug(m["werkzeugbefehl"], el["werkzeug"], wz)
-            aktuelles = el["werkzeug"]
+    for art, el, nr in schritte:
+        wz = cfg["werkzeuge"][nr]
+        if nr != aktuelles:
+            p.werkzeug(m["werkzeugbefehl"], nr, wz)
+            aktuelles = nr
         p.op = el["name"]
-        if el["typ"] == "tasche":
-            n_z, n_b = fraese_tasche(p, el, wz)
+        if art == "tasche":
+            ef = el
+            if el["sloper"] != 0:
+                ef = dict(el)
+                ef["y"] = (el["_fbox"][1] + el["_fbox"][3]) / 2.0
+                ef["hoehe"] = el["_fbox"][3] - el["_fbox"][1]
+            n_z, n_b = fraese_tasche(p, ef, wz)
             bericht.append("%s: Tasche %gx%g T%g R%g mit WZ %s, %d Zustellungen, %d Bahnen je Ebene"
-                           % (el["name"], el["breite"], el["hoehe"], el["tiefe"], el["eckradius"], el["werkzeug"], n_z, n_b))
+                           % (el["name"], el["breite"], el["hoehe"], el["tiefe"], el["eckradius"], nr, n_z, n_b))
+        elif art == "sloper":
+            p.op = el["name"] + " Sloper"
+            n_z = fraese_sloper(p, el, wz)
+            bericht.append("%s: Sloper %g Grad mit V-Fraeser WZ %s, %d Ebenen" % (el["name"], el["sloper"], nr, n_z))
+        elif wz["typ"] == "v":
+            n_z = fraese_fase(p, el, wz, b)
+            bericht.append("%s: Fase %g Grad oben, %g mm tief, mit WZ %s, %d Ebenen"
+                           % (el["name"], wz["winkel"] / 2.0, el["fase_tiefe"], nr, n_z))
         else:
             fraese_griffkante(p, el, wz, b)
             bericht.append("%s: Griffkante R%g oben (Y=%g) mit WZ %s, %s"
-                           % (el["name"], wz["radius"], b["hoehe_y"], el["werkzeug"],
+                           % (el["name"], wz["radius"], b["hoehe_y"], nr,
                               "Vor- + Fertigschnitt" if wz["vorschnitt"] > 0 else "1 Schnitt"))
     pruefe_ergebnis(p, b, taschen, kanten, cfg)
     kz, name = kopf(best, b, cfg)
@@ -432,7 +573,7 @@ def svg_vorschau(p, b, taschen, kanten, cfg):
         o.append('<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#b98" stroke="black"/>'
                  % (X(x0), Y(y1), (x1 - x0) * s, (y1 - y0) * s, t["eckradius"] * s))
     for k in kanten:
-        R = cfg["werkzeuge"][k["werkzeug"]]["radius"]
+        R = kantenmass(cfg, k)
         o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#86b" fill-opacity="0.5"/>' % (X(0), Y(b["hoehe_y"]), b["laenge_x"] * s, R * s))
     pts, last_op = [], None
     for op, x, y, z in p.bewegungen:

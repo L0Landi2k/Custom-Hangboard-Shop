@@ -252,3 +252,10 @@
 .hbk-spiegelhinweis[hidden] { display: none; }
 .hbk-seg--spiegel button[data-spiegel="aus"][aria-pressed="true"] { color: var(--k-bad); }
 .hbk-paar { margin: .2rem 0 .8rem; padding: 8px 10px; border-radius: 8px; background: var(--k-good-soft); color: #1d4a31; font-size: .8rem; line-height: 1.4; }
+
+/* Sloper und Oberkante */
+.hbk-s-sloper { fill: #fff; fill-opacity: .22; stroke: none; pointer-events: none; }
+.hbk-sloperwahl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: .4rem 0 .2rem; }
+.hbk-sloperwahl .hbk-seg button { padding: 6px 11px; font-size: .8rem; }
+.hbk-kanten { display: grid; gap: 8px; margin-bottom: 1rem; }
+.hbk-kanten .hbk-regler[hidden] { display: none; }

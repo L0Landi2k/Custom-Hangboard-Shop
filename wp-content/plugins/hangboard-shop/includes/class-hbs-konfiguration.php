@@ -23,6 +23,7 @@ class HBS_Konfiguration {
 				'je_griff_tief' => 2,
 				'tief_ab'       => 20,
 				'griffkante'    => 9,
+				'je_sloper'     => 6,
 			),
 			'materialien'     => array(
 				array( 'name' => 'Buche', 'satz' => 12, 'farbe' => '#d9b68a', 'text' => 'Hart, fein, klassisch hell. Unser Standard.' ),
@@ -125,6 +126,8 @@ class HBS_Konfiguration {
 				'durchmesser'     => $w['durchmesser'],
 				'schneidenlaenge' => isset( $w['schneidenlaenge'] ) ? $w['schneidenlaenge'] : 0,
 				'radius'          => isset( $w['radius'] ) ? $w['radius'] : 0,
+				'winkel'          => isset( $w['winkel'] ) ? $w['winkel'] : 0,
+				'bezeichnung'     => isset( $w['bezeichnung'] ) ? $w['bezeichnung'] : '',
 			);
 		}
 		return array(
@@ -136,13 +139,41 @@ class HBS_Konfiguration {
 			'werkzeuge'          => $wz,
 			'taschen_werkzeuge'  => self::taschen_werkzeuge( $cfg ),
 			'griffkante_werkzeug' => (string) $cfg['standard']['griffkante'],
-			'preise'             => array_map( 'floatval', $einst['preise'] ),
+			'preise'             => self::preise( $einst ),
 			'materialien'        => $einst['materialien'],
 			'ui'                 => array(
 				'max_hoehe_y' => (float) $einst['ui_max_hoehe'],
 				'max_griffe'  => (int) $einst['max_griffe'],
 			),
 		);
+	}
+
+	/** Preise mit Standardwerten fuer neu hinzugekommene Posten (aeltere Einstellungen). */
+	public static function preise( array $einst ) {
+		$std = self::standard_einstellungen()['preise'];
+		return array_map( 'floatval', array_merge( $std, isset( $einst['preise'] ) && is_array( $einst['preise'] ) ? $einst['preise'] : array() ) );
+	}
+
+	public static function tan_grad( $g ) {
+		return tan( $g * ( M_PI / 180.0 ) );
+	}
+
+	/** Keil, den der V-Fraeser beim Sloper abtraegt (0 ohne gueltigen Sloper) – wie keil() in JS. */
+	public static function keil( array $cfg, array $el ) {
+		$sl = isset( $el['sloper'] ) ? (float) $el['sloper'] : 0.0;
+		if ( 0.0 == $sl || null === HBS_Hops_Generator::v_werkzeug( $cfg, $sl ) || ! ( $sl > 0 && $sl < 60 ) ) {
+			return 0.0;
+		}
+		return $el['tiefe'] * self::tan_grad( $sl );
+	}
+
+	/** Gueltiges Werkzeug fuer die Oberkante (Radius- oder V-Fraeser), sonst Standard. */
+	public static function kanten_werkzeug( array $cfg, $k ) {
+		$k = ( is_string( $k ) || is_int( $k ) ) ? (string) $k : '';
+		if ( '' !== $k && isset( $cfg['werkzeuge'][ $k ] ) && in_array( $cfg['werkzeuge'][ $k ]['typ'], array( 'radius', 'v' ), true ) ) {
+			return $k;
+		}
+		return (string) $cfg['standard']['griffkante'];
 	}
 
 	private static function rnd( $v ) {
@@ -159,7 +190,8 @@ class HBS_Konfiguration {
 		foreach ( $liste as $nr ) {
 			$w = $cfg['werkzeuge'][ $nr ];
 			$d = $w['durchmesser'];
-			if ( $el['eckradius'] >= $d / 2 - self::EPS && min( $el['breite'], $el['hoehe'] ) >= $d + 1 && max( $el['breite'], $el['hoehe'] ) >= 2 * $d && $el['tiefe'] <= $w['schneidenlaenge'] - 2 ) {
+			$hf = $el['hoehe'] - self::keil( $cfg, $el );
+			if ( $el['eckradius'] >= $d / 2 - self::EPS && min( $el['breite'], $hf ) >= $d + 1 && max( $el['breite'], $hf ) >= 2 * $d && $el['tiefe'] <= $w['schneidenlaenge'] - 2 ) {
 				return $nr;
 			}
 		}
@@ -208,11 +240,21 @@ class HBS_Konfiguration {
 				}
 				$el[ $k ] = self::rnd( (float) $e[ $k ] );
 			}
+			$el['sloper'] = 0.0;
+			if ( isset( $e['sloper'] ) ) {
+				if ( ! $zahl( $e['sloper'] ) ) {
+					return array( null, array( 'Griff ' . ( $i + 1 ) . ': Sloper-Neigung ungültig.' ) );
+				}
+				$el['sloper'] = self::rnd( (float) $e['sloper'] );
+			}
 			$els[] = $el;
 		}
-		$s = array(
+		$cfg_w = self::werkzeug_cfg( $einst );
+		$s     = array(
 			'brett'      => $b,
 			'griffkante' => ! empty( $d['griffkante'] ),
+			'kante'      => self::kanten_werkzeug( $cfg_w, isset( $d['kante'] ) ? $d['kante'] : '' ),
+			'fase_tiefe' => isset( $d['fase_tiefe'] ) && $zahl( $d['fase_tiefe'] ) ? self::rnd( (float) $d['fase_tiefe'] ) : 15.0,
 			'elemente'   => $els,
 		);
 		if ( ! $els && ! $s['griffkante'] ) {
@@ -233,8 +275,8 @@ class HBS_Konfiguration {
 			'elemente'      => array(),
 		);
 		foreach ( $s['elemente'] as $i => $e ) {
-			$name               = HBS_Hops_Generator::ascii_text( $e['name'] );
-			$best['elemente'][] = array(
+			$name = HBS_Hops_Generator::ascii_text( $e['name'] );
+			$t    = array(
 				'typ'       => 'tasche',
 				'name'      => '' !== $name ? $name : 'Griff ' . ( $i + 1 ),
 				'x'         => $e['x'],
@@ -245,9 +287,18 @@ class HBS_Konfiguration {
 				'eckradius' => $e['eckradius'],
 				'werkzeug'  => self::werkzeug_fuer( $cfg, $e ),
 			);
+			if ( ! empty( $e['sloper'] ) ) {
+				$t['sloper'] = $e['sloper'];
+			}
+			$best['elemente'][] = $t;
 		}
 		if ( $s['griffkante'] ) {
-			$best['elemente'][] = array( 'typ' => 'griffkante', 'name' => 'Griffkante oben', 'werkzeug' => (string) $cfg['standard']['griffkante'] );
+			$nr = self::kanten_werkzeug( $cfg, isset( $s['kante'] ) ? $s['kante'] : '' );
+			$k  = array( 'typ' => 'griffkante', 'name' => 'Griffkante oben', 'werkzeug' => $nr );
+			if ( 'v' === $cfg['werkzeuge'][ $nr ]['typ'] ) {
+				$k['fase_tiefe'] = isset( $s['fase_tiefe'] ) ? $s['fase_tiefe'] : 15.0;
+			}
+			$best['elemente'][] = $k;
 		}
 		return $best;
 	}
@@ -276,7 +327,7 @@ class HBS_Konfiguration {
 
 	/** Preis (brutto) – gleiche Formel wie preis() in konfigurator-core.js. */
 	public static function preis( array $s, array $einst ) {
-		$p    = array_map( 'floatval', $einst['preise'] );
+		$p    = self::preise( $einst );
 		$satz = 0.0;
 		foreach ( $einst['materialien'] as $m ) {
 			if ( $m['name'] === $s['brett']['material'] ) {
@@ -287,15 +338,22 @@ class HBS_Konfiguration {
 		$holz    = $flaeche * $s['brett']['dicke_z'] * $satz;
 		$n       = count( $s['elemente'] );
 		$tief    = 0;
+		$sl      = 0;
 		foreach ( $s['elemente'] as $e ) {
 			if ( $e['tiefe'] >= $p['tief_ab'] ) {
 				++$tief;
+			}
+			if ( ! empty( $e['sloper'] ) ) {
+				++$sl;
 			}
 		}
 		$summe = 0.0;
 		$summe += $p['grund'];
 		$summe += $holz;
 		$summe += $n * $p['je_griff'] + $tief * $p['je_griff_tief'];
+		if ( $sl ) {
+			$summe += $sl * $p['je_sloper'];
+		}
 		if ( $s['griffkante'] ) {
 			$summe += $p['griffkante'];
 		}
@@ -303,16 +361,30 @@ class HBS_Konfiguration {
 	}
 
 	/** Kurzbeschreibung fuer Warenkorb, Bestellung, E-Mail. */
-	public static function zusammenfassung( array $s ) {
+	public static function zusammenfassung( array $s, array $cfg = array() ) {
 		$f = function ( $v ) {
 			return str_replace( '.', ',', rtrim( rtrim( sprintf( '%.1f', $v ), '0' ), '.' ) );
 		};
-		$n = count( $s['elemente'] );
+		$n     = count( $s['elemente'] );
+		$sl    = 0;
+		foreach ( $s['elemente'] as $e ) {
+			if ( ! empty( $e['sloper'] ) ) {
+				++$sl;
+			}
+		}
+		$kante = 'ohne';
+		if ( $s['griffkante'] ) {
+			$kante = 'gerundet';
+			if ( $cfg ) {
+				$w     = $cfg['werkzeuge'][ self::kanten_werkzeug( $cfg, isset( $s['kante'] ) ? $s['kante'] : '' ) ];
+				$kante = 'v' === $w['typ'] ? 'Fase ' . $f( $w['winkel'] / 2 ) . '°, ' . $f( isset( $s['fase_tiefe'] ) ? $s['fase_tiefe'] : 15 ) . ' mm tief' : 'gerundet R' . $f( $w['radius'] );
+			}
+		}
 		return array(
 			'Maße'       => $f( $s['brett']['laenge_x'] ) . ' × ' . $f( $s['brett']['hoehe_y'] ) . ' × ' . $f( $s['brett']['dicke_z'] ) . ' mm',
 			'Holz'       => $s['brett']['material'],
-			'Griffe'     => $n . ' ' . ( 1 === $n ? 'Griff' : 'Griffe' ),
-			'Griffkante' => $s['griffkante'] ? 'gerundet (R10)' : 'ohne',
+			'Griffe'     => $n . ' ' . ( 1 === $n ? 'Griff' : 'Griffe' ) . ( $sl ? ', davon ' . $sl . ' Sloper' : '' ),
+			'Oberkante'  => $kante,
 		);
 	}
 }

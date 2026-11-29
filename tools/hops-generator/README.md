@@ -21,7 +21,7 @@ Blick auf die Sichtseite des Bretts, so wie es in der Maschine steht:
 | Y | **untere** Brettkante = Auflage-/Spannseite | nach oben (max. 900 mm Spannhoehe) |
 | Z | Brettoberflaeche (Sichtseite) | aus dem Material heraus; Fraestiefen sind negativ |
 
-Die Oberkante (Y = DY) ist frei, deshalb sitzt dort die Griffkante. Unten gilt eine Spannzone (Platzhalter 40 mm, in `werkzeuge.json` → `spannzone_unten_y` anpassen), in die keine Tasche ragen darf.
+Die Oberkante (Y = DY) ist frei, deshalb sitzt dort die Griffkante. Das Brett wird von hinten angesaugt, die ganze Vorderseite ist bearbeitbar (`spannzone_unten_y` = 0; bei Bedarf in `werkzeuge.json` erhöhen).
 
 ## Bestellung (JSON)
 
@@ -34,13 +34,16 @@ Die Oberkante (Y = DY) ist frei, deshalb sitzt dort die Griffkante. Unten gilt e
 ```
 
 - `tasche`: x/y = Mitte, breite (X), hoehe (Y), tiefe (positiv), eckradius (≥ Fraeserradius). Optional `werkzeug`.
-- `griffkante`: rundet die obere Vorderkante ueber die ganze Laenge. Optional `richtung` (`minus_x`/`plus_x`), `tiefe_zusatz` (0–0,5 mm).
+- `tasche` optional mit `sloper` (Grad, z. B. 30): die untere Auflageflaeche faellt nach vorne ab. Der Generator sucht dazu den V-Fraeser mit halbem Spitzenwinkel = Neigung (60° → 30°, 45° → 22,5°).
+- `griffkante`: Oberkante ueber die ganze Laenge. Mit Abrundfraeser (201 R10, 202 R15, 203 R20) gerundet, optional `richtung` (`minus_x`/`plus_x`), `tiefe_zusatz` (0–0,5 mm). Mit V-Fraeser (301/302) als Fase, dann Pflichtfeld `fase_tiefe` (mm in Z).
 
 ## Was der Generator fraest
 
 - **Tasche:** konzentrische Bahnen von innen nach aussen, letzte Bahn = Schlichtbahn an der Wand. Eintauchen per Zickzack-Rampe (8° bei D12), mehrere Zustellungen bis Endtiefe. Nur gerade Linien (G01) und Boegen im Uhrzeigersinn (G02C). Keine HOPS-Taschenmakros, weil unklar ist, welche Makroversion HOPS 6.6 hat.
 - **Griffkante:** Abrundfraeser faehrt ausserhalb des Bretts an (X < 0 bzw. X > DX), Vorschnitt 1 mm weiter aussen, dann Fertigschnitt. Fraeserspitze buendig mit Oberkante, Tiefe = Radius.
-- Reihenfolge: erst alle Taschen (Brett noch steif), dann Griffkante. Gleiches Werkzeug wird nur einmal eingewechselt.
+- **Sloper (V-Fraeser, nur 3 Achsen):** Der Schaftfraeser raeumt die Tasche ohne den Keil an der Unterkante aus (Hoehe des Keils = Tiefe × tan Neigung). Dann faehrt der V-Fraeser den Keil in Ebenen von oben nach unten ab: Ebenenabstand 0,4 × Kegelhoehe, Bahnabstand 0,4 × D, die Fraeserflanke liegt immer genau auf der Schraege. So schneidet nur der Kegel, der Schaft beruehrt kein Material. An den Taschenenden laeuft die Schraege kegelfoermig aus.
+- **Fase oben:** gleiches Verfahren mit dem V-Fraeser, Anfahren ausserhalb des Bretts.
+- Reihenfolge: erst alle Taschen (Brett noch steif), dann Sloper, dann Oberkante. Gleiches Werkzeug wird nur einmal eingewechselt.
 
 ## Pruefungen im Generator
 
@@ -56,6 +59,9 @@ Stufe 2 (fertiges Programm, unabhaengig nachgerechnet): kein Fraeserpunkt ausser
 | 103 | D8 (vorhanden) | kleine Taschen | 18000 / 2500 / 1000 |
 | 104 | D6 (vorhanden) | Feinarbeit | 20000 / 2000 / 800 |
 | 201 | **Abrundfraeser HW R10**, Spitzen-D 10 (Neukauf) | Griffkante | 16000 / 3000 / 1500 |
+| 202 / 203 | Abrundfraeser R15 / R20 (optional) | Griffkante gross | 14000 / 12000 |
+| 301 | **V-Nutfraeser HW 60°, D16** (Neukauf) | Sloper 30°, Fase 30° | 18000 / 2500 / 800 |
+| 302 | V-Nutfraeser HW 45°, D16 (optional) | Sloper 22,5° | 18000 / 2500 / 800 |
 
 Schnittdaten sind vorsichtige Startwerte fuer Hartholz, keine Herstellerangaben. Schneidenlaenge, Zustellung und Spitzendurchmesser bitte mit den echten Fraesern abgleichen.
 

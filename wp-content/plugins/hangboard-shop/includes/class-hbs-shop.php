@@ -212,7 +212,7 @@ class HBS_Shop {
 		if ( ! isset( $item[ self::KEY ]['zustand'] ) ) {
 			return $daten;
 		}
-		foreach ( HBS_Konfiguration::zusammenfassung( $item[ self::KEY ]['zustand'] ) as $k => $v ) {
+		foreach ( HBS_Konfiguration::zusammenfassung( $item[ self::KEY ]['zustand'], HBS_Konfiguration::werkzeug_cfg( HBS::einst() ) ) as $k => $v ) {
 			$daten[] = array(
 				'key'   => $k,
 				'value' => $v,
@@ -264,7 +264,7 @@ class HBS_Shop {
 			return;
 		}
 		$s = $werte[ self::KEY ]['zustand'];
-		foreach ( HBS_Konfiguration::zusammenfassung( $s ) as $k => $v ) {
+		foreach ( HBS_Konfiguration::zusammenfassung( $s, HBS_Konfiguration::werkzeug_cfg( HBS::einst() ) ) as $k => $v ) {
 			$position->add_meta_data( $k, $v, true );
 		}
 		$position->add_meta_data( '_hbs_zustand', wp_json_encode( $s ), true );

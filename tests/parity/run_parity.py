@@ -26,10 +26,14 @@ def zufall(rng):
               "x": r1(-10, dx + 10), "y": r1(-10, dy + 10), "breite": b, "hoehe": h,
               "tiefe": r1(-1, 40), "eckradius": r1(1, 30)}
         if rng.random() < 0.8:
-            el["werkzeug"] = rng.choice(["101", "102", "102", "103", "104", "201", "999"])
+            el["werkzeug"] = rng.choice(["101", "102", "102", "103", "104", "201", "301", "999"])
+        if rng.random() < 0.3:
+            el["sloper"] = rng.choice([30, 22.5, 30, 25, 0, -5, 60])
         els.append(el)
     if rng.random() < 0.6:
-        k = {"typ": "griffkante", "name": "Griffkante oben", "werkzeug": rng.choice(["201", "201", "201", "102"])}
+        k = {"typ": "griffkante", "name": "Griffkante oben", "werkzeug": rng.choice(["201", "201", "202", "203", "301", "302", "102"])}
+        if k["werkzeug"].startswith("30") and rng.random() < 0.9:
+            k["fase_tiefe"] = r1(1, 45)
         if rng.random() < 0.3:
             k["richtung"] = rng.choice(["plus_x", "minus_x", "falsch"])
         if rng.random() < 0.3:
@@ -53,10 +57,17 @@ def gueltig_nah(rng):
             els.append({"typ": "tasche", "name": "G%d" % len(els), "x": round(x + b / 2, 1), "y": round(y, 1), "breite": b, "hoehe": h,
                         "tiefe": rng.choice([10, 12.5, 15, 20]), "eckradius": rng.choice([6, 7, 8, 9.5]),
                         "werkzeug": rng.choice(["102", "102", "103"])})
+            if rng.random() < 0.25:
+                els[-1]["sloper"] = rng.choice([30, 22.5])
+                els[-1]["hoehe"] = rng.choice([30, 34, 38, 40])
             x += b + rng.choice([12, 15, 25])
         y += 45
     if rng.random() < 0.7:
-        els.append({"typ": "griffkante", "name": "Griffkante oben", "werkzeug": "201"})
+        nr = rng.choice(["201", "202", "203", "301", "302"])
+        k = {"typ": "griffkante", "name": "Griffkante oben", "werkzeug": nr}
+        if nr.startswith("30"):
+            k["fase_tiefe"] = rng.choice([8, 10, 12.5, 15])
+        els.append(k)
     return {"bestellnummer": "HB-%d" % rng.randint(1, 99999), "brett": {"laenge_x": dx, "hoehe_y": dy, "dicke_z": dz, "material": "Buche"}, "elemente": els}
 
 

@@ -208,7 +208,7 @@
     "key": "pro",
     "titel": "Pro 650",
     "untertitel": "Für ambitioniertes Fingertraining",
-    "text": "Leisten von 25 bis 6 mm, Taschen für zwei und drei Finger, zwei Monos und Henkel. Für alle, die Fingerkraft gezielt aufbauen.",
+    "text": "Ein echter Sloper mit 30°, Leisten von 15 bis 6 mm, Taschen für zwei und drei Finger, zwei Monos und Henkel. Für alle, die Fingerkraft gezielt aufbauen.",
     "zustand": {
       "brett": {
         "laenge_x": 650,
@@ -228,13 +228,14 @@
           "eckradius": 14
         },
         {
-          "name": "Sloper-Leiste 25 mm",
+          "name": "Sloper 30°",
           "x": 325.0,
           "y": 170.0,
           "breite": 366,
           "hoehe": 36,
           "tiefe": 25,
-          "eckradius": 14
+          "eckradius": 10,
+          "sloper": 30
         },
         {
           "name": "Henkel rechts",

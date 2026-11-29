@@ -83,7 +83,7 @@ class HBS_Fertigung {
 			echo '<div class="hbs-fb"><div>';
 			printf( '<h4>%s · %s × %d</h4>', esc_html( $name ), esc_html( $position->get_name() ), (int) $position->get_quantity() );
 			echo '<p style="margin:0">';
-			foreach ( HBS_Konfiguration::zusammenfassung( $s ) as $k => $v ) {
+			foreach ( HBS_Konfiguration::zusammenfassung( $s, HBS_Konfiguration::werkzeug_cfg( HBS::einst() ) ) as $k => $v ) {
 				echo '<strong>' . esc_html( $k ) . ':</strong> ' . esc_html( $v ) . ' &nbsp; ';
 			}
 			echo '</p>';

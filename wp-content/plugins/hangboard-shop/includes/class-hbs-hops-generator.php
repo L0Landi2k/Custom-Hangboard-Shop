@@ -207,18 +207,40 @@ class HBS_Hops_Generator {
 				foreach ( array( 'x', 'y', 'breite', 'hoehe', 'tiefe', 'eckradius' ) as $k ) {
 					$el[ $k ] = self::zahl( $el, $k, $ctx );
 				}
-				$d = $wz['durchmesser'];
-				$r = $wz['durchmesser'] / 2.0;
+				$el['sloper'] = array_key_exists( 'sloper', $el ) ? self::zahl( $el, 'sloper', $ctx ) : 0.0;
+				$keil         = 0.0; // Sloper: so viel Hoehe bleibt fuer den V-Fraeser stehen.
+				if ( 0.0 != $el['sloper'] ) {
+					$vnr = self::v_werkzeug( $cfg, $el['sloper'] );
+					if ( ! ( 0 < $el['sloper'] && $el['sloper'] < 60 ) ) {
+						$fehler[] = sprintf( '%s: Sloper-Neigung %s° nicht möglich', $ctx, self::g( $el['sloper'] ) );
+					} elseif ( null === $vnr ) {
+						$fehler[] = sprintf( '%s: kein V-Fräser für Sloper %s° in der Werkzeugliste', $ctx, self::g( $el['sloper'] ) );
+					} else {
+						$el['sloper_werkzeug'] = $vnr;
+						$vw                    = $cfg['werkzeuge'][ $vnr ];
+						$keil                  = $el['tiefe'] * self::tan_grad( $el['sloper'] );
+						$rho                   = min( $vw['durchmesser'] / 2.0, $keil );
+						if ( $el['hoehe'] - $keil < $rho - 1e-9 ) {
+							$fehler[] = sprintf( '%s: zu niedrig für Sloper %s°', $ctx, self::g( $el['sloper'] ) );
+						}
+						if ( $el['breite'] - 2 * max( $rho, $el['eckradius'] ) < 10 - 1e-9 ) {
+							$fehler[] = sprintf( '%s: zu schmal für Sloper (V-Fräser)', $ctx );
+						}
+					}
+				}
+				$hf = $el['hoehe'] - $keil;
+				$d  = $wz['durchmesser'];
+				$r  = $wz['durchmesser'] / 2.0;
 				if ( $el['eckradius'] < $r - 1e-9 ) {
 					$fehler[] = sprintf( '%s: Eckradius %s mm < Fräserradius %s mm', $ctx, self::g( $el['eckradius'] ), self::g( $r ) );
 				}
-				if ( $el['eckradius'] > min( $el['breite'], $el['hoehe'] ) / 2.0 + 1e-9 ) {
+				if ( $el['eckradius'] > min( $el['breite'], $hf ) / 2.0 + 1e-9 ) {
 					$fehler[] = sprintf( '%s: Eckradius größer als halbe Griffbreite/-höhe', $ctx );
 				}
-				if ( min( $el['breite'], $el['hoehe'] ) < $d + 1 ) {
+				if ( min( $el['breite'], $hf ) < $d + 1 ) {
 					$fehler[] = sprintf( '%s: Griff schmaler als Fräser-D + 1 mm (%s mm)', $ctx, self::g( $d + 1 ) );
 				}
-				if ( max( $el['breite'], $el['hoehe'] ) < 2 * $d ) {
+				if ( max( $el['breite'], $hf ) < 2 * $d ) {
 					$fehler[] = sprintf( '%s: Griff zu klein zum Eintauchen (längere Seite < 2 × D)', $ctx );
 				}
 				if ( $el['tiefe'] <= 0 ) {
@@ -246,11 +268,18 @@ class HBS_Hops_Generator {
 						? sprintf( '%s: ragt in Spannzone unten (Y < %s mm)', $ctx, self::g( $m['spannzone_unten_y'] ) )
 						: sprintf( '%s: zu nah an unterer Kante (min. %s mm)', $ctx, self::g( $rand ) );
 				}
-				$el['_box'] = array( $x0, $y0, $x1, $y1 );
-				$taschen[]  = &$el;
+				$el['_box']  = array( $x0, $y0, $x1, $y1 );
+				$el['_fbox'] = array( $x0, $y0 + $keil, $x1, $y1 ); // Bereich des Schaftfraesers.
+				$taschen[]   = &$el;
+			} elseif ( 'v' === $wz['typ'] ) {
+				$el['fase_tiefe'] = self::zahl( $el, 'fase_tiefe', $ctx );
+				if ( ! ( 3 <= $el['fase_tiefe'] && $el['fase_tiefe'] <= $b['dicke_z'] - $g['min_restboden'] ) ) {
+					$fehler[] = sprintf( '%s: Fasentiefe %s mm außerhalb 3–%s mm', $ctx, self::g( $el['fase_tiefe'] ), self::g( $b['dicke_z'] - $g['min_restboden'] ) );
+				}
+				$kanten[] = &$el;
 			} else {
 				if ( 'radius' !== $wz['typ'] ) {
-					$fehler[] = sprintf( '%s: Werkzeug %s ist kein Radiusfräser', $ctx, $nr );
+					$fehler[] = sprintf( '%s: Werkzeug %s ist kein Radius- oder V-Fräser', $ctx, $nr );
 					continue;
 				}
 				$tz = isset( $el['tiefe_zusatz'] ) ? $el['tiefe_zusatz'] : 0.0;
@@ -287,10 +316,10 @@ class HBS_Hops_Generator {
 			}
 		}
 		foreach ( $kanten as $k ) {
-			$rk = $cfg['werkzeuge'][ $k['werkzeug'] ]['radius'];
+			$rk = self::kantenmass( $cfg, $k );
 			foreach ( $taschen as $t ) {
 				if ( $t['_box'][3] > $b['hoehe_y'] - $rk - $g['min_steg'] ) {
-					$fehler[] = sprintf( '%s: zu nah an der Griffkante (Radius %s + Steg %s mm)', $t['name'], self::g( $rk ), self::g( $g['min_steg'] ) );
+					$fehler[] = sprintf( '%s: zu nah an der Griffkante (%s + Steg %s mm)', $t['name'], self::g( $rk ), self::g( $g['min_steg'] ) );
 				}
 			}
 		}
@@ -414,6 +443,102 @@ class HBS_Hops_Generator {
 		return array( $n_z, count( $bahnen ) );
 	}
 
+	/** V-Fraeser, dessen halber Spitzenwinkel der gewuenschten Neigung entspricht. */
+	public static function v_werkzeug( array $cfg, $neigung ) {
+		$nrn = array_map( 'strval', array_keys( $cfg['werkzeuge'] ) );
+		sort( $nrn, SORT_STRING );
+		foreach ( $nrn as $nr ) {
+			$w = $cfg['werkzeuge'][ $nr ];
+			if ( isset( $w['typ'] ) && 'v' === $w['typ'] && abs( $w['winkel'] / 2.0 - $neigung ) < 1e-6 ) {
+				return $nr;
+			}
+		}
+		return null;
+	}
+
+	public static function tan_grad( $g ) {
+		return tan( $g * ( M_PI / 180.0 ) );
+	}
+
+	/** Wie weit die Oberkante nach unten in die Sichtflaeche reicht (Y). */
+	public static function kantenmass( array $cfg, array $k ) {
+		$wz = $cfg['werkzeuge'][ $k['werkzeug'] ];
+		if ( 'v' === $wz['typ'] ) {
+			return $k['fase_tiefe'] * self::tan_grad( $wz['winkel'] / 2.0 );
+		}
+		return $wz['radius'];
+	}
+
+	/**
+	 * Schraege Flaeche y = y_plan + (-z) * tan_b mit dem V-Fraeser freilegen (siehe Python keil_ebenen).
+	 * Ebenenabstand 0,4 x Kegelhoehe, Bahnabstand 0,4 x D: es traegt immer nur der Kegel, nie der Schaft.
+	 */
+	private static function keil_ebenen( HBS_Hops_Programm $p, array $wz, $y_plan, $tan_b, $tiefe, $y_ende, $x_bereich ) {
+		$dm    = $wz['durchmesser'];
+		$hk    = $dm / 2.0 / $tan_b;
+		$n_z   = (int) ceil( $tiefe / ( 0.4 * $hk ) - 1e-9 );
+		$w_max = 0.4 * $dm;
+		for ( $k = 1; $k <= $n_z; $k++ ) {
+			$d    = $tiefe * $k / $n_z;
+			$z    = -$d;
+			$y_a  = $y_plan + $d * $tan_b;
+			$span = max( 0.0, $y_ende - $y_a );
+			$n_y  = (int) ceil( $span / $w_max - 1e-9 );
+			$ys   = array();
+			if ( $n_y > 0 ) {
+				for ( $j = 0; $j <= $n_y; $j++ ) {
+					$ys[] = $y_a + $span * $j / $n_y;
+				}
+			} else {
+				$ys[] = $y_a;
+			}
+			$rho        = min( $dm / 2.0, $d * $tan_b );
+			list( $xa, $xb ) = $x_bereich( $rho );
+			$vor        = true;
+			foreach ( $ys as $j => $y ) {
+				$x1 = $vor ? $xa : $xb;
+				$x2 = $vor ? $xb : $xa;
+				if ( 0 === $j ) {
+					$p->sp( $x1, $y, $p->sicher_z );
+				}
+				$p->g01( $x1, $y, $z );
+				$p->g01( $x2, $y, $z );
+				$vor = ! $vor;
+			}
+			$p->g01( $p->pos[0], $p->pos[1], $p->sicher_z );
+			$p->ep();
+		}
+		return $n_z;
+	}
+
+	/** Untere Auflageflaeche der Tasche mit der Neigung sloper (nach vorne abfallend). */
+	private static function fraese_sloper( HBS_Hops_Programm $p, array $el, array $wz ) {
+		list( $x0, $y0, $x1 ) = $el['_box'];
+		$t  = self::tan_grad( $el['sloper'] );
+		$rc = $el['eckradius'];
+		return self::keil_ebenen(
+			$p, $wz, $y0, $t, $el['tiefe'], $y0 + $el['tiefe'] * $t,
+			function ( $rho ) use ( $x0, $x1, $rc ) {
+				return array( $x0 + max( $rho, $rc ), $x1 - max( $rho, $rc ) );
+			}
+		);
+	}
+
+	/** Obere Vorderkante als Schraege (Fase) mit V-Fraeser, ueber die ganze Laenge. */
+	private static function fraese_fase( HBS_Hops_Programm $p, array $el, array $wz, array $brett ) {
+		$dx   = $brett['laenge_x'];
+		$dy   = $brett['hoehe_y'];
+		$t    = self::tan_grad( $wz['winkel'] / 2.0 );
+		$c    = $el['fase_tiefe'];
+		$frei = $wz['durchmesser'] / 2.0 + 5.0;
+		return self::keil_ebenen(
+			$p, $wz, $dy - $c * $t, $t, $c, $dy,
+			function ( $rho ) use ( $frei, $dx ) {
+				return array( -$frei, $dx + $frei );
+			}
+		);
+	}
+
 	/** Obere Vorderkante (Y = DY) mit Abrundfraeser runden, ueber die ganze Laenge. */
 	private static function fraese_griffkante( HBS_Hops_Programm $p, array $el, array $wz, array $brett ) {
 		$dx     = $brett['laenge_x'];
@@ -454,7 +579,7 @@ class HBS_Hops_Generator {
 		foreach ( $taschen as $t ) {
 			$wz = $cfg['werkzeuge'][ $t['werkzeug'] ];
 			$r  = $wz['durchmesser'] / 2.0;
-			list( $x0, $y0, $x1, $y1 ) = $t['_box'];
+			list( $x0, $y0, $x1, $y1 ) = $t['_fbox'];
 			foreach ( $p->bewegungen as $bw ) {
 				list( $op, $x, $y, $z ) = $bw;
 				if ( $op !== $t['name'] || $z >= 0 ) {
@@ -468,8 +593,47 @@ class HBS_Hops_Generator {
 				}
 			}
 		}
+		foreach ( $taschen as $t ) {
+			if ( 0.0 == $t['sloper'] ) {
+				continue;
+			}
+			$wz = $cfg['werkzeuge'][ $t['sloper_werkzeug'] ];
+			$tb = self::tan_grad( $t['sloper'] );
+			list( $x0, $y0, $x1, $y1 ) = $t['_box'];
+			foreach ( $p->bewegungen as $bw ) {
+				list( $op, $x, $y, $z ) = $bw;
+				if ( $op !== $t['name'] . ' Sloper' || $z >= 0 ) {
+					continue;
+				}
+				$rho = min( $wz['durchmesser'] / 2.0, -$z * $tb );
+				if ( $y < $y0 + ( -$z ) * $tb - 1e-3 ) {
+					$fehler[] = sprintf( '%s: V-Fräser unter der Sloper-Fläche (Y %.3f)', $op, $y );
+				}
+				if ( $x - $rho < $x0 - 1e-3 || $x + $rho > $x1 + 1e-3 || $y + $rho > $y1 + 1e-3 ) {
+					$fehler[] = sprintf( '%s: V-Fräser verlässt Tasche bei X%.3f Y%.3f', $op, $x, $y );
+				}
+				if ( $z < -$t['tiefe'] - 1e-6 ) {
+					$fehler[] = sprintf( '%s: tiefer als bestellt', $op );
+				}
+			}
+		}
 		foreach ( $kanten as $k ) {
 			$wz = $cfg['werkzeuge'][ $k['werkzeug'] ];
+			if ( 'v' === $wz['typ'] ) {
+				$tb = self::tan_grad( $wz['winkel'] / 2.0 );
+				foreach ( $p->bewegungen as $bw ) {
+					list( $op, , $y, $z ) = $bw;
+					if ( $op === $k['name'] && $z < 0 ) {
+						if ( $y < $b['hoehe_y'] - $k['fase_tiefe'] * $tb + ( -$z ) * $tb - 1e-3 ) {
+							$fehler[] = sprintf( '%s: V-Fräser unter der Fase (Y %.3f)', $op, $y );
+						}
+						if ( $z < -$k['fase_tiefe'] - 1e-6 ) {
+							$fehler[] = sprintf( '%s: zu tief', $op );
+						}
+					}
+				}
+				continue;
+			}
 			foreach ( $p->bewegungen as $bw ) {
 				list( $op, , $y, $z ) = $bw;
 				if ( $op === $k['name'] && $z < 0 ) {
@@ -550,20 +714,56 @@ class HBS_Hops_Generator {
 				return strcmp( $x['werkzeug'], $y['werkzeug'] );
 			}
 		);
+		// Reihenfolge: Taschen (Schaftfraeser), dann Sloper (V-Fraeser), zuletzt die Oberkante.
+		$schritte = array();
+		foreach ( $sortiert as $e ) {
+			$schritte[] = array( 'tasche', $e, $e['werkzeug'] );
+		}
+		$sl = array();
+		foreach ( $taschen as $e ) {
+			if ( 0.0 != $e['sloper'] ) {
+				$sl[] = $e;
+			}
+		}
+		usort(
+			$sl,
+			function ( $x, $y ) {
+				return strcmp( $x['sloper_werkzeug'], $y['sloper_werkzeug'] );
+			}
+		);
+		foreach ( $sl as $e ) {
+			$schritte[] = array( 'sloper', $e, $e['sloper_werkzeug'] );
+		}
+		foreach ( $kanten as $e ) {
+			$schritte[] = array( 'kante', $e, $e['werkzeug'] );
+		}
 		$aktuelles = null;
-		foreach ( array_merge( $sortiert, $kanten ) as $el ) {
-			$wz = $cfg['werkzeuge'][ $el['werkzeug'] ];
-			if ( $el['werkzeug'] !== $aktuelles ) {
-				$p->werkzeug( $m['werkzeugbefehl'], $el['werkzeug'], $wz );
-				$aktuelles = $el['werkzeug'];
+		foreach ( $schritte as $schritt ) {
+			list( $art, $el, $nr ) = $schritt;
+			$wz = $cfg['werkzeuge'][ $nr ];
+			if ( $nr !== $aktuelles ) {
+				$p->werkzeug( $m['werkzeugbefehl'], $nr, $wz );
+				$aktuelles = $nr;
 			}
 			$p->op = $el['name'];
-			if ( 'tasche' === $el['typ'] ) {
-				list( $n_z, $n_b ) = self::fraese_tasche( $p, $el, $wz );
+			if ( 'tasche' === $art ) {
+				$ef = $el;
+				if ( 0.0 != $el['sloper'] ) {
+					$ef['y']     = ( $el['_fbox'][1] + $el['_fbox'][3] ) / 2.0;
+					$ef['hoehe'] = $el['_fbox'][3] - $el['_fbox'][1];
+				}
+				list( $n_z, $n_b ) = self::fraese_tasche( $p, $ef, $wz );
 				$bericht[]         = sprintf(
 					'%s: Tasche %s×%s T%s R%s mit WZ %s, %d Zustellungen, %d Bahnen je Ebene',
-					$el['name'], self::g( $el['breite'] ), self::g( $el['hoehe'] ), self::g( $el['tiefe'] ), self::g( $el['eckradius'] ), $el['werkzeug'], $n_z, $n_b
+					$el['name'], self::g( $el['breite'] ), self::g( $el['hoehe'] ), self::g( $el['tiefe'] ), self::g( $el['eckradius'] ), $nr, $n_z, $n_b
 				);
+			} elseif ( 'sloper' === $art ) {
+				$p->op     = $el['name'] . ' Sloper';
+				$n_z       = self::fraese_sloper( $p, $el, $wz );
+				$bericht[] = sprintf( '%s: Sloper %s° mit V-Fräser WZ %s, %d Ebenen', $el['name'], self::g( $el['sloper'] ), $nr, $n_z );
+			} elseif ( 'v' === $wz['typ'] ) {
+				$n_z       = self::fraese_fase( $p, $el, $wz, $b );
+				$bericht[] = sprintf( '%s: Fase %s° oben, %s mm tief, mit WZ %s, %d Ebenen', $el['name'], self::g( $wz['winkel'] / 2.0 ), self::g( $el['fase_tiefe'] ), $nr, $n_z );
 			} else {
 				self::fraese_griffkante( $p, $el, $wz, $b );
 				$bericht[] = sprintf(
@@ -615,7 +815,7 @@ class HBS_Hops_Generator {
 			$o[] = sprintf( '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#b98" stroke="black"/>', $fx( $x0 ), $fy( $y1 ), ( $x1 - $x0 ) * $s, ( $y1 - $y0 ) * $s, $t['eckradius'] * $s );
 		}
 		foreach ( $erg['kanten'] as $k ) {
-			$rk  = $cfg['werkzeuge'][ $k['werkzeug'] ]['radius'];
+			$rk  = self::kantenmass( $cfg, $k );
 			$o[] = sprintf( '<rect x="%g" y="%g" width="%g" height="%g" fill="#86b" fill-opacity="0.5"/>', $fx( 0 ), $fy( $b['hoehe_y'] ), $b['laenge_x'] * $s, $rk * $s );
 		}
 		$pts = array();

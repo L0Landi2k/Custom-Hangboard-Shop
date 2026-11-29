@@ -14,7 +14,9 @@
   var $$ = function (sel, el) { return Array.prototype.slice.call((el || root).querySelectorAll(sel)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var eur = function (v) { return v.toLocaleString("de-DE", { style: "currency", currency: D.waehrung || "EUR" }); };
-  var R_KANTE = CFG.werkzeuge[CFG.griffkante_werkzeug].radius;
+  /* Wie weit die Oberkante (Radius oder Fase) in die Sichtflaeche reicht */
+  function kantenMass() { return Core.kantenmass(CFG, S); }
+  var SLOPER = Core.sloperOptionen(CFG);
 
   var PRESETS = [
     { key: "leiste4", label: "Leiste 4F", name: "Leiste 4F", breite: 110, hoehe: 30, tiefe: 20, eckradius: 8 },
@@ -24,6 +26,7 @@
     { key: "mono", label: "Mono", name: "Mono", breite: 28, hoehe: 28, tiefe: 15, eckradius: 8 },
     { key: "henkel", label: "Henkel", name: "Henkel", breite: 120, hoehe: 40, tiefe: 24, eckradius: 12 }
   ];
+  if (SLOPER.length) PRESETS.splice(2, 0, { key: "sloper", label: "Sloper", name: "Sloper", breite: 130, hoehe: 38, tiefe: 20, eckradius: 8, sloper: SLOPER[SLOPER.length - 1] });
 
   /* ------------------------------------------------------------ Zustand */
   var S, uid = 1, sel = null, snap = 5, ansicht = "2d", sets = {}, vorlageAktiv = null;
@@ -111,9 +114,42 @@
     hoelzer.appendChild(l);
   });
 
-  /* Griffkante */
-  var gk = $("[data-griffkante]");
-  gk.addEventListener("change", function () { S.griffkante = gk.checked; vorlageAktiv = null; renderAll(); merke(); });
+  /* Oberkante: ohne, Radius (Abrundfraeser) oder Fase (V-Fraeser) */
+  var kantenBox = $("[data-kanten]"), faseRegler = null;
+  (function () {
+    var nrn = Object.keys(CFG.werkzeuge).filter(function (nr) { var t = CFG.werkzeuge[nr].typ; return t === "radius" || t === "v"; });
+    var gesehen = {};
+    nrn.sort(function (a, b) { var A = CFG.werkzeuge[a], B = CFG.werkzeuge[b]; return (A.typ === B.typ ? 0 : A.typ === "radius" ? -1 : 1) || (A.radius || A.winkel) - (B.radius || B.winkel); });
+    var opt = [{ wert: "", titel: "Ohne", text: "Gerade, nur leicht gebrochen." }];
+    nrn.forEach(function (nr) {
+      var w = CFG.werkzeuge[nr], key = w.typ + (w.radius || w.winkel);
+      if (gesehen[key]) return; gesehen[key] = 1;
+      if (w.typ === "radius") opt.push({ wert: nr, titel: "Gerundet R" + fmt(w.radius), text: w.radius <= 10 ? "Angenehm zum Aufwärmen und als runder Sloper oben. Empfohlen." : "Großer Radius: runder Sloper über die ganze Länge." });
+      else opt.push({ wert: nr, titel: "Fase " + fmt(w.winkel / 2) + "°", text: "Schräge Auflage über die ganze Länge, fällt nach vorne um " + fmt(w.winkel / 2) + "° ab." });
+    });
+    kantenBox.innerHTML = opt.map(function (o) {
+      return '<label class="hbk-option"><input type="radio" name="hbk-kante" value="' + o.wert + '"><span class="hbk-option__text"><strong>' + esc(o.titel) + "</strong><span>" + esc(o.text) + "</span></span></label>";
+    }).join("") + '<div class="hbk-regler" data-fase hidden>' + reglerHtml("hbk-fase", "Tiefe der Fase", "mm") + "</div>";
+    $$('input[name="hbk-kante"]', kantenBox).forEach(function (r) {
+      r.addEventListener("change", function () {
+        if (!r.value) S.griffkante = false; else { S.griffkante = true; S.kante = r.value; }
+        vorlageAktiv = null; renderAll(); merke();
+      });
+    });
+    var fr = $("#hbk-fase"), fn = $("#hbk-fasen");
+    fr.min = 5; fr.step = 0.5;
+    fr.addEventListener("input", function () { S.fase_tiefe = +fr.value; vorlageAktiv = null; renderAll(); });
+    fr.addEventListener("change", merke);
+    fn.addEventListener("change", function () { var v = parseFloat(fn.value.replace(",", ".")); if (isFinite(v)) S.fase_tiefe = rnd(v); renderAll(); merke(); });
+    faseRegler = function () {
+      var w = CFG.werkzeuge[Core.kantenWz(CFG, S)], an = S.griffkante && w.typ === "v";
+      $("[data-fase]", kantenBox).hidden = !an;
+      $$('input[name="hbk-kante"]', kantenBox).forEach(function (r) { r.checked = S.griffkante ? r.value === Core.kantenWz(CFG, S) : r.value === ""; });
+      if (!an) return;
+      fr.max = Math.max(5, Math.min(30, S.brett.dicke_z - CFG.grenzen.min_restboden)); fr.value = S.fase_tiefe; fuelle(fr);
+      if (document.activeElement !== fn) fn.value = fmt(S.fase_tiefe);
+    };
+  })();
 
   /* Sets */
   var setsBox = $("[data-sets]");
@@ -153,7 +189,7 @@
   function freiePosition(el) {
     var b = S.brett, g = CFG.grenzen;
     var yMin = Math.max(g.min_randabstand, CFG.maschine.spannzone_unten_y) + el.hoehe / 2;
-    var yMax = b.hoehe_y - (S.griffkante ? R_KANTE + g.min_steg : g.min_randabstand) - el.hoehe / 2;
+    var yMax = b.hoehe_y - (S.griffkante ? kantenMass() + g.min_steg : g.min_randabstand) - el.hoehe / 2;
     var xMin = g.min_randabstand + el.breite / 2, xMax = b.laenge_x - g.min_randabstand - el.breite / 2;
     for (var y = yMax; y >= yMin - EPS; y -= 5) {
       for (var k = 0; k < 400; k++) {
@@ -191,7 +227,7 @@
   }
   function gleiche(von, nach) {
     nach.x = rnd(S.brett.laenge_x - von.x); nach.y = von.y;
-    nach.breite = von.breite; nach.hoehe = von.hoehe; nach.eckradius = von.eckradius;
+    nach.breite = von.breite; nach.hoehe = von.hoehe; nach.eckradius = von.eckradius; nach.sloper = von.sloper || 0;
   }
   function neuerPartner(el) {
     var n = seitenNamen(el.name), links = el.x < S.brett.laenge_x / 2;
@@ -205,7 +241,7 @@
   function freiesPaar(el) {
     var b = S.brett, g = CFG.grenzen;
     var yMin = Math.max(g.min_randabstand, CFG.maschine.spannzone_unten_y) + el.hoehe / 2;
-    var yMax = b.hoehe_y - (S.griffkante ? R_KANTE + g.min_steg : g.min_randabstand) - el.hoehe / 2;
+    var yMax = b.hoehe_y - (S.griffkante ? kantenMass() + g.min_steg : g.min_randabstand) - el.hoehe / 2;
     var xMin = g.min_randabstand + el.breite / 2, xMax = b.laenge_x / 2 - mitteFang(el);
     var frei = function (a) { return S.elemente.every(function (o) { var c = box(o); return Math.max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3]) >= g.min_steg; }); };
     for (var y = yMax; y >= yMin - EPS; y -= 5) {
@@ -227,7 +263,7 @@
 
   function fuegeHinzu(p) {
     if (S.elemente.length >= CFG.ui.max_griffe) { toast("Maximal " + CFG.ui.max_griffe + " Griffe pro Brett."); return; }
-    var el = { id: uid++, name: eindeutig(p.name), breite: p.breite, hoehe: p.hoehe, tiefe: Math.min(p.tiefe, S.brett.dicke_z - CFG.grenzen.min_restboden), eckradius: p.eckradius };
+    var el = { id: uid++, name: eindeutig(p.name), breite: p.breite, hoehe: p.hoehe, tiefe: Math.min(p.tiefe, S.brett.dicke_z - CFG.grenzen.min_restboden), eckradius: p.eckradius, sloper: p.sloper || 0 };
     var paar = spiegel && S.elemente.length + 2 <= CFG.ui.max_griffe ? freiesPaar(el) : null;
     if (paar) {
       el.x = paar.x; el.y = paar.y;
@@ -270,11 +306,12 @@
       h += '<text class="hbk-s-zonetxt" x="' + DX / 2 + '" y="' + (Y(sz / 2) + fs * 0.35) + '" font-size="' + fs * 0.9 + '" text-anchor="middle">Spannzone ' + sz + " mm · bleibt frei</text>";
     }
     if (S.griffkante) {
-      h += '<rect x="0" y="0" width="' + DX + '" height="' + R_KANTE + '" fill="url(#hbk-kante)"/>';
-      h += '<text class="hbk-s-zonetxt" x="' + (DX - 6) + '" y="' + (R_KANTE - 2.5) + '" font-size="' + Math.min(fs * 0.8, R_KANTE * 0.85) + '" text-anchor="end">Griffkante R' + R_KANTE + "</text>";
+      var KM = kantenMass(), kw = CFG.werkzeuge[Core.kantenWz(CFG, S)];
+      h += '<rect x="0" y="0" width="' + DX + '" height="' + KM + '" fill="url(#hbk-kante)"/>';
+      h += '<text class="hbk-s-zonetxt" x="' + (DX - 6) + '" y="' + (KM - 2.5) + '" font-size="' + Math.min(fs * 0.8, KM * 0.85) + '" text-anchor="end">' + (kw.typ === "v" ? "Fase " + fmt(kw.winkel / 2) + "°" : "Griffkante R" + fmt(kw.radius)) + "</text>";
     }
     var ax0 = g.min_randabstand, ax1 = DX - g.min_randabstand, ay0 = Math.max(g.min_randabstand, sz);
-    var ay1 = DY - (S.griffkante ? R_KANTE + g.min_steg : g.min_randabstand);
+    var ay1 = DY - (S.griffkante ? kantenMass() + g.min_steg : g.min_randabstand);
     if (ay1 > ay0) h += '<rect class="hbk-s-bereich" x="' + ax0 + '" y="' + Y(ay1) + '" width="' + (ax1 - ax0) + '" height="' + (ay1 - ay0) + '"/>';
     h += '<line class="hbk-s-mitte' + (spiegel ? " ist-spiegel" : "") + '" x1="' + DX / 2 + '" y1="' + (-mT + 4) + '" x2="' + DX / 2 + '" y2="' + (DY + 6) + '"/>';
     S.elemente.forEach(function (el) {
@@ -284,10 +321,12 @@
       h += '<g class="' + cls + '" data-id="' + el.id + '" tabindex="0" role="button" aria-label="' + esc(el.name) + ", " + fmt(el.breite) + " mal " + fmt(el.hoehe) + ' mm">';
       h += '<path class="hbk-s-koerper" d="' + rr(bx[0], Y(bx[3]), w, hh, r) + '" fill-opacity="' + op.toFixed(2) + '"/>';
       if (w > 6 && hh > 6) h += '<path class="hbk-s-wand" d="' + rr(bx[0] + 2, Y(bx[3]) + 2, w - 4, hh - 4, Math.max(0, r - 2)) + '"/>';
+      var kl = Core.keil(CFG, el);
+      if (kl > 0) h += '<rect class="hbk-s-sloper" x="' + (bx[0] + r * 0.6) + '" y="' + (Y(bx[1]) - Math.min(kl, hh - 2)) + '" width="' + Math.max(0, w - r * 1.2) + '" height="' + Math.min(kl, hh - 2) + '"/>';
       var tf = Math.min(fs * 0.85, hh * 0.36, w / Math.max(4, el.name.length * 0.55));
       if (tf >= 5.5) {
         h += '<text x="' + el.x + '" y="' + (Y(el.y) - tf * 0.1) + '" font-size="' + tf + '" text-anchor="middle">' + esc(el.name) + "</text>";
-        var dt = fmt(el.breite) + "×" + fmt(el.hoehe) + " · T" + fmt(el.tiefe), df = Math.min(tf * 0.82, w / (dt.length * 0.62));
+        var dt = fmt(el.breite) + "×" + fmt(el.hoehe) + " · T" + fmt(el.tiefe) + (el.sloper ? " · S" + fmt(el.sloper) + "°" : ""), df = Math.min(tf * 0.82, w / (dt.length * 0.62));
         if (df >= 5) h += '<text class="hbk-s-mass" x="' + el.x + '" y="' + (Y(el.y) + tf * 0.95) + '" font-size="' + df + '" text-anchor="middle">' + dt + "</text>";
       }
       h += "</g>";
@@ -393,6 +432,7 @@
       editor.innerHTML = '<div class="hbk-editor__kopf"><input type="text" class="hbk-editor__name" maxlength="40" aria-label="Name des Griffs" data-e="name"><span class="hbk-editor__wz" data-e="wz"></span></div>' +
         Object.keys(namen).map(function (k) { return '<div class="hbk-regler">' + reglerHtml("hbk-e-" + k, namen[k], "mm") + "</div>"; }).join("") +
         '<div class="hbk-pos"><span class="hbk-regler__label">Position</span><span class="hbk-zahl"><input data-e="x" inputmode="decimal" aria-label="X Mitte in mm"><span>X</span></span><span class="hbk-zahl"><input data-e="y" inputmode="decimal" aria-label="Y Mitte in mm"><span>Y</span></span></div>' +
+        (SLOPER.length ? '<div class="hbk-sloperwahl"><span class="hbk-regler__label">Auflage</span><div class="hbk-seg" role="group" aria-label="Auflagefläche" data-e="sloper"><button type="button" data-s="0">Gerade</button>' + SLOPER.map(function (g) { return '<button type="button" data-s="' + g + '">Sloper ' + fmt(g) + "°</button>"; }).join("") + '</div></div><p class="hbk-klein" data-e="sloperinfo"></p>' : "") +
         '<p class="hbk-klein">Tiefe = wie weit die Finger ins Holz greifen. X/Y = Mitte des Griffs ab linker und unterer Brettkante.</p><p class="hbk-paar" data-e="paar" hidden></p>' +
         '<div class="hbk-editor__aktionen"><button type="button" class="hbk-btn hbk-btn--klein" data-e="spiegeln">Gespiegelt kopieren</button><button type="button" class="hbk-btn hbk-btn--klein" data-e="dup">Duplizieren</button><button type="button" class="hbk-btn hbk-btn--klein hbk-btn--gefahr" data-e="del">Löschen</button></div>';
       Object.keys(namen).forEach(function (k) {
@@ -408,6 +448,14 @@
           var pk = spiegel ? partnerVon(e) : null; e[k] = rnd(v);
           if (pk) { if (mittig(e) || Math.abs(e.x - S.brett.laenge_x / 2) < mitteFang(e)) S.elemente = S.elemente.filter(function (o) { return o !== pk; }); else gleiche(e, pk); }
           renderAll(); merke();
+        });
+      });
+      $$('[data-e="sloper"] button', editor).forEach(function (bt) {
+        bt.addEventListener("click", function () {
+          var e = gewaehlt(); if (!e) return;
+          var pk = spiegel ? partnerVon(e) : null;
+          e.sloper = +bt.dataset.s; if (pk) pk.sloper = e.sloper;
+          vorlageAktiv = null; renderAll(); merke();
         });
       });
       $('[data-e="name"]', editor).addEventListener("input", function (ev) { var e = gewaehlt(); if (e) { e.name = ev.target.value; renderAll(); } });
@@ -441,8 +489,11 @@
     else if (spiegel && mittig(el)) { pz.hidden = false; pz.textContent = "Sitzt genau in der Mitte, daher ohne Gegenstück."; }
     else if (spiegel) { pz.hidden = false; pz.textContent = "Noch ohne Gegenstück. Einmal verschieben, dann entsteht es automatisch."; }
     else pz.hidden = true;
-    var nr = Core.werkzeugFuer(CFG, el);
-    $('[data-e="wz"]', editor).textContent = "Fräser Ø " + CFG.werkzeuge[nr].durchmesser + " mm";
+    var nr = Core.werkzeugFuer(CFG, el), vnr = el.sloper ? Core.vWerkzeug(CFG, el.sloper) : null;
+    $('[data-e="wz"]', editor).textContent = "Fräser Ø " + CFG.werkzeuge[nr].durchmesser + " mm" + (vnr ? " + V " + CFG.werkzeuge[vnr].winkel + "°" : "");
+    $$('[data-e="sloper"] button', editor).forEach(function (bt) { bt.setAttribute("aria-pressed", String(+bt.dataset.s === (el.sloper || 0))); });
+    var si = $('[data-e="sloperinfo"]', editor);
+    if (si) si.textContent = vnr ? "Die untere Auflagefläche fällt nach vorne um " + fmt(el.sloper) + "° ab (" + fmt(Core.keil(CFG, el)) + " mm auf " + fmt(el.tiefe) + " mm Tiefe). Gefräst mit einem V-Fräser " + CFG.werkzeuge[vnr].winkel + "° in mehreren Ebenen." : "Gerade Leiste: waagrechte Auflage, senkrechte Wand.";
   }
   function setzeMass(k, v) {
     var el = gewaehlt(); if (!el) return;
@@ -499,7 +550,7 @@
     zeichne();
     brettUpd.forEach(function (f) { f(); });
     $$('input[name="hbk-holz"]').forEach(function (r) { r.checked = r.value === S.brett.material; });
-    gk.checked = !!S.griffkante;
+    faseRegler();
     $("[data-brett-info]").textContent = fmt(S.brett.laenge_x) + " × " + fmt(S.brett.hoehe_y) + " × " + fmt(S.brett.dicke_z) + " mm";
     $("[data-griffe-info]").textContent = S.elemente.length + (S.elemente.length === 1 ? " Griff" : " Griffe");
     $$("[data-vorlage]").forEach(function (b) { b.classList.toggle("ist-aktiv", b.dataset.vorlage === vorlageAktiv); });

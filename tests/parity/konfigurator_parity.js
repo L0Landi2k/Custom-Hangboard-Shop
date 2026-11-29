@@ -17,12 +17,13 @@ const CFG = JSON.parse(execFileSync("php", [cli], { input: JSON.stringify({ nur_
 
 function zufall() {
   const dx = pick([450, 500, 600, 750, r1(180, 1550)]), dy = pick([150, 180, 200, r1(70, 450)]), dz = pick([30, 35, 40, 70, r1(16, 74)]);
-  const S = { brett: { laenge_x: dx, hoehe_y: dy, dicke_z: dz, material: pick(["Buche", "Esche", "Ahorn", "Buche", "Eiche"]) }, griffkante: rand() < 0.6, elemente: [] };
+  const S = { brett: { laenge_x: dx, hoehe_y: dy, dicke_z: dz, material: pick(["Buche", "Esche", "Ahorn", "Buche", "Eiche"]) }, griffkante: rand() < 0.6,
+    kante: pick(["201", "201", "202", "203", "301", "302", "102", "xx"]), fase_tiefe: pick([5, 10, 15, 20, r1(1, 60)]), elemente: [] };
   const k = Math.floor(rand() * 10);
   for (let i = 0; i < k; i++) {
     const b = pick([28, 55, 80, 110, 120, r1(5, 160)]), h = pick([20, 25, 30, 40, r1(5, 70)]);
     S.elemente.push({ id: i + 1, name: pick(["Leiste 4F", "Mono", "Tasche 3F", "Henkel", "Griff ü"]) + " " + i,
-      x: r1(b / 2, dx - b / 2), y: r1(h / 2 + 20, dy - h / 2), breite: b, hoehe: h, tiefe: pick([10, 15, 20, 24, r1(1, 36)]), eckradius: pick([3, 4, 6, 8, 12, r1(1, 30)]) });
+      x: r1(b / 2, dx - b / 2), y: r1(h / 2 + 20, dy - h / 2), breite: b, hoehe: h, tiefe: pick([10, 15, 20, 24, r1(1, 36)]), eckradius: pick([3, 4, 6, 8, 12, r1(1, 30)]), sloper: rand() < 0.3 ? pick([30, 22.5, 30, 25, -3]) : 0 });
   }
   return S;
 }

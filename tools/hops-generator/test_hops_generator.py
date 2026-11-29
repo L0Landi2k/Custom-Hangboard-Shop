@@ -122,6 +122,47 @@ class Pruefungen(unittest.TestCase):
             gen(mit_tasche(y=40), cfg)
         self.assertIn("Spannzone", str(cm.exception))
 
+    def test_sloper(self):
+        text, _, p, b, taschen, kanten, bericht = gen(mit_tasche(hoehe=34, tiefe=20, sloper=30))
+        self.assertIn("TOOLM (301,", text)
+        self.assertTrue(any("Sloper 30 Grad" in z for z in bericht))
+        t = taschen[0]
+        # Schaftfraeser bleibt oberhalb des Keils, V-Fraeser liegt auf der Schraege
+        tb = math.tan(math.radians(30))
+        for op, x, y, z in p.bewegungen:
+            if op.endswith("Sloper") and z < 0:
+                self.assertGreaterEqual(y, t["_box"][1] + (-z) * tb - 1e-3)
+            if op == t["name"] and z < 0:
+                self.assertGreaterEqual(y - 6, t["_box"][1] + 20 * tb - 1e-3)
+
+    def test_sloper_zu_niedrig(self):
+        # Keil 11,5 mm: fuer den Schaftfraeser bleiben nur 8,5 mm Hoehe
+        self.abgelehnt(mit_tasche(hoehe=20, tiefe=20, sloper=30), "schmaler")
+
+    def test_sloper_ohne_werkzeug(self):
+        self.abgelehnt(mit_tasche(hoehe=34, tiefe=20, sloper=25), "kein V-Fraeser")
+
+    def test_fase_oben(self):
+        b = copy.deepcopy(BEST)
+        b["elemente"][1] = {"typ": "griffkante", "name": "Fase", "werkzeug": "301", "fase_tiefe": 15}
+        text = gen(b)[0]
+        self.assertIn("TOOLM (301,", text)
+        b["elemente"][-1]["fase_tiefe"] = 40
+        with self.assertRaises(hg.PruefFehler):
+            gen(b)
+
+    def test_fase_abstand_griffe(self):
+        b = mit_tasche(y=113)  # mit R10 noch erlaubt, mit Fase (11,5 mm) nicht mehr
+        b["elemente"][1] = {"typ": "griffkante", "name": "Fase", "werkzeug": "301", "fase_tiefe": 20}
+        with self.assertRaises(hg.PruefFehler) as cm:
+            gen(b)
+        self.assertIn("Griffkante", str(cm.exception))
+
+    def test_radius_r20(self):
+        b = copy.deepcopy(BEST)
+        b["elemente"][1] = {"typ": "griffkante", "name": "Kante", "werkzeug": "203"}
+        self.assertIn("TOOLM (203,", gen(b)[0])
+
     def test_dicke_70(self):
         b = copy.deepcopy(BEST); b["brett"]["dicke_z"] = 70
         gen(b)

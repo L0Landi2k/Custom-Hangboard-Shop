@@ -83,7 +83,8 @@ class HBS_Einstellungen {
 		self::zeile( 'Grundpreis je Brett', self::zahl( 'preise[grund]', $p['grund'] ), 'Rüsten, Schleifen, Ölen, Verpackung.' );
 		self::zeile( 'Je gefrästem Griff', self::zahl( 'preise[je_griff]', $p['je_griff'] ) );
 		self::zeile( 'Aufschlag tiefer Griff', self::zahl( 'preise[je_griff_tief]', $p['je_griff_tief'] ) . ' ab ' . self::zahl( 'preise[tief_ab]', $p['tief_ab'], '0.5', 'mm Tiefe' ) );
-		self::zeile( 'Griffkante oben', self::zahl( 'preise[griffkante]', $p['griffkante'] ) );
+		self::zeile( 'Oberkante (Radius oder Fase)', self::zahl( 'preise[griffkante]', $p['griffkante'] ) );
+		self::zeile( 'Aufschlag je Sloper', self::zahl( 'preise[je_sloper]', $p['je_sloper'] ), 'Zweiter Arbeitsgang mit dem V-Fräser.' );
 		$zeilen = array();
 		foreach ( $e['materialien'] as $m ) {
 			$zeilen[] = implode( ' | ', array( $m['name'], $m['satz'], $m['farbe'], $m['text'] ) );

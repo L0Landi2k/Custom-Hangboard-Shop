@@ -67,6 +67,8 @@ class HBS {
 			'v'          => 1,
 			'brett'      => $zustand['brett'],
 			'griffkante' => (bool) $zustand['griffkante'],
+			'kante'      => isset( $zustand['kante'] ) ? $zustand['kante'] : '',
+			'fase_tiefe' => isset( $zustand['fase_tiefe'] ) ? $zustand['fase_tiefe'] : 15,
 			'elemente'   => $zustand['elemente'],
 		);
 		$b64 = rtrim( strtr( base64_encode( wp_json_encode( $k ) ), '+/', '-_' ), '=' );

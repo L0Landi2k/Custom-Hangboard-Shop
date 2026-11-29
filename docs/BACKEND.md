@@ -4,7 +4,7 @@ Alles Hangboard-Spezifische liegt unter **WooCommerce → Hangboard**.
 
 ## Preise (Reiter „Preise“)
 
-Preis = Grundpreis + Holzaufschlag + je Griff + Aufschlag für tiefe Griffe + Griffkante,
+Preis = Grundpreis + Holzaufschlag + je Griff + Aufschlag für tiefe Griffe + Aufschlag je Sloper + Oberkante,
 aufgerundet auf ,90 €. Alle Werte sind Platzhalter. Änderungen gelten sofort im Konfigurator
 **und** auf dem Server. Hier auch: Holzarten (Name, Aufschlag, Farbe), maximale Griffanzahl,
 Lieferzeittext.
@@ -17,7 +17,8 @@ Mindestabstände, Spannzone (Standard 0 mm: das Brett wird von hinten angesaugt,
 
 - Beim Speichern wird geprüft, ob alles gültig ist. Ungültiges wird nicht übernommen.
 - „Auf Standard zurücksetzen“ lädt `config/werkzeuge.json` aus dem Plugin.
-- Werkzeugnummern sind noch fiktiv (101–104, 201). Bitte an die echte Maschine anpassen.
+- Werkzeugnummern sind noch fiktiv (101–104, 201–203, 301–302). Bitte an die echte Maschine anpassen.
+- Welche Sloper-Neigungen und Oberkanten der Konfigurator anbietet, ergibt sich aus der Werkzeugliste: jeder V-Fräser (Typ `v`, `winkel`) erzeugt einen Sloper mit halbem Winkel, jeder Abrundfräser eine Radius-Option. Fräser, die du nicht kaufst, einfach aus der Werkzeug-JSON entfernen.
 
 ## Marketing (Reiter „Marketing“)
 

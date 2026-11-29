@@ -93,20 +93,26 @@ function ringPunkte(x0, y0, x1, y1, r, e, seg) {
  * Fraeskoerper fuer eine Tasche: gerade Wand bis kurz unter die Oberflaeche, dann eine Abrundung (Radius rl)
  * nach aussen, damit die Griffkante gerundet ist wie bei echten Holzboards. Geschlossenes Netz, glatte Normalen.
  */
-export function taschenKoerper(x0, y0, x1, y1, r, zBoden, zOben, rl) {
+export function taschenKoerper(x0, y0, x1, y1, r, zBoden, zOben, rl, tanSloper = 0) {
   const seg = 6, schritte = 7, ringe = [];
   ringe.push([zBoden, 0], [zOben - rl, 0]);
   for (let i = 1; i <= schritte; i++) { const t = (i / schritte) * Math.PI / 2; ringe.push([zOben - rl + Math.sin(t) * rl, rl - Math.cos(t) * rl]); }
   ringe.push([zOben + 4, rl]);
+  // Sloper: die untere Wand faellt nach vorne ab (je tiefer, desto hoeher liegt sie)
+  const ring = (z, e) => {
+    const yu = y0 + Math.max(0, zOben - z) * tanSloper;
+    const rr = Math.max(0.3, Math.min(r, (y1 - yu) / 2 - 0.01));
+    return ringPunkte(x0, yu, x1, y1, rr, e, seg);
+  };
   const pos = [], idx = [];
   const n = 4 * (seg + 1);
-  ringe.forEach(([z, e]) => ringPunkte(x0, y0, x1, y1, r, e, seg).forEach(([px, py]) => pos.push(px, py, z)));
+  ringe.forEach(([z, e]) => ring(z, e).forEach(([px, py]) => pos.push(px, py, z)));
   for (let k = 0; k < ringe.length - 1; k++) for (let j = 0; j < n; j++) {
     const a = k * n + j, b = k * n + ((j + 1) % n), c = (k + 1) * n + ((j + 1) % n), d = (k + 1) * n + j;
     idx.push(a, b, c, a, c, d);
   }
   const deckel = (k, oben) => {
-    const basis = pos.length / 3, pts = ringPunkte(x0, y0, x1, y1, r, ringe[k][1], seg);
+    const basis = pos.length / 3, pts = ring(ringe[k][0], ringe[k][1]);
     pts.forEach(([px, py]) => pos.push(px, py, ringe[k][0]));
     ShapeUtils.triangulateShape(pts.map(([a, b]) => new Vector2(a, b)), []).forEach(([a, b, c]) => {
       const ccw = (pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[b][1] - pts[a][1]) * (pts[c][0] - pts[a][0]) > 0;
@@ -121,18 +127,25 @@ export function taschenKoerper(x0, y0, x1, y1, r, zBoden, zOben, rl) {
   return g;
 }
 
-/* Fraeskoerper fuer die obere Griffkante: alles ausserhalb eines Viertelkreises (Radius R) an der Kante oben vorn. */
-export function kantenKoerper(DX, DY, DZ, R) {
-  const prof = [[DZ + 5, DY - R], [DZ + 5, DY + 5], [DZ - R, DY + 5]];
-  const arc = [];
-  for (let i = 0; i <= 24; i++) { const t = Math.PI / 2 - (i / 24) * Math.PI / 2; arc.push([DZ - R + Math.cos(t) * R, DY - R + Math.sin(t) * R]); }
-  const P = prof.concat(arc); // geschlossen, zurueck zu (DZ+5, DY-R) ueber (DZ, DY-R)
+/* Fraeskoerper fuer die obere Griffkante: alles ausserhalb eines Viertelkreises (Radius R) an der Kante oben vorn.
+   Mit fase = {tiefe, tan}: stattdessen eine Schraege, die vorne um tiefe*tan tiefer liegt (V-Fraeser). */
+export function kantenKoerper(DX, DY, DZ, R, fase) {
+  let P, bogen = !fase;
+  if (fase) {
+    const a = fase.tiefe * fase.tan;
+    P = [[DZ + 5, DY - a], [DZ + 5, DY + 5], [DZ - fase.tiefe, DY + 5], [DZ - fase.tiefe, DY], [DZ, DY - a]];
+  } else {
+    const prof = [[DZ + 5, DY - R], [DZ + 5, DY + 5], [DZ - R, DY + 5]];
+    const arc = [];
+    for (let i = 0; i <= 24; i++) { const t = Math.PI / 2 - (i / 24) * Math.PI / 2; arc.push([DZ - R + Math.cos(t) * R, DY - R + Math.sin(t) * R]); }
+    P = prof.concat(arc); // geschlossen, zurueck zu (DZ+5, DY-R) ueber (DZ, DY-R)
+  }
   const xs = [-10, DX + 10], pos = [], nor = [], idx = [];
   const n = P.length;
   // Mantel: je Kante eigene Vertices, Bogen mit Normalen zum Kreismittelpunkt
   for (let j = 0; j < n; j++) {
     const [z0, y0] = P[j], [z1, y1] = P[(j + 1) % n];
-    const istBogen = j >= 3 && j < n - 1;
+    const istBogen = bogen && j >= 3 && j < n - 1;
     const nz = y1 - y0, ny = -(z1 - z0); // Aussennormale fuer Umlauf im Uhrzeigersinn in (z,y)
     const l = Math.hypot(nz, ny) || 1;
     const nPkt = (z, yy) => istBogen ? (() => { const a = DZ - R - z, b = DY - R - yy, m = Math.hypot(a, b) || 1; return [0, b / m, a / m]; })() : [0, ny / l, nz / l];
@@ -256,7 +269,10 @@ export function erstelle(host) {
   function aktualisiere(S, CFG) {
     while (gruppe.children.length) { const c = gruppe.children.pop(); c.geometry.dispose(); }
     const b = S.brett, DX = b.laenge_x, DY = b.hoehe_y, DZ = b.dicke_z;
-    const R = CFG.werkzeuge[CFG.griffkante_werkzeug].radius, gkAn = S.griffkante && R < DZ;
+    const kwNr = S.kante && CFG.werkzeuge[S.kante] && /^(radius|v)$/.test(CFG.werkzeuge[S.kante].typ) ? S.kante : CFG.griffkante_werkzeug;
+    const kw = CFG.werkzeuge[kwNr], tanG = (g) => Math.tan(g * (Math.PI / 180));
+    const fase = kw.typ === "v" ? { tiefe: Math.min(S.fase_tiefe || 15, DZ - 1), tan: tanG(kw.winkel / 2) } : null;
+    const R = fase ? fase.tiefe * fase.tan : kw.radius, gkAn = S.griffkante && (fase ? fase.tiefe < DZ : R < DZ);
     const oben = gkAn ? DY - R : DY;
     const ok = [];
     for (const el of S.elemente) {
@@ -275,7 +291,7 @@ export function erstelle(host) {
     let koerper = new Brush(roh);
     koerper.updateMatrixWorld();
     if (gkAn) {
-      const k = new Brush(kantenKoerper(DX, DY, DZ, R)); k.updateMatrixWorld();
+      const k = new Brush(kantenKoerper(DX, DY, DZ, R, fase)); k.updateMatrixWorld();
       koerper = ev.evaluate(koerper, k, SUBTRACTION);
     }
     const taschen = [];
@@ -284,7 +300,8 @@ export function erstelle(host) {
       const tiefe = Math.min(el.tiefe, DZ - 1);
       const rl = Math.max(0.5, Math.min(5, tiefe - 2, (x1 - x0) / 4, (y1 - y0) / 4));
       taschen.push([x0, y0, x1, y1]);
-      const t = new Brush(taschenKoerper(x0, y0, x1, y1, r, DZ - tiefe, DZ, rl)); t.updateMatrixWorld();
+      const ts = el.sloper > 0 && el.sloper < 60 ? tanG(el.sloper) : 0;
+      const t = new Brush(taschenKoerper(x0, y0, x1, y1, r, DZ - tiefe, DZ, ts ? Math.min(rl, 2) : rl, ts)); t.updateMatrixWorld();
       koerper = ev.evaluate(koerper, t, SUBTRACTION);
     }
     const geo = koerper.geometry;
