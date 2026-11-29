@@ -128,24 +128,33 @@
   }
 
   /* Preis – gleiche Formel wie HBS_Konfiguration::preis() in PHP. */
+  /* Muss exakt HBS_Konfiguration::preis_zeilen() entsprechen (Paritaetstest). */
   function preis(CFG, S) {
     var P = CFG.preise, b = S.brett;
     var mat = (CFG.materialien || []).filter(function (m) { return m.name === b.material; })[0];
-    var satz = mat ? mat.satz : 0;
-    var flaeche = (b.laenge_x / 1000) * (b.hoehe_y / 1000);
-    var holz = flaeche * b.dicke_z * satz;
+    var m3 = mat ? mat.m3 : 0;
+    var l = b.laenge_x / 1000, h = b.hoehe_y / 1000, d = b.dicke_z / 1000;
+    var vol = l * h * d;
+    var fl = 2 * l * h + 2 * (l + h) * d;
     var n = S.elemente.length, tief = S.elemente.filter(function (e) { return e.tiefe >= P.tief_ab; }).length;
     var sl = S.elemente.filter(function (e) { return e.sloper; }).length;
-    var zeilen = [
-      ["Grundpreis: Fertigung, Schliff, Öl", P.grund],
-      [b.material + ", " + flaeche.toLocaleString("de-DE", { maximumFractionDigits: 3 }) + " m² × " + fmt(b.dicke_z) + " mm", holz],
+    var de = function (v, st) { return v.toLocaleString("de-DE", { maximumFractionDigits: st }); };
+    var fert = [
+      ["Grundpreis: Rüsten, Fertigung, Verpackung", P.grund],
+      ["Oberfläche schleifen und ölen, " + de(fl, 2) + " m²", fl * P.oberflaeche],
       [n + " Griff" + (n === 1 ? "" : "e") + " CNC-gefräst", n * P.je_griff + tief * P.je_griff_tief]
     ];
-    if (sl) zeilen.push([sl + " Sloper mit V-Fräser", sl * P.je_sloper]);
-    if (S.griffkante) zeilen.push([kantenText(CFG, S), P.griffkante]);
+    if (sl) fert.push([sl + " Sloper mit V-Fräser", sl * P.je_sloper]);
+    if (S.griffkante) fert.push([kantenText(CFG, S), CFG.werkzeuge[kantenWz(CFG, S)].typ === "v" ? P.kante_fase : P.griffkante]);
+    var summeF = 0;
+    fert.forEach(function (z) { summeF += z[1]; });
+    var faktor = Math.max(P.faktor_min, 1 + P.laenge_prozent / 100 * (b.laenge_x - P.laenge_basis) / 100);
+    var zeilen = [[b.material + ", " + de(vol * 1000, 2) + " dm³ + Verschnitt", vol * m3 * P.verschnitt]].concat(fert);
+    var pz = Math.round((faktor - 1) * 100);
+    zeilen.push([(faktor >= 1 ? "Längenzuschlag " : "Längenabschlag ") + fmt(b.laenge_x) + " mm (" + (pz >= 0 ? "+" : "") + pz + " %)", summeF * (faktor - 1)]);
     var summe = 0;
     zeilen.forEach(function (z) { summe += z[1]; });
-    return { zeilen: zeilen, summe: Math.ceil(summe) - 0.1 };
+    return { zeilen: zeilen.filter(function (z, k) { return k < zeilen.length - 1 || Math.abs(z[1]) > 0.005; }), faktor: faktor, summe: Math.ceil(Math.round(summe * 1e6) / 1e6) - 0.1 };
   }
 
   function kantenText(CFG, S) {

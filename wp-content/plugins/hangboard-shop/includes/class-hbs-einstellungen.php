@@ -80,20 +80,31 @@ class HBS_Einstellungen {
 	private static function tab_preise( $e ) {
 		$p = $e['preise'];
 		echo '<tr><td colspan="2"><div class="notice notice-warning inline"><p><strong>Platzhalter-Preise.</strong> Alle Sätze sind Annahmen, bis die Vollkostenkalkulation steht. Preise sind Bruttopreise inkl. MwSt. Der Server rechnet jeden Warenkorb mit diesen Werten neu; der Preis im Browser ist nur die Anzeige.</p></div></td></tr>';
-		self::zeile( 'Grundpreis je Brett', self::zahl( 'preise[grund]', $p['grund'] ), 'Rüsten, Schleifen, Ölen, Verpackung.' );
-		self::zeile( 'Je gefrästem Griff', self::zahl( 'preise[je_griff]', $p['je_griff'] ) );
-		self::zeile( 'Aufschlag tiefer Griff', self::zahl( 'preise[je_griff_tief]', $p['je_griff_tief'] ) . ' ab ' . self::zahl( 'preise[tief_ab]', $p['tief_ab'], '0.5', 'mm Tiefe' ) );
-		self::zeile( 'Oberkante (Radius oder Fase)', self::zahl( 'preise[griffkante]', $p['griffkante'] ) );
-		self::zeile( 'Aufschlag je Sloper', self::zahl( 'preise[je_sloper]', $p['je_sloper'] ), 'Zweiter Arbeitsgang mit dem V-Fräser.' );
+		echo '<tr><td colspan="2"><p><strong>So rechnet der Shop:</strong> Holz + (Grundpreis + Oberfläche + Griffe + Aufschläge) × Längenfaktor, aufgerundet auf ,90 €. Der Kunde sieht jede Zeile einzeln im Konfigurator.</p></td></tr>';
+		echo '<tr><th colspan="2"><h3 style="margin:0">Holz</h3></th></tr>';
 		$zeilen = array();
-		foreach ( $e['materialien'] as $m ) {
-			$zeilen[] = implode( ' | ', array( $m['name'], $m['satz'], $m['farbe'], $m['text'] ) );
+		foreach ( HBS_Konfiguration::materialien( $e ) as $m ) {
+			$zeilen[] = implode( ' | ', array( $m['name'], $m['m3'], $m['farbe'], $m['text'] ) );
 		}
 		self::zeile(
 			'Holzarten',
 			'<textarea name="materialien" rows="6" class="large-text code">' . esc_textarea( implode( "\n", $zeilen ) ) . '</textarea>',
-			'Eine Holzart pro Zeile: <code>Name | Preis je m² und mm Dicke | Farbe (#hex, für die 3D-Ansicht) | kurze Beschreibung</code>. Beispiel: 600 × 180 × 35 mm Buche = 0,108 m² × 35 mm × 12 € = 45,36 €.'
+			'Eine Holzart pro Zeile: <code>Name | Preis je m³ in € | Farbe (#hex, für die 3D-Ansicht) | kurze Beschreibung</code>. Neue Holzart = neue Zeile, sie erscheint sofort im Konfigurator.'
 		);
+		self::zeile( 'Verschnittfaktor', self::zahl( 'preise[verschnitt]', $p['verschnitt'], '0.05', '×' ), 'Fertiges Brettvolumen × Faktor = eingekauftes Holz. 1,4 heißt 40 % Verschnitt. Beispiel: 600 × 180 × 35 mm Buche = 3,78 dm³ × 1,4 × 1.600 €/m³ = 8,47 €.' );
+		echo '<tr><th colspan="2"><h3 style="margin:0">Fertigung</h3></th></tr>';
+		self::zeile( 'Grundpreis je Brett', self::zahl( 'preise[grund]', $p['grund'] ), 'Rüsten, Zuschnitt, Verpackung, Abwicklung.' );
+		self::zeile( 'Oberfläche je m²', self::zahl( 'preise[oberflaeche]', $p['oberflaeche'], '0.5', '€/m²' ), 'Schleifen und Ölen, gerechnet auf alle sechs Seiten. 600 × 180 × 35 mm sind 0,27 m².' );
+		self::zeile( 'Je gefrästem Griff', self::zahl( 'preise[je_griff]', $p['je_griff'] ), 'Fixwert pro Leiste/Tasche. Mehr Griffe = höherer Preis.' );
+		self::zeile( 'Aufschlag tiefer Griff', self::zahl( 'preise[je_griff_tief]', $p['je_griff_tief'] ) . ' ab ' . self::zahl( 'preise[tief_ab]', $p['tief_ab'], '0.5', 'mm Tiefe' ) );
+		self::zeile( 'Aufschlag je Sloper', self::zahl( 'preise[je_sloper]', $p['je_sloper'] ), 'Zweiter Arbeitsgang mit dem V-Fräser.' );
+		self::zeile( 'Oberkante gerundet (R10/R15/R20)', self::zahl( 'preise[griffkante]', $p['griffkante'] ) );
+		self::zeile( 'Oberkante Fase (Sloper-Schräge oben)', self::zahl( 'preise[kante_fase]', $p['kante_fase'] ) );
+		echo '<tr><th colspan="2"><h3 style="margin:0">Länge</h3></th></tr>';
+		self::zeile( 'Basislänge', self::zahl( 'preise[laenge_basis]', $p['laenge_basis'], '10', 'mm' ), 'Bei dieser Länge ist der Faktor 1,0.' );
+		self::zeile( 'Längenfaktor', self::zahl( 'preise[laenge_prozent]', $p['laenge_prozent'], '0.5', '% je 100 mm' ), 'Wirkt auf die Fertigung (nicht aufs Holz, das wächst schon mit der Länge). Bei 5 % und Basis 600 mm: 1.500 mm = Faktor 1,45, 400 mm = Faktor 0,9.' );
+		self::zeile( 'Kleinster Faktor', self::zahl( 'preise[faktor_min]', $p['faktor_min'], '0.05', '×' ), 'Kurze Bretter werden höchstens so weit günstiger.' );
+		echo '<tr><th colspan="2"><h3 style="margin:0">Konfigurator</h3></th></tr>';
 		self::zeile( 'Lieferzeit-Hinweis', self::text( 'lieferzeit', $e['lieferzeit'] ), 'Steht im Konfigurator unter dem Preis.' );
 		self::zeile( 'Max. Griffe je Brett', self::zahl( 'max_griffe', $e['max_griffe'], '1', '' ) );
 		self::zeile( 'Max. Bretthöhe im Konfigurator', self::zahl( 'ui_max_hoehe', $e['ui_max_hoehe'], '1', 'mm' ), 'Die Maschine kann bis zur Spannhöhe (900 mm); für Hangboards reichen 400 mm.' );
@@ -165,7 +176,7 @@ class HBS_Einstellungen {
 				if ( count( $t ) >= 2 && '' !== $t[0] && is_numeric( str_replace( ',', '.', $t[1] ) ) ) {
 					$mats[] = array(
 						'name'  => sanitize_text_field( $t[0] ),
-						'satz'  => (float) str_replace( ',', '.', $t[1] ),
+						'm3'    => (float) str_replace( ',', '.', $t[1] ),
 						'farbe' => isset( $t[2] ) && sanitize_hex_color( $t[2] ) ? sanitize_hex_color( $t[2] ) : '#d9b68a',
 						'text'  => isset( $t[3] ) ? sanitize_text_field( $t[3] ) : '',
 					);

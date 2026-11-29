@@ -283,10 +283,11 @@ $bild_detail  = hb_medium( 'hangboard-detail.webp', 'Nahaufnahme gefräste Leist
 
 // Kleinster möglicher Preis als "ab"-Preis (Preisangabe muss erreichbar sein).
 $einst    = HBS::einst();
-$min_satz = min( wp_list_pluck( $einst['materialien'], 'satz' ) );
+$mats     = HBS_Konfiguration::materialien( $einst );
+$min_satz = min( wp_list_pluck( $mats, 'm3' ) );
 $min_mat  = '';
-foreach ( $einst['materialien'] as $m ) {
-	if ( (float) $m['satz'] === (float) $min_satz ) {
+foreach ( $mats as $m ) {
+	if ( (float) $m['m3'] === (float) $min_satz ) {
 		$min_mat = $m['name'];
 		break;
 	}

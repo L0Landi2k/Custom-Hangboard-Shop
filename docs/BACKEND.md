@@ -4,10 +4,22 @@ Alles Hangboard-Spezifische liegt unter **WooCommerce → Hangboard**.
 
 ## Preise (Reiter „Preise“)
 
-Preis = Grundpreis + Holzaufschlag + je Griff + Aufschlag für tiefe Griffe + Aufschlag je Sloper + Oberkante,
-aufgerundet auf ,90 €. Alle Werte sind Platzhalter. Änderungen gelten sofort im Konfigurator
-**und** auf dem Server. Hier auch: Holzarten (Name, Aufschlag, Farbe), maximale Griffanzahl,
-Lieferzeittext.
+Preis = Holz + (Grundpreis + Oberfläche + Griffe + Aufschläge) × Längenfaktor, aufgerundet auf ,90 €.
+
+| Posten | Einstellung | Rechnung |
+|---|---|---|
+| Holz | Preis je m³ pro Holzart, Verschnittfaktor | Brettvolumen × €/m³ × Verschnitt |
+| Grundpreis | € je Brett | fix |
+| Oberfläche | € je m² | alle sechs Seiten (Schleifen, Ölen) |
+| Griffe | € je Griff, Aufschlag ab x mm Tiefe | Anzahl × Fixwert |
+| Sloper | € je Sloper | Anzahl × Aufschlag |
+| Oberkante | € Radius (R10/15/20), € Fase | einmal je Brett |
+| Länge | Basislänge, % je 100 mm, kleinster Faktor | wirkt nur auf die Fertigung, nicht aufs Holz |
+
+Alle Werte sind Platzhalter. Änderungen gelten sofort im Konfigurator **und** auf dem Server
+(der Warenkorb wird serverseitig neu gerechnet). Holzarten: eine Zeile je Holzart
+(`Name | €/m³ | Farbe | Text`); alte Einstellungen in „€ je m² und mm“ werden automatisch ×1000 umgerechnet.
+Außerdem hier: maximale Griffanzahl, Lieferzeittext.
 
 ## Fertigung (Reiter „Fertigung“)
 

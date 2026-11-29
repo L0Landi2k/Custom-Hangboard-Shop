@@ -18,17 +18,23 @@ class HBS_Konfiguration {
 	public static function standard_einstellungen() {
 		return array(
 			'preise'          => array(
-				'grund'         => 39,
-				'je_griff'      => 6,
-				'je_griff_tief' => 2,
-				'tief_ab'       => 20,
-				'griffkante'    => 9,
-				'je_sloper'     => 6,
+				'grund'          => 49,
+				'verschnitt'     => 1.4,
+				'oberflaeche'    => 30,
+				'je_griff'       => 6,
+				'je_griff_tief'  => 2,
+				'tief_ab'        => 20,
+				'griffkante'     => 9,
+				'kante_fase'     => 12,
+				'je_sloper'      => 6,
+				'laenge_basis'   => 600,
+				'laenge_prozent' => 5,
+				'faktor_min'     => 0.8,
 			),
 			'materialien'     => array(
-				array( 'name' => 'Buche', 'satz' => 12, 'farbe' => '#d9b68a', 'text' => 'Hart, fein, klassisch hell. Unser Standard.' ),
-				array( 'name' => 'Esche', 'satz' => 14, 'farbe' => '#e2cba3', 'text' => 'Zäh und elastisch, lebhafte Maserung.' ),
-				array( 'name' => 'Ahorn', 'satz' => 17, 'farbe' => '#efdcbc', 'text' => 'Sehr hell, sehr glatte Oberfläche.' ),
+				array( 'name' => 'Buche', 'm3' => 1600, 'farbe' => '#d9b68a', 'text' => 'Hart, fein, klassisch hell. Unser Standard.' ),
+				array( 'name' => 'Esche', 'm3' => 1800, 'farbe' => '#e2cba3', 'text' => 'Zäh und elastisch, lebhafte Maserung.' ),
+				array( 'name' => 'Ahorn', 'm3' => 2200, 'farbe' => '#efdcbc', 'text' => 'Sehr hell, sehr glatte Oberfläche.' ),
 			),
 			'max_griffe'      => 24,
 			'ui_max_hoehe'    => 400,
@@ -140,7 +146,7 @@ class HBS_Konfiguration {
 			'taschen_werkzeuge'  => self::taschen_werkzeuge( $cfg ),
 			'griffkante_werkzeug' => (string) $cfg['standard']['griffkante'],
 			'preise'             => self::preise( $einst ),
-			'materialien'        => $einst['materialien'],
+			'materialien'        => self::materialien( $einst ),
 			'ui'                 => array(
 				'max_hoehe_y' => (float) $einst['ui_max_hoehe'],
 				'max_griffe'  => (int) $einst['max_griffe'],
@@ -152,6 +158,23 @@ class HBS_Konfiguration {
 	public static function preise( array $einst ) {
 		$std = self::standard_einstellungen()['preise'];
 		return array_map( 'floatval', array_merge( $std, isset( $einst['preise'] ) && is_array( $einst['preise'] ) ? $einst['preise'] : array() ) );
+	}
+
+	/**
+	 * Holzarten mit Preis je m3. Aeltere Einstellungen hatten "satz" in Euro je m2 und mm Dicke;
+	 * das entspricht satz * 1000 Euro je m3.
+	 */
+	public static function materialien( array $einst ) {
+		$aus = array();
+		foreach ( isset( $einst['materialien'] ) ? $einst['materialien'] : array() as $m ) {
+			if ( ! isset( $m['m3'] ) ) {
+				$m['m3'] = isset( $m['satz'] ) ? (float) $m['satz'] * 1000 : 0;
+			}
+			$m['m3'] = (float) $m['m3'];
+			unset( $m['satz'] );
+			$aus[] = $m;
+		}
+		return $aus;
 	}
 
 	public static function tan_grad( $g ) {
@@ -326,19 +349,31 @@ class HBS_Konfiguration {
 	}
 
 	/** Preis (brutto) – gleiche Formel wie preis() in konfigurator-core.js. */
-	public static function preis( array $s, array $einst ) {
-		$p    = self::preise( $einst );
-		$satz = 0.0;
-		foreach ( $einst['materialien'] as $m ) {
-			if ( $m['name'] === $s['brett']['material'] ) {
-				$satz = (float) $m['satz'];
+	/**
+	 * Preis mit Aufschluesselung. Muss exakt der JS-Funktion preis() in konfigurator-core.js entsprechen.
+	 *
+	 * Holz: Volumen (m3) x Preis je m3 x Verschnittfaktor.
+	 * Fertigung: Grundpreis + Oberflaeche (alle Seiten, m2) + Griffe + Aufschlaege.
+	 * Laengenfaktor: 1 + Prozent/100 je 100 mm ueber/unter der Basislaenge (min. faktor_min),
+	 * wirkt nur auf die Fertigung, weil das Holz schon mit der Laenge waechst.
+	 */
+	public static function preis_zeilen( array $s, array $einst, array $cfg = array() ) {
+		$p  = self::preise( $einst );
+		$b  = $s['brett'];
+		$m3 = 0.0;
+		foreach ( self::materialien( $einst ) as $m ) {
+			if ( $m['name'] === $b['material'] ) {
+				$m3 = $m['m3'];
 			}
 		}
-		$flaeche = ( $s['brett']['laenge_x'] / 1000 ) * ( $s['brett']['hoehe_y'] / 1000 );
-		$holz    = $flaeche * $s['brett']['dicke_z'] * $satz;
-		$n       = count( $s['elemente'] );
-		$tief    = 0;
-		$sl      = 0;
+		$l   = $b['laenge_x'] / 1000;
+		$h   = $b['hoehe_y'] / 1000;
+		$d   = $b['dicke_z'] / 1000;
+		$vol = $l * $h * $d;
+		$fl  = 2 * $l * $h + 2 * ( $l + $h ) * $d;
+		$n   = count( $s['elemente'] );
+		$tief = 0;
+		$sl   = 0;
 		foreach ( $s['elemente'] as $e ) {
 			if ( $e['tiefe'] >= $p['tief_ab'] ) {
 				++$tief;
@@ -347,17 +382,42 @@ class HBS_Konfiguration {
 				++$sl;
 			}
 		}
-		$summe = 0.0;
-		$summe += $p['grund'];
-		$summe += $holz;
-		$summe += $n * $p['je_griff'] + $tief * $p['je_griff_tief'];
+		$fert = array(
+			array( 'grund', $p['grund'] ),
+			array( 'oberflaeche', $fl * $p['oberflaeche'] ),
+			array( 'griffe', $n * $p['je_griff'] + $tief * $p['je_griff_tief'] ),
+		);
 		if ( $sl ) {
-			$summe += $sl * $p['je_sloper'];
+			$fert[] = array( 'sloper', $sl * $p['je_sloper'] );
 		}
-		if ( $s['griffkante'] ) {
-			$summe += $p['griffkante'];
+		if ( ! empty( $s['griffkante'] ) ) {
+			$fase = false;
+			if ( $cfg ) {
+				$w    = $cfg['werkzeuge'][ self::kanten_werkzeug( $cfg, isset( $s['kante'] ) ? $s['kante'] : '' ) ];
+				$fase = 'v' === $w['typ'];
+			}
+			$fert[] = array( 'kante', $fase ? $p['kante_fase'] : $p['griffkante'] );
 		}
-		return ceil( $summe ) - 0.1;
+		$summe_f = 0.0;
+		foreach ( $fert as $z ) {
+			$summe_f += $z[1];
+		}
+		$faktor = max( $p['faktor_min'], 1 + $p['laenge_prozent'] / 100 * ( $b['laenge_x'] - $p['laenge_basis'] ) / 100 );
+		$zeilen = array_merge( array( array( 'holz', $vol * $m3 * $p['verschnitt'] ) ), $fert );
+		$zeilen[] = array( 'laenge', $summe_f * ( $faktor - 1 ) );
+		$summe = 0.0;
+		foreach ( $zeilen as $z ) {
+			$summe += $z[1];
+		}
+		return array(
+			'zeilen' => $zeilen,
+			'faktor' => $faktor,
+			'summe'  => ceil( round( $summe, 6 ) ) - 0.1,
+		);
+	}
+
+	public static function preis( array $s, array $einst, array $cfg = array() ) {
+		return self::preis_zeilen( $s, $einst, $cfg ? $cfg : self::werkzeug_cfg( $einst ) )['summe'];
 	}
 
 	/** Kurzbeschreibung fuer Warenkorb, Bestellung, E-Mail. */
