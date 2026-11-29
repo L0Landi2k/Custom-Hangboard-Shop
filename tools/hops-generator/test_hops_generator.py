@@ -110,8 +110,24 @@ class Pruefungen(unittest.TestCase):
     def test_zu_tief(self):
         self.abgelehnt(mit_tasche(tiefe=30), "Restboden")
 
-    def test_spannzone(self):
-        self.abgelehnt(mit_tasche(y=40), "Spannzone")
+    def test_ohne_spannzone_bis_zum_rand(self):
+        # Brett wird von hinten angesaugt: unten gilt nur der normale Randabstand
+        self.assertEqual(CFG["maschine"]["spannzone_unten_y"], 0)
+        gen(mit_tasche(y=27))
+        self.abgelehnt(mit_tasche(y=20), "Kante")
+
+    def test_spannzone_falls_eingestellt(self):
+        cfg = copy.deepcopy(CFG); cfg["maschine"]["spannzone_unten_y"] = 40
+        with self.assertRaises(hg.PruefFehler) as cm:
+            gen(mit_tasche(y=40), cfg)
+        self.assertIn("Spannzone", str(cm.exception))
+
+    def test_dicke_70(self):
+        b = copy.deepcopy(BEST); b["brett"]["dicke_z"] = 70
+        gen(b)
+        b["brett"]["dicke_z"] = 71
+        with self.assertRaises(hg.PruefFehler):
+            gen(b)
 
     def test_eckradius_kleiner_fraeser(self):
         self.abgelehnt(mit_tasche(eckradius=4), "Eckradius")

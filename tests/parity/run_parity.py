@@ -18,7 +18,7 @@ CFG = json.load(open(os.path.join(ROOT, "wp-content/plugins/hangboard-shop/confi
 
 def zufall(rng):
     r1 = lambda a, b: round(rng.uniform(a, b), rng.choice([0, 0, 1, 1, 2]))
-    dx, dy, dz = r1(180, 1550), r1(70, 420), r1(16, 52)
+    dx, dy, dz = r1(180, 1550), r1(70, 420), r1(16, 74)
     els = []
     for i in range(rng.randint(0, 9)):
         b, h = r1(5, 160), r1(5, 70)
@@ -42,7 +42,7 @@ def zufall(rng):
 
 def gueltig_nah(rng):
     """Gueltige Bretter wie aus dem Konfigurator (damit viele Faelle wirklich fraesen)."""
-    dx, dy, dz = rng.choice([450, 500, 600, 750, 800]), rng.choice([150, 180, 200, 220]), rng.choice([30, 35, 40])
+    dx, dy, dz = rng.choice([450, 500, 600, 750, 800]), rng.choice([150, 180, 200, 220]), rng.choice([30, 35, 40, 60, 70])
     els, y = [], 55
     while y < dy - 45:
         x = 20

@@ -12,7 +12,7 @@ Lieferzeittext.
 ## Fertigung (Reiter „Fertigung“)
 
 Die Werkzeugtabelle als JSON: Werkzeugnummern, Durchmesser, Drehzahl, Vorschub, Zustellung,
-Mindestabstände, Spannzone. Daraus leitet sich ab, **was der Konfigurator zulässt**
+Mindestabstände, Spannzone (Standard 0 mm: das Brett wird von hinten angesaugt, die ganze Vorderseite ist bearbeitbar). Daraus leitet sich ab, **was der Konfigurator zulässt**
 (z. B. kleinster Eckradius = Radius des kleinsten Fräsers).
 
 - Beim Speichern wird geprüft, ob alles gültig ist. Ungültiges wird nicht übernommen.

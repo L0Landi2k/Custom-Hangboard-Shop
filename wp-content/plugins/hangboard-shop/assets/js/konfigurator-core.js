@@ -54,7 +54,7 @@
       var bx = box(el);
       if (bx[0] < rand || bx[2] > b.laenge_x - rand) F.push({ ids: id, msg: n + ": zu nah an der linken oder rechten Kante (min. " + rand + " mm)." });
       if (bx[3] > b.hoehe_y - rand) F.push({ ids: id, msg: n + ": zu nah an der Oberkante (min. " + rand + " mm)." });
-      if (bx[1] < unten) F.push({ ids: id, msg: n + ": ragt in die Spannzone unten (Unterkante unter " + unten + " mm)." });
+      if (bx[1] < unten) F.push({ ids: id, msg: m.spannzone_unten_y > rand ? n + ": ragt in die Spannzone unten (Unterkante unter " + unten + " mm)." : n + ": zu nah an der unteren Kante (mindestens " + rand + " mm)." });
     });
     for (var i = 0; i < S.elemente.length; i++) for (var j = i + 1; j < S.elemente.length; j++) {
       var A = S.elemente[i], C = S.elemente[j], a = box(A), c = box(C);

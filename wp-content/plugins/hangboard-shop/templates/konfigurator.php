@@ -31,8 +31,13 @@ defined( 'ABSPATH' ) || exit;
 					<button type="button" data-ansicht="2d" aria-pressed="true">Zeichnung</button>
 					<button type="button" data-ansicht="3d" aria-pressed="false">3D-Ansicht</button>
 				</div>
+				<div class="hbk-seg hbk-seg--spiegel" role="group" aria-label="Anordnung der Griffe">
+					<button type="button" data-spiegel="an" aria-pressed="true" title="Links und rechts bleiben immer gleich">Gespiegelt</button>
+					<button type="button" data-spiegel="aus" aria-pressed="false" title="Jeder Griff wird einzeln platziert">Freie Anordnung</button>
+				</div>
 				<div class="hbk-palette" data-palette><span class="hbk-label">Griff hinzufügen</span></div>
 			</div>
+			<p class="hbk-spiegelhinweis" data-spiegelhinweis hidden><strong>Freie Anordnung:</strong> Griffe werden nicht mehr automatisch gespiegelt. Achtung, ungleich platzierte Griffe belasten Hände und Schultern ungleichmäßig. <span data-asym></span></p>
 			<div class="hbk-flaeche">
 				<svg class="hbk-svg" data-svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Draufsicht auf dein Hangboard mit allen Griffen"></svg>
 				<div class="hbk-3d" data-3d hidden>
@@ -45,7 +50,7 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 			<div class="hbk-buehne__fuss">
 				<span class="hbk-legende"><i class="hbk-legende__griff"></i>Griff (dunkler = tiefer)</span>
-				<span class="hbk-legende"><i class="hbk-legende__zone"></i>Spannzone, bleibt frei</span>
+				<span class="hbk-legende" data-legende-zone><i class="hbk-legende__zone"></i>Spannzone, bleibt frei</span>
 				<span class="hbk-legende"><i class="hbk-legende__bereich"></i>möglicher Griffbereich</span>
 				<span class="hbk-tasten">Ziehen oder <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> (mit <kbd>⇧</kbd> 10 mm) · <kbd>Entf</kbd> löscht</span>
 				<span class="hbk-raster" role="group" aria-label="Raster beim Ziehen">Raster <button type="button" data-raster="5" aria-pressed="true">5 mm</button><button type="button" data-raster="1" aria-pressed="false">1 mm</button></span>

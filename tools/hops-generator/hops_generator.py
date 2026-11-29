@@ -271,7 +271,10 @@ def pruefe_bestellung(best, cfg):
             if y1 > b["hoehe_y"] - rand:
                 fehler.append("%s: zu nah an oberer Kante (min. %g mm)" % (ctx, rand))
             if y0 < max(rand, m["spannzone_unten_y"]):
-                fehler.append("%s: ragt in Spannzone unten (Y < %g)" % (ctx, max(rand, m["spannzone_unten_y"])))
+                if m["spannzone_unten_y"] > rand:
+                    fehler.append("%s: ragt in Spannzone unten (Y < %g)" % (ctx, m["spannzone_unten_y"]))
+                else:
+                    fehler.append("%s: zu nah an unterer Kante (min. %g mm)" % (ctx, rand))
             el["_box"] = (x0, y0, x1, y1)
             taschen.append(el)
         else:
@@ -420,8 +423,9 @@ def svg_vorschau(p, b, taschen, kanten, cfg):
          '<text x="%d" y="16">Vorschau (nur Orientierung, nicht massgeblich) - Ansicht auf Sichtseite, Y nach oben</text>' % rand,
          '<rect x="%g" y="%g" width="%g" height="%g" fill="#f3e3c3" stroke="black"/>' % (X(0), Y(b["hoehe_y"]), b["laenge_x"] * s, b["hoehe_y"] * s)]
     sz = cfg["maschine"]["spannzone_unten_y"]
-    o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#d55" fill-opacity="0.2"/>' % (X(0), Y(sz), b["laenge_x"] * s, sz * s))
-    o.append('<text x="%g" y="%g" fill="#a00">Spannzone</text>' % (X(4), Y(4)))
+    if sz > 0:
+        o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#d55" fill-opacity="0.2"/>' % (X(0), Y(sz), b["laenge_x"] * s, sz * s))
+        o.append('<text x="%g" y="%g" fill="#a00">Spannzone</text>' % (X(4), Y(4)))
     o.append('<text x="%g" y="%g">0/0</text>' % (X(0) - 18, Y(0) + 12))
     for t in taschen:
         x0, y0, x1, y1 = t["_box"]

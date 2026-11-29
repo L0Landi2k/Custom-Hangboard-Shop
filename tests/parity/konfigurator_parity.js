@@ -16,7 +16,7 @@ const r1 = (a, b) => Math.round((a + rand() * (b - a)) * 10) / 10;
 const CFG = JSON.parse(execFileSync("php", [cli], { input: JSON.stringify({ nur_cfg: true }) }));
 
 function zufall() {
-  const dx = pick([450, 500, 600, 750, r1(180, 1550)]), dy = pick([150, 180, 200, r1(70, 450)]), dz = pick([30, 35, 40, r1(16, 52)]);
+  const dx = pick([450, 500, 600, 750, r1(180, 1550)]), dy = pick([150, 180, 200, r1(70, 450)]), dz = pick([30, 35, 40, 70, r1(16, 74)]);
   const S = { brett: { laenge_x: dx, hoehe_y: dy, dicke_z: dz, material: pick(["Buche", "Esche", "Ahorn", "Buche", "Eiche"]) }, griffkante: rand() < 0.6, elemente: [] };
   const k = Math.floor(rand() * 10);
   for (let i = 0; i < k; i++) {

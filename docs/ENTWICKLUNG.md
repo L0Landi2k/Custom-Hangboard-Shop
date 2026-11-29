@@ -36,6 +36,19 @@ python3 tools/bilder/konvertiere.py
 ./bin/setup.sh
 ```
 
+## Fotorealistische Produktbilder (Blender/Cycles, kostenlos)
+
+`tools/foto/render_foto.py` baut das Brett aus `config/vorlagen.json` als 3D-Modell (Taschen mit gerundeter
+Lippe, Griffkante R10, Schrauben), erzeugt die Buchen-Maserung selbst (`holztextur.py`: Lamellen, Jahresringe,
+Markstrahlen, Poren) und rendert mit Cycles vor einer Putzwand. Keine Fremdbilder, keine Lizenzen.
+
+```bash
+uv venv --python 3.13 /tmp/bvenv && uv pip install --python /tmp/bvenv/bin/python bpy==5.2.5
+/tmp/bvenv/bin/python tools/foto/render_foto.py --vorlage classic --aus hero.png --breite 1800 --hoehe 1300 --samples 220
+/tmp/bvenv/bin/python tools/foto/render_foto.py --vorlage classic --kamera nah --aus detail.png
+```
+Dauer auf einem normalen Rechner: wenige Minuten pro Bild. Echte Werkstattfotos ersetzen die Bilder später.
+
 ## Inhalte
 
 Seiteninhalte liegen in `setup/content/*.html` (Block-Markup), Startseiten-Abschnitte als

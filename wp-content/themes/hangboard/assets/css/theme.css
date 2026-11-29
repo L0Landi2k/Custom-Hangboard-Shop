@@ -203,7 +203,7 @@ p { text-wrap: pretty; }
 .hb-hero__fakten { list-style: none; padding: 0; margin: 2.2rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; font-size: .88rem; color: rgba(246, 242, 234, .62); }
 .hb-hero__fakten li::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #e0b77f; margin-right: .55rem; vertical-align: middle; }
 .hb-hero__bild { margin: 0; }
-.hb-hero__bild img { width: 100%; height: auto; display: block; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, .45)); transform: rotate(-2deg); }
+.hb-hero__bild img { width: 100%; height: auto; display: block; border-radius: 18px; box-shadow: 0 30px 70px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06); }
 @media (max-width: 900px) { .hb-hero__innen { grid-template-columns: 1fr; } .hb-hero__bild { order: -1; max-width: 560px; } }
 
 /* Vorteile */

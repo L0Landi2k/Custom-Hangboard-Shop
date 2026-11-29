@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Hangboard Shop
  * Description:       Hangboard-Konfigurator für WooCommerce: Konfigurator auf der Produktseite, serverseitige Preis- und Fräsregelprüfung, NC-HOPS-.hop-Export pro Bestellung, SEO-Grundlagen und Tracking mit Einwilligung.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HBS_VERSION', '1.0.2' );
+define( 'HBS_VERSION', '1.0.3' );
 define( 'HBS_DATEI', __FILE__ );
 define( 'HBS_PFAD', plugin_dir_path( __FILE__ ) );
 define( 'HBS_URL', plugin_dir_url( __FILE__ ) );

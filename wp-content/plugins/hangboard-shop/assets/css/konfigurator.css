@@ -110,6 +110,8 @@
 .hbk-s-zonetxt { fill: var(--k-ink); opacity: .62; font-family: var(--k-body); }
 .hbk-s-bereich { fill: none; stroke: var(--k-accent); stroke-dasharray: 6 5; stroke-width: 1; opacity: .65; }
 .hbk-s-mitte { stroke: var(--k-muted); stroke-width: .6; stroke-dasharray: 10 4 2 4; opacity: .5; }
+.hbk-s-mitte.ist-spiegel { stroke: var(--k-accent); stroke-width: 1; opacity: .7; }
+.hbk-s-griff.ist-partner .hbk-s-koerper { stroke: var(--k-accent); stroke-width: 2; stroke-dasharray: 6 4; }
 .hbk-s-griff { cursor: grab; outline: none; }
 .hbk-s-koerper { fill: var(--k-pocket); stroke: var(--k-pocket); stroke-width: .8; transition: stroke .1s; }
 .hbk-s-wand { fill: none; stroke: #000; stroke-opacity: .28; }
@@ -244,3 +246,9 @@
 @media (max-width: 1100px) { .hbk-toast { bottom: 90px; } }
 .hbk-noscript { padding: 16px; background: var(--k-bad-soft); border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { .hbk * { transition: none !important; } }
+
+/* Spiegelung */
+.hbk-spiegelhinweis { margin: 0; padding: 10px 14px; background: var(--k-bad-soft); color: #6e2618; font-size: .84rem; line-height: 1.45; border-bottom: 1px solid var(--k-line); }
+.hbk-spiegelhinweis[hidden] { display: none; }
+.hbk-seg--spiegel button[data-spiegel="aus"][aria-pressed="true"] { color: var(--k-bad); }
+.hbk-paar { margin: .2rem 0 .8rem; padding: 8px 10px; border-radius: 8px; background: var(--k-good-soft); color: #1d4a31; font-size: .8rem; line-height: 1.4; }

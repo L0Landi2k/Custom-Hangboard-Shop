@@ -44,7 +44,7 @@ Die Oberkante (Y = DY) ist frei, deshalb sitzt dort die Griffkante. Unten gilt e
 
 ## Pruefungen im Generator
 
-Stufe 1 (Bestellung): Brettmasse in Grenzen und Spannhoehe ≤ 900; Werkzeug vorhanden und passender Typ; Eckradius ≥ Fraeserradius; Tasche breit genug und lang genug zum Rampen; Restboden ≥ 10 mm; Tiefe ≤ Schneidenlaenge − 2; Randabstand ≥ 10 mm; nicht in der Spannzone; Steg zwischen Taschen ≥ 10 mm; Abstand zur Griffkante; nur Zahlen akzeptiert.
+Stufe 1 (Bestellung): Brettmasse in Grenzen und Spannhoehe ≤ 900; Werkzeug vorhanden und passender Typ; Eckradius ≥ Fraeserradius; Tasche breit genug und lang genug zum Rampen; Restboden ≥ 10 mm; Tiefe ≤ Schneidenlaenge − 2; Randabstand ≥ 10 mm; nicht in der Spannzone (Standard 0 mm, da das Brett von hinten angesaugt wird); Steg zwischen Taschen ≥ 10 mm; Abstand zur Griffkante; nur Zahlen akzeptiert.
 Stufe 2 (fertiges Programm, unabhaengig nachgerechnet): kein Fraeserpunkt ausserhalb der Tasche, nicht tiefer als bestellt/erlaubt, Griffkanten-Spitze nicht im Brett, nur ASCII, CRLF.
 
 ## Werkzeugliste (fiktive Nummern, in `werkzeuge.json`)

@@ -8,7 +8,9 @@ Bereits automatisch geprüft (siehe CI): PHP-Syntax, Python-Tests, Gleichheit Py
 
 - [ ] Jede Vorlage laden, Preis plausibel
 - [ ] Griffe ziehen (Maus, Touch am Handy), mit Pfeiltasten verschieben, Entf löscht
-- [ ] Griff in die Spannzone oder zu nah an einen anderen ziehen → rot, Kaufen gesperrt, Meldung verständlich
+- [ ] „Gespiegelt“: Griff hinzufügen → Paar links/rechts; einen ziehen → das Gegenstück folgt; in die Mitte ziehen → rastet ein, Gegenstück verschwindet; Tiefe links/rechts einzeln
+- [ ] „Freie Anordnung“: roter Hinweis erscheint, Griffe bewegen sich einzeln, Zahl der Griffe ohne Gegenstück stimmt
+- [ ] Griff an den Rand oder zu nah an einen anderen ziehen → rot, Kaufen gesperrt, Meldung verständlich
 - [ ] Länge/Höhe/Dicke an die Grenzen bringen
 - [ ] Tiefe, Breite, Radius eines Griffs ändern
 - [ ] Griffkante an/aus

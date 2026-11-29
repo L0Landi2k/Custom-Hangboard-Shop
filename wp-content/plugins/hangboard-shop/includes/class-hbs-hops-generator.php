@@ -242,7 +242,9 @@ class HBS_Hops_Generator {
 					$fehler[] = sprintf( '%s: zu nah an oberer Kante (min. %s mm)', $ctx, self::g( $rand ) );
 				}
 				if ( $y0 < max( $rand, $m['spannzone_unten_y'] ) ) {
-					$fehler[] = sprintf( '%s: ragt in Spannzone unten (Y < %s mm)', $ctx, self::g( max( $rand, $m['spannzone_unten_y'] ) ) );
+					$fehler[] = $m['spannzone_unten_y'] > $rand
+						? sprintf( '%s: ragt in Spannzone unten (Y < %s mm)', $ctx, self::g( $m['spannzone_unten_y'] ) )
+						: sprintf( '%s: zu nah an unterer Kante (min. %s mm)', $ctx, self::g( $rand ) );
 				}
 				$el['_box'] = array( $x0, $y0, $x1, $y1 );
 				$taschen[]  = &$el;
@@ -603,8 +605,10 @@ class HBS_Hops_Generator {
 		$o[]  = sprintf( '<text x="%d" y="16">Vorschau (nur Orientierung, nicht massgeblich) - Ansicht auf Sichtseite, Y nach oben</text>', $rand );
 		$o[]  = sprintf( '<rect x="%g" y="%g" width="%g" height="%g" fill="#f3e3c3" stroke="black"/>', $fx( 0 ), $fy( $b['hoehe_y'] ), $b['laenge_x'] * $s, $b['hoehe_y'] * $s );
 		$sz   = $cfg['maschine']['spannzone_unten_y'];
-		$o[]  = sprintf( '<rect x="%g" y="%g" width="%g" height="%g" fill="#d55" fill-opacity="0.2"/>', $fx( 0 ), $fy( $sz ), $b['laenge_x'] * $s, $sz * $s );
-		$o[]  = sprintf( '<text x="%g" y="%g" fill="#a00">Spannzone</text>', $fx( 4 ), $fy( 4 ) );
+		if ( $sz > 0 ) {
+			$o[] = sprintf( '<rect x="%g" y="%g" width="%g" height="%g" fill="#d55" fill-opacity="0.2"/>', $fx( 0 ), $fy( $sz ), $b['laenge_x'] * $s, $sz * $s );
+			$o[] = sprintf( '<text x="%g" y="%g" fill="#a00">Spannzone</text>', $fx( 4 ), $fy( 4 ) );
+		}
 		$o[]  = sprintf( '<text x="%g" y="%g">0/0</text>', $fx( 0 ) - 18, $fy( 0 ) + 12 );
 		foreach ( $erg['taschen'] as $t ) {
 			list( $x0, $y0, $x1, $y1 ) = $t['_box'];

@@ -7,13 +7,13 @@
     "werkzeugbefehl": "TOOLM",
     "park_makro": null,
     "max_spannhoehe_y": 900,
-    "spannzone_unten_y": 40,
+    "spannzone_unten_y": 0,
     "sicherheitshoehe_z": 2
   },
   "grenzen": {
     "brett_x_min": 200, "brett_x_max": 1500,
     "brett_y_min": 80,
-    "brett_z_min": 18, "brett_z_max": 50,
+    "brett_z_min": 18, "brett_z_max": 70,
     "min_restboden": 10,
     "min_randabstand": 10,
     "min_steg": 10

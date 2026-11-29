@@ -27,6 +27,7 @@
 
   /* ------------------------------------------------------------ Zustand */
   var S, uid = 1, sel = null, snap = 5, ansicht = "2d", sets = {}, vorlageAktiv = null;
+  var spiegel = true; try { spiegel = localStorage.getItem("hbs-spiegeln") !== "0"; } catch (e) {}
   function mitIds(st) { st.elemente.forEach(function (e) { e.id = uid++; }); return st; }
   function kopie(o) { return JSON.parse(JSON.stringify(o)); }
   function vorlage(key) { return D.vorlagen.filter(function (v) { return v.key === key; })[0]; }
@@ -89,11 +90,16 @@
     host.innerHTML = reglerHtml("hbk-" + k, r.label, "mm");
     var range = host.querySelector("input[type=range]"), num = host.querySelector(".hbk-zahl input");
     range.min = r.min; range.max = r.max; range.step = r.step;
-    range.addEventListener("input", function () { S.brett[k] = +range.value; vorlageAktiv = null; renderAll(); });
+    range.addEventListener("input", function () { setzeBrett(k, +range.value); renderAll(); });
     range.addEventListener("change", merke);
-    num.addEventListener("change", function () { var v = parseFloat(num.value.replace(",", ".")); if (isFinite(v)) { S.brett[k] = rnd(v); vorlageAktiv = null; } renderAll(); merke(); });
+    num.addEventListener("change", function () { var v = parseFloat(num.value.replace(",", ".")); if (isFinite(v)) setzeBrett(k, rnd(v)); renderAll(); merke(); });
     return function () { range.value = S.brett[k]; if (document.activeElement !== num) num.value = fmt(S.brett[k]); fuelle(range); };
   });
+  /* Bei gespiegelter Anordnung bleibt alles mittig, wenn sich die Länge ändert */
+  function setzeBrett(k, v) {
+    var alt = S.brett[k]; S.brett[k] = v; vorlageAktiv = null;
+    if (k === "laenge_x" && spiegel) S.elemente.forEach(function (e) { e.x = rnd(e.x + (v - alt) / 2); });
+  }
   function fuelle(range) { var p = (range.value - range.min) / (range.max - range.min) * 100; range.style.setProperty("--fill", Math.max(0, Math.min(100, p)) + "%"); }
 
   /* Holzarten */
@@ -161,18 +167,84 @@
     }
     return { x: Math.round(b.laenge_x / 10) * 5, y: Math.round((yMin + yMax) / 10) * 5 };
   }
-  function eindeutig(name) {
-    var namen = S.elemente.map(function (e) { return e.name; });
+  function eindeutig(name, ausser) {
+    var namen = S.elemente.filter(function (e) { return e !== ausser; }).map(function (e) { return e.name; });
     if (namen.indexOf(name) < 0) return name;
     for (var i = 2; ; i++) if (namen.indexOf(name + " " + i) < 0) return name + " " + i;
   }
+  /* ------------------------------------------------------------ Spiegelung an der Mittelachse
+     Ein Paar wird nicht gespeichert, sondern an der Lage erkannt: gleiche Größe, gleiche Höhe,
+     X spiegelbildlich zur Brettmitte. Die Tiefe darf links und rechts verschieden sein. */
+  function mittig(el) { return Math.abs(el.x - S.brett.laenge_x / 2) < 0.01; }
+  function partnerVon(el) {
+    if (!el || mittig(el)) return null;
+    var DX = S.brett.laenge_x;
+    return S.elemente.filter(function (o) {
+      return o !== el && Math.abs(o.x + el.x - DX) < 0.01 && Math.abs(o.y - el.y) < 0.01 && Math.abs(o.breite - el.breite) < 0.01 && Math.abs(o.hoehe - el.hoehe) < 0.01;
+    })[0] || null;
+  }
+  /* Abstand, ab dem ein Griff an der Mitte einrastet statt ein Paar zu bilden */
+  function mitteFang(el) { return el.breite / 2 + CFG.grenzen.min_steg / 2; }
+  function seitenNamen(name) {
+    var basis = name.replace(/\s+(links|rechts)(\s+\d+)?$/, "");
+    return [basis + " links", basis + " rechts"];
+  }
+  function gleiche(von, nach) {
+    nach.x = rnd(S.brett.laenge_x - von.x); nach.y = von.y;
+    nach.breite = von.breite; nach.hoehe = von.hoehe; nach.eckradius = von.eckradius;
+  }
+  function neuerPartner(el) {
+    var n = seitenNamen(el.name), links = el.x < S.brett.laenge_x / 2;
+    var c = kopie(el); c.id = uid++;
+    el.name = eindeutig(links ? n[0] : n[1], el); c.name = eindeutig(links ? n[1] : n[0], el);
+    gleiche(el, c); return c;
+  }
+  function asymmetrisch() {
+    return S.elemente.filter(function (e) { return !mittig(e) && !partnerVon(e); });
+  }
+  function freiesPaar(el) {
+    var b = S.brett, g = CFG.grenzen;
+    var yMin = Math.max(g.min_randabstand, CFG.maschine.spannzone_unten_y) + el.hoehe / 2;
+    var yMax = b.hoehe_y - (S.griffkante ? R_KANTE + g.min_steg : g.min_randabstand) - el.hoehe / 2;
+    var xMin = g.min_randabstand + el.breite / 2, xMax = b.laenge_x / 2 - mitteFang(el);
+    var frei = function (a) { return S.elemente.every(function (o) { var c = box(o); return Math.max(c[0] - a[2], a[0] - c[2], c[1] - a[3], a[1] - c[3]) >= g.min_steg; }); };
+    for (var y = yMax; y >= yMin - EPS; y -= 5) {
+      for (var xx = Math.floor(xMax / 5) * 5; xx >= xMin - EPS; xx -= 5) {
+        var t = { x: xx, y: Math.round(y / 5) * 5, breite: el.breite, hoehe: el.hoehe };
+        var m = { x: b.laenge_x - xx, y: t.y, breite: el.breite, hoehe: el.hoehe };
+        if (frei(box(t)) && frei(box(m))) return { x: rnd(t.x), y: t.y };
+      }
+    }
+    return null;
+  }
+  function setzeSpiegel(an, still) {
+    spiegel = an;
+    try { localStorage.setItem("hbs-spiegeln", an ? "1" : "0"); } catch (e) {}
+    $$("[data-spiegel]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.spiegel === "an") === an)); });
+    if (!still) { toast(an ? "Gespiegelt: Neue und verschobene Griffe bekommen automatisch ein Gegenstück auf der anderen Seite." : "Freie Anordnung: Griffe werden einzeln platziert."); editorFuer = null; renderAll(); }
+  }
+  $$("[data-spiegel]").forEach(function (b) { b.addEventListener("click", function () { setzeSpiegel(b.dataset.spiegel === "an"); }); });
+
   function fuegeHinzu(p) {
     if (S.elemente.length >= CFG.ui.max_griffe) { toast("Maximal " + CFG.ui.max_griffe + " Griffe pro Brett."); return; }
     var el = { id: uid++, name: eindeutig(p.name), breite: p.breite, hoehe: p.hoehe, tiefe: Math.min(p.tiefe, S.brett.dicke_z - CFG.grenzen.min_restboden), eckradius: p.eckradius };
-    var pos = freiePosition(el); el.x = pos.x; el.y = pos.y;
-    S.elemente.push(el); sel = el.id; vorlageAktiv = null; zeigeTab("griffe"); renderAll(); merke();
+    var paar = spiegel && S.elemente.length + 2 <= CFG.ui.max_griffe ? freiesPaar(el) : null;
+    if (paar) {
+      el.x = paar.x; el.y = paar.y;
+      var c = neuerPartner(el);
+      S.elemente.push(el, c);
+    } else {
+      var pos = freiePosition(el); el.x = pos.x; el.y = pos.y;
+      if (spiegel) el.x = rnd(S.brett.laenge_x / 2);
+      S.elemente.push(el);
+    }
+    sel = el.id; vorlageAktiv = null; zeigeTab("griffe"); renderAll(); merke();
   }
-  function loesche(id) { S.elemente = S.elemente.filter(function (e) { return e.id !== id; }); if (sel === id) sel = null; vorlageAktiv = null; renderAll(); merke(); }
+  function loesche(id) {
+    var el = S.elemente.filter(function (e) { return e.id === id; })[0], p = spiegel ? partnerVon(el) : null;
+    S.elemente = S.elemente.filter(function (e) { return e.id !== id && e !== p; });
+    if (sel === id) sel = null; vorlageAktiv = null; renderAll(); merke();
+  }
   function gewaehlt() { return S.elemente.filter(function (e) { return e.id === sel; })[0]; }
 
   /* ------------------------------------------------------------ 2D-Zeichnung */
@@ -185,15 +257,18 @@
     svg.setAttribute("viewBox", -mL + " " + -mT + " " + (DX + mL + mR) + " " + (DY + mT + mB));
     var Y = function (y) { return DY - y; };
     var bad = {}; fehlerCache.forEach(function (f) { f.ids.forEach(function (i) { bad[i] = 1; }); });
+    var selPartner = spiegel ? partnerVon(gewaehlt()) : null;
     var h = '<defs><pattern id="hbk-maser" patternUnits="userSpaceOnUse" width="240" height="36"><rect width="240" height="36" fill="' + holzFarbe() + '"/>' +
       '<path d="M0 6 C60 3 120 10 240 5 M0 15 C80 18 150 11 240 16 M0 24 C50 21 140 28 240 23 M0 32 C90 35 170 29 240 33" stroke="#000" stroke-opacity=".09" stroke-width="1.1" fill="none"/></pattern>' +
       '<pattern id="hbk-schraffur" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" class="hbk-s-zonebg"/><line x1="0" y1="0" x2="0" y2="8" class="hbk-s-zonelinie"/></pattern>' +
       '<linearGradient id="hbk-kante" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>' +
       '<filter id="hbk-schatten" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".18"/></filter></defs>';
     h += '<rect class="hbk-s-brett" x="0" y="0" width="' + DX + '" height="' + DY + '" rx="2" fill="url(#hbk-maser)" filter="url(#hbk-schatten)"/>';
-    var sz = CFG.maschine.spannzone_unten_y;
-    h += '<rect x="0" y="' + Y(sz) + '" width="' + DX + '" height="' + sz + '" fill="url(#hbk-schraffur)"/>';
-    h += '<text class="hbk-s-zonetxt" x="' + DX / 2 + '" y="' + (Y(sz / 2) + fs * 0.35) + '" font-size="' + fs * 0.9 + '" text-anchor="middle">Spannzone ' + sz + " mm · bleibt frei</text>";
+    var sz = CFG.maschine.spannzone_unten_y || 0;
+    if (sz > 0) {
+      h += '<rect x="0" y="' + Y(sz) + '" width="' + DX + '" height="' + sz + '" fill="url(#hbk-schraffur)"/>';
+      h += '<text class="hbk-s-zonetxt" x="' + DX / 2 + '" y="' + (Y(sz / 2) + fs * 0.35) + '" font-size="' + fs * 0.9 + '" text-anchor="middle">Spannzone ' + sz + " mm · bleibt frei</text>";
+    }
     if (S.griffkante) {
       h += '<rect x="0" y="0" width="' + DX + '" height="' + R_KANTE + '" fill="url(#hbk-kante)"/>';
       h += '<text class="hbk-s-zonetxt" x="' + (DX - 6) + '" y="' + (R_KANTE - 2.5) + '" font-size="' + Math.min(fs * 0.8, R_KANTE * 0.85) + '" text-anchor="end">Griffkante R' + R_KANTE + "</text>";
@@ -201,11 +276,11 @@
     var ax0 = g.min_randabstand, ax1 = DX - g.min_randabstand, ay0 = Math.max(g.min_randabstand, sz);
     var ay1 = DY - (S.griffkante ? R_KANTE + g.min_steg : g.min_randabstand);
     if (ay1 > ay0) h += '<rect class="hbk-s-bereich" x="' + ax0 + '" y="' + Y(ay1) + '" width="' + (ax1 - ax0) + '" height="' + (ay1 - ay0) + '"/>';
-    h += '<line class="hbk-s-mitte" x1="' + DX / 2 + '" y1="' + (-mT + 4) + '" x2="' + DX / 2 + '" y2="' + (DY + 6) + '"/>';
+    h += '<line class="hbk-s-mitte' + (spiegel ? " ist-spiegel" : "") + '" x1="' + DX / 2 + '" y1="' + (-mT + 4) + '" x2="' + DX / 2 + '" y2="' + (DY + 6) + '"/>';
     S.elemente.forEach(function (el) {
       var bx = box(el), w = bx[2] - bx[0], hh = el.hoehe, r = Math.max(0, Math.min(el.eckradius, w / 2, hh / 2));
       var op = Math.min(1, 0.4 + 0.6 * el.tiefe / Math.max(1, b.dicke_z - g.min_restboden));
-      var cls = "hbk-s-griff" + (el.id === sel ? " ist-gewaehlt" : "") + (bad[el.id] ? " ist-fehler" : "");
+      var cls = "hbk-s-griff" + (el.id === sel ? " ist-gewaehlt" : "") + (selPartner === el ? " ist-partner" : "") + (bad[el.id] ? " ist-fehler" : "");
       h += '<g class="' + cls + '" data-id="' + el.id + '" tabindex="0" role="button" aria-label="' + esc(el.name) + ", " + fmt(el.breite) + " mal " + fmt(el.hoehe) + ' mm">';
       h += '<path class="hbk-s-koerper" d="' + rr(bx[0], Y(bx[3]), w, hh, r) + '" fill-opacity="' + op.toFixed(2) + '"/>';
       if (w > 6 && hh > 6) h += '<path class="hbk-s-wand" d="' + rr(bx[0] + 2, Y(bx[3]) + 2, w - 4, hh - 4, Math.max(0, r - 2)) + '"/>';
@@ -243,7 +318,7 @@
     var g = e.target.closest(".hbk-s-griff");
     if (!g) { if (sel !== null) { sel = null; renderAll(); } return; }
     var id = +g.dataset.id, el = S.elemente.filter(function (x) { return x.id === id; })[0], p = svgPunkt(e);
-    sel = id; drag = { id: id, dx: el.x - p.x, dy: el.y - p.y };
+    sel = id; drag = { id: id, dx: el.x - p.x, dy: el.y - p.y, partner: spiegel ? partnerVon(el) : null };
     svg.setPointerCapture(e.pointerId); svg.classList.add("ist-ziehen");
     zeigeTab("griffe"); renderAll(); e.preventDefault();
   });
@@ -254,7 +329,26 @@
     var nx = Math.round((p.x + drag.dx) / snap) * snap, ny = Math.round((p.y + drag.dy) / snap) * snap;
     nx = Math.min(b.laenge_x - el.breite / 2, Math.max(el.breite / 2, nx));
     ny = Math.min(b.hoehe_y - el.hoehe / 2, Math.max(el.hoehe / 2, ny));
-    if (nx !== el.x || ny !== el.y) { el.x = rnd(nx); el.y = rnd(ny); vorlageAktiv = null; renderAll({ schnell: true }); }
+    if (spiegel) {
+      if (Math.abs(nx - b.laenge_x / 2) < mitteFang(el)) {
+        nx = b.laenge_x / 2;                          // rastet in der Mitte ein, Gegenstück verschwindet
+        if (drag.partner && S.elemente.indexOf(drag.partner) >= 0) {
+          S.elemente = S.elemente.filter(function (o) { return o !== drag.partner; });
+          el.name = eindeutig(seitenNamen(el.name)[0].replace(/ links$/, ""), el);
+        }
+      } else {
+        if (!drag.partner) drag.partner = neuerPartner(el);
+        if (S.elemente.indexOf(drag.partner) < 0) {
+          if (S.elemente.length >= CFG.ui.max_griffe) { toast("Maximal " + CFG.ui.max_griffe + " Griffe pro Brett."); drag.partner = null; }
+          else S.elemente.push(drag.partner);
+        }
+      }
+    }
+    if (nx !== el.x || ny !== el.y) {
+      el.x = rnd(nx); el.y = rnd(ny);
+      if (spiegel && drag.partner && S.elemente.indexOf(drag.partner) >= 0) gleiche(el, drag.partner);
+      vorlageAktiv = null; renderAll({ schnell: true });
+    }
   });
   function dragEnde(e) { if (!drag) return; drag = null; svg.classList.remove("ist-ziehen"); try { svg.releasePointerCapture(e.pointerId); } catch (x) {} renderAll(); merke(); }
   svg.addEventListener("pointerup", dragEnde);
@@ -271,7 +365,7 @@
     var el = gewaehlt(); if (!el) return;
     var st = e.shiftKey ? 10 : 1;
     var mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, st], ArrowDown: [0, -st] }[e.key];
-    if (mv) { el.x = rnd(el.x + mv[0]); el.y = rnd(el.y + mv[1]); vorlageAktiv = null; renderAll(); clearTimeout(document._hbkT); document._hbkT = setTimeout(merke, 400); e.preventDefault(); }
+    if (mv) { var pk = spiegel ? partnerVon(el) : null; el.x = rnd(el.x + mv[0]); el.y = rnd(el.y + mv[1]); if (pk) gleiche(el, pk); vorlageAktiv = null; renderAll(); clearTimeout(document._hbkT); document._hbkT = setTimeout(merke, 400); e.preventDefault(); }
     else if (e.key === "Delete" || e.key === "Backspace") { loesche(sel); e.preventDefault(); }
     else if (e.key === "Escape") { sel = null; renderAll(); }
   });
@@ -299,7 +393,7 @@
       editor.innerHTML = '<div class="hbk-editor__kopf"><input type="text" class="hbk-editor__name" maxlength="40" aria-label="Name des Griffs" data-e="name"><span class="hbk-editor__wz" data-e="wz"></span></div>' +
         Object.keys(namen).map(function (k) { return '<div class="hbk-regler">' + reglerHtml("hbk-e-" + k, namen[k], "mm") + "</div>"; }).join("") +
         '<div class="hbk-pos"><span class="hbk-regler__label">Position</span><span class="hbk-zahl"><input data-e="x" inputmode="decimal" aria-label="X Mitte in mm"><span>X</span></span><span class="hbk-zahl"><input data-e="y" inputmode="decimal" aria-label="Y Mitte in mm"><span>Y</span></span></div>' +
-        '<p class="hbk-klein">Tiefe = wie weit die Finger ins Holz greifen. X/Y = Mitte des Griffs ab linker und unterer Brettkante.</p>' +
+        '<p class="hbk-klein">Tiefe = wie weit die Finger ins Holz greifen. X/Y = Mitte des Griffs ab linker und unterer Brettkante.</p><p class="hbk-paar" data-e="paar" hidden></p>' +
         '<div class="hbk-editor__aktionen"><button type="button" class="hbk-btn hbk-btn--klein" data-e="spiegeln">Gespiegelt kopieren</button><button type="button" class="hbk-btn hbk-btn--klein" data-e="dup">Duplizieren</button><button type="button" class="hbk-btn hbk-btn--klein hbk-btn--gefahr" data-e="del">Löschen</button></div>';
       Object.keys(namen).forEach(function (k) {
         var r = $("#hbk-e-" + k, editor), n = $("#hbk-e-" + k + "n", editor);
@@ -309,15 +403,23 @@
       });
       ["x", "y"].forEach(function (k) {
         var n = $('[data-e="' + k + '"]', editor);
-        n.addEventListener("change", function () { var v = parseFloat(n.value.replace(",", ".")), e = gewaehlt(); if (e && isFinite(v)) e[k] = rnd(v); renderAll(); merke(); });
+        n.addEventListener("change", function () {
+          var v = parseFloat(n.value.replace(",", ".")), e = gewaehlt(); if (!e || !isFinite(v)) { renderAll(); return; }
+          var pk = spiegel ? partnerVon(e) : null; e[k] = rnd(v);
+          if (pk) { if (mittig(e) || Math.abs(e.x - S.brett.laenge_x / 2) < mitteFang(e)) S.elemente = S.elemente.filter(function (o) { return o !== pk; }); else gleiche(e, pk); }
+          renderAll(); merke();
+        });
       });
       $('[data-e="name"]', editor).addEventListener("input", function (ev) { var e = gewaehlt(); if (e) { e.name = ev.target.value; renderAll(); } });
       $('[data-e="name"]', editor).addEventListener("change", merke);
       $('[data-e="del"]', editor).addEventListener("click", function () { loesche(sel); });
       $('[data-e="dup"]', editor).addEventListener("click", function () {
         var e = gewaehlt(); if (!e) return;
-        var c = kopie(e); c.id = uid++; c.name = eindeutig(e.name); var p = freiePosition(c); c.x = p.x; c.y = p.y;
-        S.elemente.push(c); sel = c.id; renderAll(); merke();
+        var c = kopie(e); c.id = uid++; c.name = eindeutig(seitenNamen(e.name)[0].replace(/ links$/, ""));
+        var paar = spiegel && S.elemente.length + 2 <= CFG.ui.max_griffe ? freiesPaar(c) : null;
+        if (paar) { c.x = paar.x; c.y = paar.y; S.elemente.push(c, neuerPartner(c)); }
+        else { var p = freiePosition(c); c.x = p.x; c.y = p.y; S.elemente.push(c); }
+        sel = c.id; renderAll(); merke();
       });
       $('[data-e="spiegeln"]', editor).addEventListener("click", function () {
         var e = gewaehlt(); if (!e) return;
@@ -333,14 +435,22 @@
     });
     ["x", "y"].forEach(function (k) { var n = $('[data-e="' + k + '"]', editor); if (document.activeElement !== n) n.value = fmt(el[k]); });
     var nm = $('[data-e="name"]', editor); if (document.activeElement !== nm) nm.value = el.name;
+    var pk = partnerVon(el), pz = $('[data-e="paar"]', editor);
+    $('[data-e="spiegeln"]', editor).hidden = spiegel;
+    if (spiegel && pk) { pz.hidden = false; pz.textContent = "Gespiegelt mit „" + pk.name + "“: Größe und Lage ändern sich mit, die Tiefe stellst du je Seite einzeln ein."; }
+    else if (spiegel && mittig(el)) { pz.hidden = false; pz.textContent = "Sitzt genau in der Mitte, daher ohne Gegenstück."; }
+    else if (spiegel) { pz.hidden = false; pz.textContent = "Noch ohne Gegenstück. Einmal verschieben, dann entsteht es automatisch."; }
+    else pz.hidden = true;
     var nr = Core.werkzeugFuer(CFG, el);
     $('[data-e="wz"]', editor).textContent = "Fräser Ø " + CFG.werkzeuge[nr].durchmesser + " mm";
   }
   function setzeMass(k, v) {
     var el = gewaehlt(); if (!el) return;
+    var pk = spiegel ? partnerVon(el) : null;
     el[k] = rnd(v); vorlageAktiv = null;
     var maxR = Math.min(el.breite, el.hoehe) / 2;
     if (el.eckradius > maxR) el.eckradius = rnd(Math.floor(maxR * 2) / 2);
+    if (pk && k !== "tiefe") gleiche(el, pk);   // Tiefe bleibt je Seite einstellbar
   }
 
   function griffListe() {
@@ -396,6 +506,8 @@
     if (!opt.schnell) { griffEditor(); griffListe(); }
     else { griffEditor(); }
     renderStatus(); renderSumme();
+    var hw = $("[data-spiegelhinweis]"); hw.hidden = spiegel;
+    if (!spiegel) { var a = asymmetrisch().length; $("[data-asym]", hw).textContent = a ? a + (a === 1 ? " Griff hat" : " Griffe haben") + " kein gleiches Gegenstück auf der anderen Seite." : "Im Moment ist alles symmetrisch."; }
     $("[data-feld-zustand]").value = JSON.stringify(Core.kompakt(S));
     if (ansicht === "3d" && drei) dreiSpaeter();
     if (D.admin) adminJson();
@@ -486,7 +598,9 @@
   if (location.hash.indexOf("k=") >= 0) toast("Geteilte Konfiguration geladen.");
   $("[data-lieferzeit]").textContent = D.lieferzeit || "";
   knoepfeVerlauf();
+  if (!(CFG.maschine.spannzone_unten_y > 0)) $$("[data-legende-zone]").forEach(function (x) { x.hidden = true; });
+  setzeSpiegel(spiegel, true);
   renderAll();
   if (window.matchMedia && window.matchMedia("(min-width: 1100px)").matches && new URLSearchParams(location.search).get("ansicht") === "3d") setzeAnsicht("3d");
-  window.__hbk = { drei: function () { return drei; }, zustand: function () { return S; }, setze: function (st) { S = mitIds(Core.ausDaten(CFG, st)); sel = null; renderAll(); merke(); }, ansicht: setzeAnsicht, pruefe: function () { return Core.pruefe(CFG, S); } };
+  window.__hbk = { drei: function () { return drei; }, zustand: function () { return S; }, setze: function (st) { S = mitIds(Core.ausDaten(CFG, st)); sel = null; renderAll(); merke(); }, ansicht: setzeAnsicht, pruefe: function () { return Core.pruefe(CFG, S); }, spiegel: setzeSpiegel };
 })();

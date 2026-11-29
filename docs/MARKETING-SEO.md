@@ -26,7 +26,7 @@
 4. Meta Business: Pixel anlegen, ID eintragen; Instagram-Shop später
 5. MailPoet: Willkommensmail mit Montage-Tipps, Formular-Shortcode eintragen
 6. Echte Fotos: Werkstatt, Fräsen, fertige Bretter an der Wand. Die jetzigen Bilder sind
-   aus der 3D-Ansicht gerendert (Platzhalter). Dateinamen beibehalten oder im Editor tauschen
+   fotorealistische Renderings (`tools/foto/`), echte Fotos wirken trotzdem am besten. Dateinamen beibehalten oder im Editor tauschen
 7. Ratgeber-Artikel fertig schreiben und regelmäßig ergänzen (1–2 pro Monat reicht)
 8. Kletterhallen / Vereine: Teilen-Links mit Vorlage, z. B. `/konfigurator/?vorlage=kompakt`
 
