@@ -27,6 +27,8 @@ ap.add_argument("--hoehe", type=int, default=1100)
 ap.add_argument("--samples", type=int, default=160)
 ap.add_argument("--holz", default=None, help="Buche, Esche oder Ahorn (Standard: aus der Vorlage)")
 ap.add_argument("--kamera", default="schraeg", choices=["schraeg", "nah", "frontal"])
+ap.add_argument("--szene", default="hell", choices=["hell", "dunkel"], help="hell: weiß gestrichene Wand (Produktfoto), dunkel: Putzwand")
+ap.add_argument("--schrauben", action="store_true", help="Montageschrauben zeigen (Standard: aus)")
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 vorlagen = json.load(open(os.path.join(REPO, "wp-content/plugins/hangboard-shop/config/vorlagen.json"), encoding="utf-8"))
@@ -156,7 +158,9 @@ def holz_material():
     tf = N.new("ShaderNodeTexImage"); tf.image = bild("HolzFarbe", farbe); tf.interpolation = "Cubic"
     th = N.new("ShaderNodeTexImage"); th.image = bild("HolzHoehe", hoehe); 
     L.new(mp.outputs[0], tf.inputs[0]); L.new(mp.outputs[0], th.inputs[0])
-    L.new(tf.outputs["Color"], bsdf.inputs["Base Color"])
+    oel = N.new("ShaderNodeMixRGB"); oel.blend_type = "MULTIPLY"; oel.inputs[0].default_value = 1.0
+    oel.inputs[2].default_value = (0.93, 0.82, 0.62, 1)   # Hartwachsöl: etwas dunkler und wärmer
+    L.new(tf.outputs["Color"], oel.inputs[1]); L.new(oel.outputs[0], bsdf.inputs["Base Color"])
     rg = N.new("ShaderNodeMapRange"); rg.inputs[1].default_value = 0; rg.inputs[2].default_value = 1.2
     rg.inputs[3].default_value = 0.46; rg.inputs[4].default_value = 0.62
     L.new(th.outputs["Color"], rg.inputs[0]); L.new(rg.outputs[0], bsdf.inputs["Roughness"])
@@ -165,8 +169,36 @@ def holz_material():
     L.new(th.outputs["Color"], bump.inputs["Height"]); L.new(bump.outputs[0], bsdf.inputs["Normal"])
     return m
 
+def hirnholz_material():
+    """Stirnseiten: Jahresringe als Bögen, dunkler und rauer als die Längsseiten."""
+    m = bpy.data.materials.new("Hirnholz"); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    bsdf = N["Principled BSDF"]
+    tc = N.new("ShaderNodeTexCoord")
+    mp = N.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (0, 0.12, 0.25)
+    mp.inputs["Scale"].default_value = (1, 1, 1)
+    L.new(tc.outputs["Object"], mp.inputs[0])
+    wv = N.new("ShaderNodeTexWave"); wv.wave_type = "RINGS"; wv.rings_direction = "X"
+    wv.inputs["Scale"].default_value = 0.9; wv.inputs["Distortion"].default_value = 2.5; wv.inputs["Detail"].default_value = 3
+    L.new(mp.outputs[0], wv.inputs[0])
+    cr = N.new("ShaderNodeValToRGB")
+    g = [c ** 2.2 for c in holztextur.HOLZARTEN.get(HOLZ, holztextur.HOLZARTEN["Buche"])[0]]
+    cr.color_ramp.elements[0].color = (g[0] * 0.62, g[1] * 0.58, g[2] * 0.55, 1)
+    cr.color_ramp.elements[1].color = (g[0] * 0.8, g[1] * 0.76, g[2] * 0.72, 1)
+    L.new(wv.outputs["Fac"], cr.inputs[0]); L.new(cr.outputs[0], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.72
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 4000; nz.inputs["Detail"].default_value = 2
+    bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25; bump.inputs["Distance"].default_value = 0.0002
+    L.new(nz.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs[0], bsdf.inputs["Normal"])
+    return m
+
 brett.data.materials.clear()
 brett.data.materials.append(holz_material())
+brett.data.materials.append(hirnholz_material())
+for p in brett.data.polygons:   # Stirnseiten links/rechts = Hirnholz
+    c = p.center
+    if abs(p.normal.x) > 0.6 and (c.x < 1.0 or c.x > DX - 1.0):
+        p.material_index = 1
 
 # ------------------------------------------------------------------ Schrauben in der unteren Leiste (Montage)
 def schraube(x_mm):
@@ -184,8 +216,9 @@ def schraube(x_mm):
         bpy.context.view_layer.objects.active = s; bpy.ops.object.modifier_apply(modifier=mod.name)
         bpy.data.objects.remove(c, do_unlink=True)
 
-for xs in (DX * 0.12, DX * 0.5, DX * 0.88):
-    schraube(xs)
+if args.schrauben:
+    for xs in (DX * 0.12, DX * 0.5, DX * 0.88):
+        schraube(xs)
 
 # ------------------------------------------------------------------ Wand (Putz) und Boden
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0.0, H0), rotation=(math.radians(90), 0, 0))
@@ -193,11 +226,17 @@ wand = bpy.context.object
 wm = bpy.data.materials.new("Putz"); wm.use_nodes = True
 nt = wm.node_tree; p = nt.nodes["Principled BSDF"]
 p.inputs["Base Color"].default_value = (0.16, 0.145, 0.13, 1); p.inputs["Roughness"].default_value = 0.92
+HELL = args.szene == "hell"
 nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 220; nz.inputs["Detail"].default_value = 10
 bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.25; bp.inputs["Distance"].default_value = 0.0006
 nt.links.new(nz.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs[0], p.inputs["Normal"])
 nz2 = nt.nodes.new("ShaderNodeTexNoise"); nz2.inputs["Scale"].default_value = 3
-cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].color = (0.13, 0.118, 0.105, 1); cr.color_ramp.elements[1].color = (0.19, 0.172, 0.152, 1)
+cr = nt.nodes.new("ShaderNodeValToRGB")
+if HELL:   # weiß gestrichene, leicht strukturierte Wand
+    cr.color_ramp.elements[0].color = (0.62, 0.6, 0.57, 1); cr.color_ramp.elements[1].color = (0.7, 0.68, 0.645, 1)
+    nz.inputs["Scale"].default_value = 600; bp.inputs["Strength"].default_value = 0.12
+else:
+    cr.color_ramp.elements[0].color = (0.13, 0.118, 0.105, 1); cr.color_ramp.elements[1].color = (0.19, 0.172, 0.152, 1)
 nt.links.new(nz2.outputs["Fac"], cr.inputs[0]); nt.links.new(cr.outputs[0], p.inputs["Base Color"])
 wand.data.materials.append(wm)
 
@@ -209,12 +248,17 @@ def flaechenlicht(name, loc, ziel, groesse, leistung, farbe):
     return o
 
 mitte = (0, -DZ / 2000, H0 + DY / 2000)
-flaechenlicht("Fenster", (-0.95, -0.75, H0 + 0.85), mitte, (0.3, 0.45), 32, (1.0, 0.9, 0.78))
-flaechenlicht("Himmel", (-0.3, -2.2, H0 + 1.0), mitte, (2.0, 1.5), 22, (0.9, 0.95, 1.0))
-flaechenlicht("Aufheller", (1.4, -1.6, H0 + 0.2), mitte, (1.5, 1.0), 8, (0.85, 0.9, 1.0))
-flaechenlicht("Kante", (0.2, -0.4, H0 + 1.2), mitte, (0.6, 0.3), 10, (1.0, 0.95, 0.9))
+if HELL:   # großes Fenster links, weiche Schatten, wenig Aufhellung (wie Tageslicht im Raum)
+    flaechenlicht("Fenster", (-1.5, -0.9, H0 + 1.0), mitte, (0.7, 1.0), 95, (1.0, 0.94, 0.85))
+    flaechenlicht("Himmel", (0.4, -2.6, H0 + 0.5), mitte, (2.5, 1.8), 14, (0.92, 0.96, 1.0))
+    flaechenlicht("Kante", (0.3, -0.35, H0 + 1.3), mitte, (0.8, 0.3), 3, (1.0, 0.96, 0.9))
+else:
+    flaechenlicht("Fenster", (-0.95, -0.75, H0 + 0.85), mitte, (0.3, 0.45), 32, (1.0, 0.9, 0.78))
+    flaechenlicht("Himmel", (-0.3, -2.2, H0 + 1.0), mitte, (2.0, 1.5), 22, (0.9, 0.95, 1.0))
+    flaechenlicht("Aufheller", (1.4, -1.6, H0 + 0.2), mitte, (1.5, 1.0), 8, (0.85, 0.9, 1.0))
+    flaechenlicht("Kante", (0.2, -0.4, H0 + 1.2), mitte, (0.6, 0.3), 10, (1.0, 0.95, 0.9))
 sc.world = bpy.data.worlds.new("Welt"); sc.world.use_nodes = True
-sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.011, 0.01, 1)
+sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.05, 0.05, 0.048, 1) if HELL else (0.012, 0.011, 0.01, 1)
 
 # ------------------------------------------------------------------ Kamera
 cam = bpy.data.cameras.new("Kamera"); co = bpy.data.objects.new("Kamera", cam); sc.collection.objects.link(co); sc.camera = co
@@ -227,7 +271,7 @@ else:
     pos = Vector((0, -1.4 * breite_m / 0.58, H0 + DY / 2000 + 0.05)); ziel = Vector(mitte); cam.lens = 85
 co.location = pos
 co.rotation_euler = (ziel - pos).to_track_quat("-Z", "Y").to_euler()
-cam.dof.use_dof = True; cam.dof.focus_distance = (ziel - pos).length; cam.dof.aperture_fstop = 2.2 if args.kamera != "nah" else 8.0
+cam.dof.use_dof = True; cam.dof.focus_distance = (ziel - pos).length; cam.dof.aperture_fstop = (4.0 if HELL else 2.2) if args.kamera != "nah" else 8.0
 cam.sensor_width = 36
 
 # ------------------------------------------------------------------ Rendern
@@ -247,4 +291,5 @@ sc.render.image_settings.file_format = "PNG"
 os.makedirs(os.path.dirname(os.path.abspath(args.aus)), exist_ok=True)
 sc.render.filepath = os.path.abspath(args.aus)
 bpy.ops.render.render(write_still=True)
+
 print("fertig:", args.aus)
