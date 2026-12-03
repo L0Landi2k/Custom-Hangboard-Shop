@@ -242,7 +242,10 @@ function hb_produkt( $slug, array $d ) {
 	$p  = $id ? wc_get_product( $id ) : new WC_Product_Simple();
 	if ( $id && ! HB_SEED_FORCE ) {
 		// Bestehende Produkte nicht überschreiben (Preise/Texte pflegt Andreas im Backend), nur fehlende Bilder ergänzen.
-		if ( ! $p->get_image_id() && ! empty( $d['bild'] ) ) {
+		// Ein altes Seed-Bild, das es im Setup nicht mehr gibt, wird durch das neue ersetzt.
+		$alt_datei = $p->get_image_id() ? get_post_meta( $p->get_image_id(), '_hb_seed_datei', true ) : '';
+		$veraltet  = $alt_datei && ! file_exists( HB_SEED_DIR . '/media/' . $alt_datei );
+		if ( ( ! $p->get_image_id() || $veraltet ) && ! empty( $d['bild'] ) ) {
 			$p->set_image_id( $d['bild'] );
 			if ( ! empty( $d['galerie'] ) ) {
 				$p->set_gallery_image_ids( array_filter( $d['galerie'] ) );
@@ -276,7 +279,8 @@ function hb_produkt( $slug, array $d ) {
 	return $p;
 }
 
-$bild_hero    = hb_medium( 'hangboard-classic.webp', 'Hangboard Classic 580 aus Buche' );
+$bild_hero    = hb_medium( 'hangboard-studio.webp', 'Hangboard aus Buche mit gefrästen Leisten und Taschen' );
+$bild_tuer    = hb_medium( 'hangboard-tuer.webp', 'Hangboard auf Montageplatte über dem Türrahmen' );
 $bild_kompakt = hb_medium( 'hangboard-kompakt.webp', 'Hangboard Kompakt 450 aus Esche' );
 $bild_pro     = hb_medium( 'hangboard-pro.webp', 'Hangboard Pro 650 aus Ahorn' );
 $bild_detail  = hb_medium( 'hangboard-detail.webp', 'Nahaufnahme gefräste Leiste' );
@@ -316,7 +320,7 @@ $konfig      = hb_produkt(
 		'reihenfolge' => 0,
 		'gewicht'     => '2.5',
 		'bild'        => $bild_hero,
-		'galerie'     => array( $bild_kompakt, $bild_pro, $bild_detail ),
+		'galerie'     => array( $bild_tuer, $bild_kompakt, $bild_pro, $bild_detail ),
 	)
 );
 update_post_meta( $konfig->get_id(), '_hbs_konfigurator', 'yes' );

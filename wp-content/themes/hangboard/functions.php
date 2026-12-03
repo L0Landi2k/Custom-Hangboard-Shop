@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HB_THEME_VERSION', '1.0.3' );
+define( 'HB_THEME_VERSION', '1.0.4' );
 
 require get_template_directory() . '/inc/setup.php';
 require get_template_directory() . '/inc/vorlagen.php';

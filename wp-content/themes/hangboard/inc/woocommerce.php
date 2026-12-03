@@ -24,6 +24,14 @@ add_action(
 	}
 );
 
+/* Produktbilder in Listen im Format 4:3 (wie die Karten), damit breite Bretter nicht abgeschnitten werden. */
+add_filter(
+	'woocommerce_get_image_size_thumbnail',
+	function () {
+		return array( 'width' => 640, 'height' => 480, 'crop' => 1 );
+	}
+);
+
 /* Keine Seitenleiste. */
 remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
 
