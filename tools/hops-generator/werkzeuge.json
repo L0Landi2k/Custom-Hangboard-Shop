@@ -1,0 +1,35 @@
+{
+  "_hinweis": "Werkzeugnummern und Schnittdaten sind FIKTIVE Startwerte. Vor dem ersten Lauf mit der echten HOPS-Werkzeugliste abgleichen.",
+  "maschine": {
+    "name": "Holz-Her Evolution 7405",
+    "hops_version": "6.6.2.207",
+    "wzgv": "EVOLUTION_ANPASSEN",
+    "werkzeugbefehl": "TOOLM",
+    "park_makro": null,
+    "max_spannhoehe_y": 900,
+    "spannzone_unten_y": 0,
+    "sicherheitshoehe_z": 2,
+    "magazin_plaetze": 6
+  },
+  "grenzen": {
+    "brett_x_min": 200, "brett_x_max": 1500,
+    "brett_y_min": 80,
+    "brett_z_min": 18, "brett_z_max": 70,
+    "min_restboden": 10,
+    "min_randabstand": 10,
+    "min_steg": 10
+  },
+  "werkzeuge": {
+    "101": {"bezeichnung": "Spiral-Schaftfraeser HW Z2 D18 (vorhanden)", "typ": "schaft", "durchmesser": 18, "schneidenlaenge": 40, "max_zustellung": 6, "ueberlappung": 0.4, "rampenwinkel": 8, "vorschub": 4500, "eintauch": 1500, "austauch": 1500, "drehzahl": 16000},
+    "102": {"bezeichnung": "Spiral-Schaftfraeser HW Z2 D12 (vorhanden)", "typ": "schaft", "durchmesser": 12, "schneidenlaenge": 35, "max_zustellung": 5, "ueberlappung": 0.4, "rampenwinkel": 8, "vorschub": 4000, "eintauch": 1500, "austauch": 1500, "drehzahl": 18000},
+    "103": {"bezeichnung": "Spiral-Schaftfraeser HW Z2 D8 (vorhanden)", "typ": "schaft", "durchmesser": 8, "schneidenlaenge": 25, "max_zustellung": 3, "ueberlappung": 0.4, "rampenwinkel": 6, "vorschub": 2500, "eintauch": 1000, "austauch": 1000, "drehzahl": 18000},
+    "104": {"bezeichnung": "Spiral-Schaftfraeser HW Z2 D6 (vorhanden)", "typ": "schaft", "durchmesser": 6, "schneidenlaenge": 20, "max_zustellung": 2, "ueberlappung": 0.4, "rampenwinkel": 5, "vorschub": 2000, "eintauch": 800, "austauch": 800, "drehzahl": 20000},
+    "201": {"bezeichnung": "Abrundfraeser HW R10, Spitzen-D 10 (NEUKAUF)", "typ": "radius", "radius": 10, "spitzen_durchmesser": 10, "durchmesser": 30, "vorschnitt": 1.0, "vorschub": 3000, "eintauch": 1500, "austauch": 1500, "drehzahl": 16000},
+    "202": {"bezeichnung": "Abrundfraeser HW R15, Spitzen-D 10 (NEUKAUF, optional)", "typ": "radius", "radius": 15, "spitzen_durchmesser": 10, "durchmesser": 40, "vorschnitt": 1.0, "vorschub": 2800, "eintauch": 1500, "austauch": 1500, "drehzahl": 14000},
+    "203": {"bezeichnung": "Abrundfraeser HW R20, Spitzen-D 10 (NEUKAUF, optional)", "typ": "radius", "radius": 20, "spitzen_durchmesser": 10, "durchmesser": 50, "vorschnitt": 1.0, "vorschub": 2500, "eintauch": 1200, "austauch": 1200, "drehzahl": 12000},
+    "204": {"bezeichnung": "Abrundfraeser HW R5, Spitzen-D 10 (NEUKAUF): Taschenrand", "typ": "radius", "radius": 5, "spitzen_durchmesser": 10, "durchmesser": 20, "vorschnitt": 1.0, "vorschub": 3500, "eintauch": 1500, "austauch": 1500, "drehzahl": 18000},
+    "301": {"bezeichnung": "V-Nutfraeser HW 60 Grad D16 (NEUKAUF): Sloper 30 Grad, Fase 30 Grad", "typ": "v", "winkel": 60, "durchmesser": 16, "vorschub": 2500, "eintauch": 800, "austauch": 1000, "drehzahl": 18000},
+    "302": {"bezeichnung": "V-Nutfraeser HW 45 Grad D16 (NEUKAUF, optional): Sloper 22,5 Grad", "typ": "v", "winkel": 45, "durchmesser": 16, "vorschub": 2500, "eintauch": 800, "austauch": 1000, "drehzahl": 18000}
+  },
+  "standard": {"tasche": "102", "griffkante": "201", "taschenrand": "204"}
+}

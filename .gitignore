@@ -1,0 +1,10 @@
+.env
+.cache/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+/tests/screenshots/*.png
+!/tests/screenshots/.gitkeep
+/tools/bilder/out/

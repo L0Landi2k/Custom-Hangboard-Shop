@@ -1,0 +1,14 @@
+/*
+Theme Name:        Hangboard Manufaktur
+Theme URI:         https://github.com/L0Landi2k/Custom-Hangboard-Shop
+Description:       Eigenes, schnelles Theme für den Hangboard-Shop: WooCommerce, Konfigurator-Seite, Muster für Startseite und Inhaltsseiten. Schriften lokal (DSGVO), kein jQuery im Theme, keine Page-Builder.
+Version:           1.0.4
+Requires at least: 6.6
+Requires PHP:      8.1
+Author:            Hangboard Manufaktur
+Text Domain:       hangboard
+License:           GPL-2.0-or-later
+Tags:              e-commerce, custom-logo, custom-menu, featured-images, block-patterns, wide-blocks
+*/
+
+/* Die eigentlichen Styles liegen in assets/css/theme.css (wird mit Versionsnummer geladen). */

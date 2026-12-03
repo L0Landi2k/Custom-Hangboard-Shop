@@ -1,0 +1,385 @@
+[
+  {
+    "key": "classic",
+    "titel": "Classic 580",
+    "untertitel": "Der Allrounder für zu Hause",
+    "text": "Gerundete Oberkante, zwei Henkel, abgestufte Leisten von 20 bis 10 mm, Zwei- und Dreifingertaschen und ein Mono. Symmetrisch für beide Hände.",
+    "zustand": {
+      "brett": {
+        "laenge_x": 580,
+        "hoehe_y": 190,
+        "dicke_z": 40,
+        "material": "Buche"
+      },
+      "griffkante": true,
+      "elemente": [
+        {
+          "name": "Henkel links",
+          "x": 69.0,
+          "y": 151.0,
+          "breite": 110,
+          "hoehe": 38,
+          "tiefe": 25,
+          "eckradius": 14
+        },
+        {
+          "name": "Leiste 20 mm",
+          "x": 290.0,
+          "y": 152.0,
+          "breite": 296,
+          "hoehe": 32,
+          "tiefe": 20,
+          "eckradius": 10
+        },
+        {
+          "name": "Henkel rechts",
+          "x": 511.0,
+          "y": 151.0,
+          "breite": 110,
+          "hoehe": 38,
+          "tiefe": 25,
+          "eckradius": 14
+        },
+        {
+          "name": "Leiste 15 mm links",
+          "x": 82.0,
+          "y": 103.0,
+          "breite": 136,
+          "hoehe": 30,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 15 mm rechts",
+          "x": 498.0,
+          "y": 103.0,
+          "breite": 136,
+          "hoehe": 30,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 10 mm links",
+          "x": 224.0,
+          "y": 104.0,
+          "breite": 112,
+          "hoehe": 28,
+          "tiefe": 10,
+          "eckradius": 7
+        },
+        {
+          "name": "Leiste 10 mm rechts",
+          "x": 356.0,
+          "y": 104.0,
+          "breite": 112,
+          "hoehe": 28,
+          "tiefe": 10,
+          "eckradius": 7
+        },
+        {
+          "name": "Tasche 3F links",
+          "x": 63.0,
+          "y": 59.0,
+          "breite": 82,
+          "hoehe": 34,
+          "tiefe": 25,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 3F rechts",
+          "x": 517.0,
+          "y": 59.0,
+          "breite": 82,
+          "hoehe": 34,
+          "tiefe": 25,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 2F links",
+          "x": 156.0,
+          "y": 59.0,
+          "breite": 60,
+          "hoehe": 34,
+          "tiefe": 20,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 2F rechts",
+          "x": 424.0,
+          "y": 59.0,
+          "breite": 60,
+          "hoehe": 34,
+          "tiefe": 20,
+          "eckradius": 10
+        },
+        {
+          "name": "Mono",
+          "x": 290.0,
+          "y": 59.0,
+          "breite": 28,
+          "hoehe": 30,
+          "tiefe": 15,
+          "eckradius": 8
+        }
+      ]
+    }
+  },
+  {
+    "key": "kompakt",
+    "titel": "Kompakt 450",
+    "untertitel": "Klein, leicht, auch für den Türrahmen",
+    "text": "Henkel zum Aufwärmen, 20-mm-Leiste, zwei 15-mm-Leisten und zwei Dreifingertaschen. Passt über fast jede Tür.",
+    "zustand": {
+      "brett": {
+        "laenge_x": 450,
+        "hoehe_y": 170,
+        "dicke_z": 35,
+        "material": "Esche"
+      },
+      "griffkante": true,
+      "elemente": [
+        {
+          "name": "Henkel links",
+          "x": 64.0,
+          "y": 132.0,
+          "breite": 100,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 14
+        },
+        {
+          "name": "Leiste 20 mm",
+          "x": 225.0,
+          "y": 133.0,
+          "breite": 186,
+          "hoehe": 30,
+          "tiefe": 20,
+          "eckradius": 10
+        },
+        {
+          "name": "Henkel rechts",
+          "x": 386.0,
+          "y": 132.0,
+          "breite": 100,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 14
+        },
+        {
+          "name": "Tasche 3F links",
+          "x": 60.0,
+          "y": 78.0,
+          "breite": 80,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 3F rechts",
+          "x": 390.0,
+          "y": 78.0,
+          "breite": 80,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 10
+        },
+        {
+          "name": "Leiste 15 mm links",
+          "x": 166.5,
+          "y": 80.0,
+          "breite": 97,
+          "hoehe": 32,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 15 mm rechts",
+          "x": 283.5,
+          "y": 80.0,
+          "breite": 97,
+          "hoehe": 32,
+          "tiefe": 15,
+          "eckradius": 8
+        }
+      ]
+    }
+  },
+  {
+    "key": "pro",
+    "titel": "Pro 650",
+    "untertitel": "Für ambitioniertes Fingertraining",
+    "text": "Ein echter Sloper mit 30°, Leisten von 15 bis 6 mm, Taschen für zwei und drei Finger, zwei Monos und Henkel. Für alle, die Fingerkraft gezielt aufbauen.",
+    "zustand": {
+      "brett": {
+        "laenge_x": 650,
+        "hoehe_y": 210,
+        "dicke_z": 40,
+        "material": "Ahorn"
+      },
+      "griffkante": true,
+      "elemente": [
+        {
+          "name": "Henkel links",
+          "x": 69.0,
+          "y": 170.0,
+          "breite": 110,
+          "hoehe": 40,
+          "tiefe": 25,
+          "eckradius": 14
+        },
+        {
+          "name": "Sloper 30°",
+          "x": 325.0,
+          "y": 170.0,
+          "breite": 366,
+          "hoehe": 36,
+          "tiefe": 25,
+          "eckradius": 10,
+          "sloper": 30
+        },
+        {
+          "name": "Henkel rechts",
+          "x": 581.0,
+          "y": 170.0,
+          "breite": 110,
+          "hoehe": 40,
+          "tiefe": 25,
+          "eckradius": 14
+        },
+        {
+          "name": "Leiste 15 mm links",
+          "x": 87.0,
+          "y": 124.0,
+          "breite": 146,
+          "hoehe": 28,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 15 mm rechts",
+          "x": 563.0,
+          "y": 124.0,
+          "breite": 146,
+          "hoehe": 28,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 12 mm links",
+          "x": 247.5,
+          "y": 124.0,
+          "breite": 139,
+          "hoehe": 28,
+          "tiefe": 12,
+          "eckradius": 7
+        },
+        {
+          "name": "Leiste 12 mm rechts",
+          "x": 402.5,
+          "y": 124.0,
+          "breite": 139,
+          "hoehe": 28,
+          "tiefe": 12,
+          "eckradius": 7
+        },
+        {
+          "name": "Tasche 3F links",
+          "x": 60.0,
+          "y": 84.0,
+          "breite": 80,
+          "hoehe": 28,
+          "tiefe": 25,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 3F rechts",
+          "x": 590.0,
+          "y": 84.0,
+          "breite": 80,
+          "hoehe": 28,
+          "tiefe": 25,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 2F links",
+          "x": 145.5,
+          "y": 84.0,
+          "breite": 55,
+          "hoehe": 28,
+          "tiefe": 20,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 2F rechts",
+          "x": 504.5,
+          "y": 84.0,
+          "breite": 55,
+          "hoehe": 28,
+          "tiefe": 20,
+          "eckradius": 10
+        },
+        {
+          "name": "Leiste 8 mm links",
+          "x": 253.5,
+          "y": 84.0,
+          "breite": 125,
+          "hoehe": 24,
+          "tiefe": 8,
+          "eckradius": 6
+        },
+        {
+          "name": "Leiste 8 mm rechts",
+          "x": 396.5,
+          "y": 84.0,
+          "breite": 125,
+          "hoehe": 24,
+          "tiefe": 8,
+          "eckradius": 6
+        },
+        {
+          "name": "Mono links",
+          "x": 232,
+          "y": 51.0,
+          "breite": 26,
+          "hoehe": 22,
+          "tiefe": 20,
+          "eckradius": 7
+        },
+        {
+          "name": "Mono rechts",
+          "x": 418,
+          "y": 51.0,
+          "breite": 26,
+          "hoehe": 22,
+          "tiefe": 20,
+          "eckradius": 7
+        },
+        {
+          "name": "Leiste 6 mm",
+          "x": 325,
+          "y": 51.0,
+          "breite": 110,
+          "hoehe": 18,
+          "tiefe": 6,
+          "eckradius": 6
+        }
+      ]
+    }
+  },
+  {
+    "key": "leer",
+    "titel": "Freie Gestaltung",
+    "untertitel": "Leeres Brett, deine Regeln",
+    "text": "Starte mit einem leeren Brett und setze jeden Griff selbst.",
+    "zustand": {
+      "brett": {
+        "laenge_x": 580,
+        "hoehe_y": 190,
+        "dicke_z": 40,
+        "material": "Buche"
+      },
+      "griffkante": true,
+      "elemente": []
+    }
+  }
+]
