@@ -51,6 +51,22 @@ Impressum, im Footer und in den Suchmaschinen-Daten.
    Das ZIP enthält pro Position einen Ordner plus `Fertigungsliste.csv`.
 4. Programmname: `HB-<Bestellnummer>-<Position>`.
 5. In HOPS öffnen, **simulieren**, erst dann fräsen.
+6. Wenn du anfängst: Status **„In Fertigung“** setzen (in der Bestellung, mit dem Knopf in der
+   Liste oder per Sammelaktion). Der Kunde bekommt dann automatisch die Mail „Wir fertigen dein
+   Hangboard“ mit Skizze und voraussichtlichem Versanddatum.
+7. Nach dem Versand wie gewohnt **„Fertiggestellt“**. Hat der Kunde an der Kasse zugestimmt,
+   geht nach den eingestellten Tagen (Standard 14) einmalig die Bitte um Bewertung raus.
+
+## Mails an Kunden
+
+| Mail | Wann | Wo änderbar |
+|---|---|---|
+| Bestellbestätigung (WooCommerce) | nach der Bestellung, jetzt mit Skizze jedes Boards | WooCommerce → Einstellungen → E-Mails |
+| Hangboard in Fertigung | Status „In Fertigung“ | dito, „Hangboard in Fertigung“ |
+| Fertiggestellt (WooCommerce) | Status „Fertiggestellt“ | dito |
+| Bitte um Bewertung | X Tage nach „Fertiggestellt“, **nur mit Häkchen an der Kasse** | dito; Tage und Bewertungslink unter WooCommerce → Hangboard → Preise & Holz |
+
+Die Skizzen für Mails und Warenkorb liegen als PNG unter `wp-content/uploads/hbs-vorschau/`.
 
 ## Konfigurator-Produkt
 
@@ -60,8 +76,11 @@ Text, Bilder und SEO-Angaben normal im Produkt pflegen. Der Preis im Produkt ist
 
 ## Vorlagen
 
-Die Startbretter (Classic, Kompakt, Pro, Leer) stehen in `config/vorlagen.json` im Plugin.
-Jede Vorlage lässt sich auch direkt verlinken: `/konfigurator/?vorlage=pro`.
+Die Startbretter stehen in `config/vorlagen.json` im Plugin: Einstieg 580 (Einsteiger),
+Classic 580 (Fortgeschritten), Pro 650 (Profi), Kompakt 450 (wenig Platz) und Freie Gestaltung.
+Das Feld `niveau` ist das farbige Schild über dem Namen. Die erste Vorlage lädt der Konfigurator,
+wenn jemand ihn zum ersten Mal öffnet. Jede Vorlage lässt sich direkt verlinken: `/konfigurator/?vorlage=einsteiger`.
+Neue Vorlagen immer mit `node tests/parity/konfigurator_parity.js` und einmal im Konfigurator prüfen (muss „Fräsbar“ zeigen).
 
 ## Seiten und Inhalte
 
@@ -71,8 +90,17 @@ Geänderte Seiten werden vom Einrichtungsskript **nicht** überschrieben.
 
 Kurztexte im Kopf (Hinweisleiste) und Fußzeile: Design → Customizer.
 
+## Lieferzeit und Versandkosten
+
+Unter WooCommerce → Hangboard → Preise & Holz: Lieferzeit-Text, Fertigungszeit in Werktagen
+(daraus rechnet der Konfigurator „voraussichtlich versandbereit zwischen …“, Wochenenden und
+bundesweite Feiertage übersprungen) und optional ein eigener Versandkosten-Satz. Leer gelassen,
+liest der Shop die Versandkosten aus WooCommerce → Einstellungen → Versand.
+
 ## Kundenlinks
 
-Jede Konfiguration lässt sich als Link teilen („Link teilen“ im Konfigurator). In der
+Jede Konfiguration lässt sich als Link teilen („Link teilen“ im Konfigurator). Kunden können
+außerdem mehrere Entwürfe unter eigenem Namen speichern (nur in ihrem Browser).
+Im Warenkorb gibt es je Board „Im Konfigurator ändern“: Die Änderung ersetzt das alte Board. In der
 Bestellung gibt es „Konfiguration öffnen“, um das Brett im Konfigurator anzusehen.
 Kunden können über „Erneut bestellen“ dasselbe Brett noch einmal kaufen.

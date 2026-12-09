@@ -117,6 +117,35 @@
     return F;
   }
 
+
+  /* Rohdichte lufttrocken in kg/m3 (Richtwerte), falls in den Einstellungen keine steht. */
+  var DICHTE = { Buche: 720, Esche: 690, Ahorn: 630, Eiche: 710, Nussbaum: 640 };
+  /* Ungefaehres Gewicht des fertigen Bretts in kg (Brett minus Griffe, ohne Befestigung). */
+  function gewicht(CFG, S) {
+    var b = S.brett, mat = (CFG.materialien || []).filter(function (m) { return m.name === b.material; })[0];
+    var dichte = mat && +mat.dichte > 0 ? +mat.dichte : (DICHTE[b.material] || 700);
+    var vol = b.laenge_x * b.hoehe_y * b.dicke_z;
+    S.elemente.forEach(function (e) { vol -= Math.max(0, e.breite * e.hoehe * e.tiefe - e.breite * keil(CFG, e) * e.tiefe / 2); });
+    return Math.max(0, vol) * 1e-9 * dichte;
+  }
+
+  /* Trainingshinweise: blockieren nichts, sagen nur, fuer wen ein Griff gedacht ist.
+     Ergebnis: Liste {art, ids:[...], msg}. */
+  function trainingshinweise(CFG, S) {
+    var H = [], E = S.elemente;
+    var mono = E.filter(function (e) { return e.breite < 40; });
+    var zwei = E.filter(function (e) { return e.breite >= 40 && e.breite < 65 && e.tiefe >= 10; });
+    var flach = E.filter(function (e) { return e.breite >= 40 && e.tiefe < 10; });
+    var ids = function (l) { return l.map(function (e) { return e.id; }); };
+    if (mono.length) H.push({ art: "mono", ids: ids(mono), msg: "Mono (Einfingerloch): nur für erfahrene Kletterer. Belastet ein einzelnes Ringband sehr stark, deshalb nie ruckartig und nur gut aufgewärmt nutzen." });
+    if (flach.length) H.push({ art: "flach", ids: ids(flach), msg: "Leisten unter 10 mm Tiefe sind für Fortgeschrittene mit mehreren Jahren Fingertraining. Für den Einstieg sind 20 mm und mehr ideal." });
+    if (zwei.length) H.push({ art: "zwei", ids: ids(zwei), msg: "Zweifingertaschen belasten die einzelnen Finger stark. Erst nutzen, wenn Dreifingertaschen und 15-mm-Leisten sicher gehen." });
+    var henkel = E.some(function (e) { return e.breite >= 80 && e.tiefe >= 22 && !e.sloper; });
+    if (E.length && !henkel && !(S.griffkante)) H.push({ art: "aufwaermen", ids: [], msg: "Es fehlt ein großer, tiefer Griff (Henkel) oder die gerundete Oberkante zum Aufwärmen. Wir empfehlen mindestens eins davon." });
+    if (S.brett.laenge_x < 380 && E.length) H.push({ art: "schmal", ids: [], msg: "Unter 380 mm Länge hängst du enger als schulterbreit. Das geht, ist aber für die Schultern ungewohnt." });
+    return H;
+  }
+
   /* Bestellung exakt im Generator-Schema. */
   function bestellung(CFG, S, nummer) {
     var b = S.brett;
@@ -223,5 +252,5 @@
     return S;
   }
 
-  return { EPS: EPS, rnd: rnd, box: box, fmt: fmt, asciiName: asciiName, werkzeugFuer: werkzeugFuer, vWerkzeug: vWerkzeug, sloperOptionen: sloperOptionen, keil: keil, kantenWz: kantenWz, randWz: randWz, randRadius: randRadius, kantenmass: kantenmass, kantenText: kantenText, tanGrad: tanGrad, pruefe: pruefe, bestellung: bestellung, preis: preis, kompakt: kompakt, ausDaten: ausDaten, b64urlEncode: b64urlEncode, b64urlDecode: b64urlDecode };
+  return { gewicht: gewicht, trainingshinweise: trainingshinweise, EPS: EPS, rnd: rnd, box: box, fmt: fmt, asciiName: asciiName, werkzeugFuer: werkzeugFuer, vWerkzeug: vWerkzeug, sloperOptionen: sloperOptionen, keil: keil, kantenWz: kantenWz, randWz: randWz, randRadius: randRadius, kantenmass: kantenmass, kantenText: kantenText, tanGrad: tanGrad, pruefe: pruefe, bestellung: bestellung, preis: preis, kompakt: kompakt, ausDaten: ausDaten, b64urlEncode: b64urlEncode, b64urlDecode: b64urlDecode };
 });

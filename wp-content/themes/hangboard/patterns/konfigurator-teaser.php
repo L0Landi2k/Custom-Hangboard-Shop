@@ -15,7 +15,7 @@ $hb_konf = function_exists( 'hb_konfigurator_url' ) ? hb_konfigurator_url() : ho
 <section class="wp-block-group alignfull hb-abschnitt hb-dunkel hb-teaser"><!-- wp:columns {"align":"wide","className":"hb-teaser__raster"} -->
 <div class="wp-block-columns alignwide hb-teaser__raster"><!-- wp:column {"className":"hb-teaser__bildspalte"} -->
 <div class="wp-block-column hb-teaser__bildspalte"><!-- wp:image {"className":"hb-teaser__bild"} -->
-<figure class="wp-block-image hb-teaser__bild"><img src="<?php echo esc_url( $hb_img . 'konfigurator.webp' ); ?>" alt="Der Hangboard-Konfigurator mit Zeichnung, Reglern und Preis"/></figure>
+<figure class="wp-block-image hb-teaser__bild"><img src="<?php echo esc_url( $hb_img . 'konfigurator.webp' ); ?>" width="1400" height="877" loading="lazy" decoding="async" alt="Der Hangboard-Konfigurator mit Zeichnung, Reglern und Preis"/></figure>
 <!-- /wp:image --></div>
 <!-- /wp:column -->
 

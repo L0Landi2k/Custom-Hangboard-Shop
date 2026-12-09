@@ -28,6 +28,11 @@ Die Texte ändern sich regelmäßig, ein Abo nimmt das ab.
 - **Germanized** einrichten: Pflicht-Checkboxen, Lieferzeit, Grundpreis-Anzeige, Rechnungen.
 - **Cookie-Banner** (Complianz) einrichten, Dienste eintragen.
 - **Newsletter:** nur Double-Opt-in (MailPoet macht das standardmäßig).
+- **Bitte um Bewertung:** gilt als Werbung. Der Shop schickt sie deshalb nur, wenn der Kunde an der
+  Kasse das (nicht vorausgewählte) Häkchen setzt, und nur einmal. In der Datenschutzerklärung erwähnen.
+- **Datenschutzerklärung ergänzen um:** gespeicherte Entwürfe und letzter Stand im Browser
+  (localStorage, technisch notwendig, verlässt das Gerät nicht), Skizzen-Bilder der Bestellung
+  in den Mails (liegen auf dem eigenen Server).
 - **AV-Verträge** mit Hoster, Mail-Anbieter, ggf. Google abschließen.
 - **Steuern:** Kleinunternehmer oder regelbesteuert? Der Shop ist auf 19 % MwSt. inkl. eingestellt.
   Für Kleinunternehmer: Steuern in WooCommerce ausschalten und Hinweis § 19 UStG ergänzen.
