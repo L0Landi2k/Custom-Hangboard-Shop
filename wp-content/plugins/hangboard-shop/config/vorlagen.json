@@ -1,6 +1,116 @@
 [
   {
+    "key": "einsteiger",
+    "niveau": "Einsteiger",
+    "titel": "Einstieg 580",
+    "untertitel": "Große Griffe für die ersten Monate",
+    "text": "Zwei tiefe Henkel, eine durchgehende 25-mm-Leiste, 20- und 15-mm-Leisten, Dreifingertaschen und ein sanfter Sloper. Ohne Mono und ohne flache Leisten, ideal für die ersten ein bis zwei Jahre Fingertraining.",
+    "zustand": {
+      "brett": {
+        "laenge_x": 580,
+        "hoehe_y": 180,
+        "dicke_z": 40,
+        "material": "Buche"
+      },
+      "griffkante": true,
+      "elemente": [
+        {
+          "name": "Henkel links",
+          "x": 69.0,
+          "y": 136.0,
+          "breite": 110,
+          "hoehe": 40,
+          "tiefe": 25,
+          "eckradius": 14
+        },
+        {
+          "name": "Leiste 25 mm",
+          "x": 290.0,
+          "y": 137.0,
+          "breite": 296,
+          "hoehe": 34,
+          "tiefe": 25,
+          "eckradius": 10
+        },
+        {
+          "name": "Henkel rechts",
+          "x": 511.0,
+          "y": 136.0,
+          "breite": 110,
+          "hoehe": 40,
+          "tiefe": 25,
+          "eckradius": 14
+        },
+        {
+          "name": "Leiste 20 mm links",
+          "x": 82.0,
+          "y": 88.0,
+          "breite": 136,
+          "hoehe": 32,
+          "tiefe": 20,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 20 mm rechts",
+          "x": 498.0,
+          "y": 88.0,
+          "breite": 136,
+          "hoehe": 32,
+          "tiefe": 20,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 15 mm links",
+          "x": 224.0,
+          "y": 88.0,
+          "breite": 112,
+          "hoehe": 30,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 15 mm rechts",
+          "x": 356.0,
+          "y": 88.0,
+          "breite": 112,
+          "hoehe": 30,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Tasche 3F links",
+          "x": 63.0,
+          "y": 40.0,
+          "breite": 82,
+          "hoehe": 36,
+          "tiefe": 25,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 3F rechts",
+          "x": 517.0,
+          "y": 40.0,
+          "breite": 82,
+          "hoehe": 36,
+          "tiefe": 25,
+          "eckradius": 10
+        },
+        {
+          "name": "Sloper 30°",
+          "x": 290.0,
+          "y": 40.0,
+          "breite": 196,
+          "hoehe": 36,
+          "tiefe": 20,
+          "eckradius": 10,
+          "sloper": 30
+        }
+      ]
+    }
+  },
+  {
     "key": "classic",
+    "niveau": "Fortgeschritten",
     "titel": "Classic 580",
     "untertitel": "Der Allrounder für zu Hause",
     "text": "Gerundete Oberkante, zwei Henkel, abgestufte Leisten von 20 bis 10 mm, Zwei- und Dreifingertaschen und ein Mono. Symmetrisch für beide Hände.",
@@ -125,87 +235,8 @@
     }
   },
   {
-    "key": "kompakt",
-    "titel": "Kompakt 450",
-    "untertitel": "Klein, leicht, auch für den Türrahmen",
-    "text": "Henkel zum Aufwärmen, 20-mm-Leiste, zwei 15-mm-Leisten und zwei Dreifingertaschen. Passt über fast jede Tür.",
-    "zustand": {
-      "brett": {
-        "laenge_x": 450,
-        "hoehe_y": 170,
-        "dicke_z": 35,
-        "material": "Esche"
-      },
-      "griffkante": true,
-      "elemente": [
-        {
-          "name": "Henkel links",
-          "x": 64.0,
-          "y": 132.0,
-          "breite": 100,
-          "hoehe": 36,
-          "tiefe": 22,
-          "eckradius": 14
-        },
-        {
-          "name": "Leiste 20 mm",
-          "x": 225.0,
-          "y": 133.0,
-          "breite": 186,
-          "hoehe": 30,
-          "tiefe": 20,
-          "eckradius": 10
-        },
-        {
-          "name": "Henkel rechts",
-          "x": 386.0,
-          "y": 132.0,
-          "breite": 100,
-          "hoehe": 36,
-          "tiefe": 22,
-          "eckradius": 14
-        },
-        {
-          "name": "Tasche 3F links",
-          "x": 60.0,
-          "y": 78.0,
-          "breite": 80,
-          "hoehe": 36,
-          "tiefe": 22,
-          "eckradius": 10
-        },
-        {
-          "name": "Tasche 3F rechts",
-          "x": 390.0,
-          "y": 78.0,
-          "breite": 80,
-          "hoehe": 36,
-          "tiefe": 22,
-          "eckradius": 10
-        },
-        {
-          "name": "Leiste 15 mm links",
-          "x": 166.5,
-          "y": 80.0,
-          "breite": 97,
-          "hoehe": 32,
-          "tiefe": 15,
-          "eckradius": 8
-        },
-        {
-          "name": "Leiste 15 mm rechts",
-          "x": 283.5,
-          "y": 80.0,
-          "breite": 97,
-          "hoehe": 32,
-          "tiefe": 15,
-          "eckradius": 8
-        }
-      ]
-    }
-  },
-  {
     "key": "pro",
+    "niveau": "Profi",
     "titel": "Pro 650",
     "untertitel": "Für ambitioniertes Fingertraining",
     "text": "Ein echter Sloper mit 30°, Leisten von 15 bis 6 mm, Taschen für zwei und drei Finger, zwei Monos und Henkel. Für alle, die Fingerkraft gezielt aufbauen.",
@@ -367,7 +398,89 @@
     }
   },
   {
+    "key": "kompakt",
+    "niveau": "Wenig Platz",
+    "titel": "Kompakt 450",
+    "untertitel": "Klein, leicht, auch für den Türrahmen",
+    "text": "Henkel zum Aufwärmen, 20-mm-Leiste, zwei 15-mm-Leisten und zwei Dreifingertaschen. Passt über fast jede Tür.",
+    "zustand": {
+      "brett": {
+        "laenge_x": 450,
+        "hoehe_y": 170,
+        "dicke_z": 35,
+        "material": "Esche"
+      },
+      "griffkante": true,
+      "elemente": [
+        {
+          "name": "Henkel links",
+          "x": 64.0,
+          "y": 132.0,
+          "breite": 100,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 14
+        },
+        {
+          "name": "Leiste 20 mm",
+          "x": 225.0,
+          "y": 133.0,
+          "breite": 186,
+          "hoehe": 30,
+          "tiefe": 20,
+          "eckradius": 10
+        },
+        {
+          "name": "Henkel rechts",
+          "x": 386.0,
+          "y": 132.0,
+          "breite": 100,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 14
+        },
+        {
+          "name": "Tasche 3F links",
+          "x": 60.0,
+          "y": 78.0,
+          "breite": 80,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 10
+        },
+        {
+          "name": "Tasche 3F rechts",
+          "x": 390.0,
+          "y": 78.0,
+          "breite": 80,
+          "hoehe": 36,
+          "tiefe": 22,
+          "eckradius": 10
+        },
+        {
+          "name": "Leiste 15 mm links",
+          "x": 166.5,
+          "y": 80.0,
+          "breite": 97,
+          "hoehe": 32,
+          "tiefe": 15,
+          "eckradius": 8
+        },
+        {
+          "name": "Leiste 15 mm rechts",
+          "x": 283.5,
+          "y": 80.0,
+          "breite": 97,
+          "hoehe": 32,
+          "tiefe": 15,
+          "eckradius": 8
+        }
+      ]
+    }
+  },
+  {
     "key": "leer",
+    "niveau": "Freie Wahl",
     "titel": "Freie Gestaltung",
     "untertitel": "Leeres Brett, deine Regeln",
     "text": "Starte mit einem leeren Brett und setze jeden Griff selbst.",

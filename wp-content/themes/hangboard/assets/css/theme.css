@@ -235,6 +235,7 @@ p { text-wrap: pretty; }
 .hb-vorlage__titel { font-family: var(--hb-font-display); font-size: 1.5rem; }
 .hb-vorlage__preis { font-family: var(--hb-font-mono); font-size: .85rem; white-space: nowrap; color: var(--hb-muted); }
 .hb-vorlage__unter { color: var(--hb-wood); font-weight: 600; font-size: .9rem; }
+.hb-niveau { display: inline-block; margin-right: .4rem; padding: .1rem .55rem; border-radius: 999px; background: var(--hb-paper-2); color: var(--hb-ink); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; vertical-align: 1px; }
 .hb-vorlage__text { color: var(--hb-muted); font-size: .95rem; }
 .hb-vorlage__daten { font-family: var(--hb-font-mono); font-size: .76rem; color: var(--hb-muted); margin-top: .5rem; }
 .hb-vorlage__cta { margin-top: auto; padding-top: 1rem; font-weight: 600; font-size: .94rem; }
@@ -273,6 +274,32 @@ p { text-wrap: pretty; }
 .hb-montage--balken { --icon: url("../img/icons/balken.svg"); }
 .hb-montage--portabel { --icon: url("../img/icons/portabel.svg"); }
 
+/* Wand-Check (Shortcode hb_wandcheck): Antwort per :has(), ohne JavaScript */
+.hb-wandcheck { margin: 1.5rem 0 2.5rem; padding: clamp(1rem, 3vw, 1.6rem); background: var(--hb-card); border: 1px solid var(--hb-line); border-radius: var(--hb-radius); }
+.hb-wandcheck fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.hb-wandcheck legend { font-family: var(--hb-font-display); font-size: 1.3rem; margin-bottom: .8rem; }
+.hb-wandcheck__optionen { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem; }
+.hb-wandcheck__option { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border: 1px solid var(--hb-line); border-radius: var(--hb-radius-s); cursor: pointer; transition: border-color .15s; }
+.hb-wandcheck__option:hover { border-color: var(--hb-ink); }
+.hb-wandcheck__option:has(input:checked) { border-color: var(--hb-accent); box-shadow: inset 0 0 0 1px var(--hb-accent); }
+.hb-wandcheck__option input { margin-top: .25rem; accent-color: var(--hb-accent); width: 18px; height: 18px; flex: none; }
+.hb-wandcheck__option span { display: flex; flex-direction: column; }
+.hb-wandcheck__option small { color: var(--hb-muted); font-size: .84rem; }
+.hb-wandcheck__antworten { margin-top: 1rem; }
+.hb-wandcheck__antwort { display: none; padding: 1rem 1.2rem; border-radius: var(--hb-radius-s); border-left: 4px solid var(--hb-accent); background: #e3f1e7; }
+.hb-wandcheck__antwort p { margin: 0 0 .5rem; }
+.hb-wandcheck__antwort--mittel { border-left-color: #c48a1d; background: #fbefd5; }
+.hb-wandcheck__antwort--schlecht { border-left-color: #b3412e; background: #f8e4df; }
+.hb-wandcheck__stufe { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; }
+.hb-wandcheck__set { display: inline-block; margin-right: .8rem; font-weight: 600; color: var(--hb-accent); }
+.hb-wandcheck__hinweis { margin: 1rem 0 0; font-size: .84rem; color: var(--hb-muted); }
+.hb-wandcheck:has(input:checked) .hb-wandcheck__start { display: none; }
+.hb-wandcheck:has(input[value="beton"]:checked) [data-wand="beton"],
+.hb-wandcheck:has(input[value="loch"]:checked) [data-wand="loch"],
+.hb-wandcheck:has(input[value="holz"]:checked) [data-wand="holz"],
+.hb-wandcheck:has(input[value="trocken"]:checked) [data-wand="trocken"],
+.hb-wandcheck:has(input[value="poren"]:checked) [data-wand="poren"],
+.hb-wandcheck:has(input[value="mobil"]:checked) [data-wand="mobil"] { display: block; }
 /* Sets (Shortcode) */
 .hb-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; max-width: var(--hb-wide); margin-inline: auto; }
 .hb-set { background: var(--hb-card); border: 1px solid var(--hb-line); border-radius: var(--hb-radius); overflow: hidden; display: flex; flex-direction: column; }
@@ -365,6 +392,17 @@ p { text-wrap: pretty; }
 .wc-block-components-text-input input, .wc-block-components-combobox .wc-block-components-combobox-control input, .wc-blocks-components-select .wc-blocks-components-select__select { border-radius: 10px !important; border-color: var(--hb-line) !important; background: var(--hb-card) !important; }
 .wc-block-components-totals-wrapper, .wc-block-components-sidebar { border-color: var(--hb-line) !important; }
 .wc-block-components-sidebar-layout .wc-block-components-main { padding-right: 3rem; }
+/* Boards im Warenkorb / an der Kasse (Plugin: HBS_Mails::korb_box) */
+.hbs-korb { max-width: var(--hb-wide); margin: 0 auto 3rem; padding: 1.2rem 1.4rem; background: var(--hb-card); border: 1px solid var(--hb-line); border-radius: var(--hb-radius); display: grid; gap: 1rem; }
+.hbs-korb__board { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.hbs-korb__skizze svg { width: 100%; height: auto; display: block; }
+.hbs-korb__text { display: flex; flex-direction: column; gap: .2rem; font-size: .92rem; color: var(--hb-muted); }
+.hbs-korb__text strong { color: var(--hb-ink); font-family: var(--hb-font-display); font-size: 1.15rem; font-weight: 500; }
+.hbs-korb__bearbeiten { align-self: flex-start; margin-top: .3rem; font-weight: 600; color: var(--hb-accent); }
+.hbs-korb__liefer { list-style: none; margin: 0; padding: .9rem 0 0; border-top: 1px solid var(--hb-line); display: grid; gap: .3rem; font-size: .9rem; }
+.hbs-korb__liefer li::before { content: "✓"; color: var(--hb-accent); margin-right: .6rem; }
+@media (max-width: 600px) { .hbs-korb__board { grid-template-columns: 1fr; } .hbs-korb__skizze { max-width: 260px; } }
+.hbs-bewertung-ok { font-size: .9rem; }
 /* Mein Konto */
 .woocommerce-account .woocommerce { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 3rem; }
 .woocommerce-account .woocommerce-MyAccount-navigation, .woocommerce-account .woocommerce-MyAccount-content { width: auto; float: none; }

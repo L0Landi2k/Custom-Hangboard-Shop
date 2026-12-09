@@ -28,6 +28,25 @@
   ];
   if (SLOPER.length) PRESETS.splice(2, 0, { key: "sloper", label: "Sloper", name: "Sloper", breite: 130, hoehe: 38, tiefe: 20, eckradius: 8, sloper: SLOPER[SLOPER.length - 1] });
 
+  /* ------------------------------------------------------------ Info-Texte (i-Symbole) */
+  var INFO = {
+    griffarten: ["Welche Griffe gibt es?", "Henkel: groß und tief, zum Aufwärmen und für Klimmzüge. Leisten: flache Kanten für die Fingerspitzen, je weniger tief, desto schwerer. Taschen: Löcher für drei, zwei oder einen Finger (Mono). Sloper: nach vorne abfallende Auflage ohne Kante. Tipp: Starte mit einem Startbrett und passe es an."],
+    spiegel: ["Gespiegelt oder frei?", "Gespiegelt heißt: Jeder Griff hat auf der anderen Seite ein gleiches Gegenstück, damit beide Hände gleich belastet werden. Die Tiefe stellst du je Seite einzeln ein, zum Beispiel etwas tiefer für die schwächere Hand. Freie Anordnung nur, wenn du genau weißt, warum."],
+    laenge_x: ["Länge des Bretts", "550 bis 650 mm erlauben ein schulterbreites Hängen und reichen für fast alle Übungen. Miss vorher den Platz an deiner Wand oder über dem Türrahmen nach."],
+    hoehe_y: ["Höhe des Bretts", "Mehr Höhe bedeutet Platz für zusätzliche Griffreihen. 170 bis 200 mm sind für drei Reihen üblich."],
+    dicke_z: ["Dicke des Holzes", "Die Dicke begrenzt, wie tief die Griffe werden können, denn unter jedem Griff bleiben mindestens 10 mm Holz stehen. 40 mm ist ein guter Standard."],
+    holz: ["Welches Holz?", "Alle drei Holzarten sind hart und fest genug für ein Hangboard. Sie unterscheiden sich vor allem in Farbe, Maserung und Gewicht. Holz ist hautschonender als raue Kunstharzgriffe, deshalb trainierst du damit auch längere Einheiten angenehm."],
+    breite: ["Breite des Griffs", "Für vier Finger sind etwa 90 bis 110 mm angenehm, für drei Finger 75 bis 85 mm, für zwei Finger 50 bis 60 mm und für einen Finger (Mono) etwa 25 bis 30 mm."],
+    hoehe: ["Höhe des Griffs", "So viel Platz haben deine Finger von unten nach oben. 30 bis 40 mm sind üblich. Mehr Höhe hilft bei kräftigen Fingern und bei Taschen."],
+    tiefe: ["Tiefe", "So weit haben deine Finger auf der Auflage Platz, gemessen ab der Vorderkante. Mehr Tiefe ist leichter. Richtwerte: Henkel ab 25 mm, Einstieg 20 mm, Fortgeschrittene 15 mm, unter 10 mm nur mit viel Trainingserfahrung."],
+    eckradius: ["Eckradius", "So rund sind die Ecken des Griffs in der Draufsicht. Größere Radien fühlen sich weicher an. Das Minimum gibt der Fräser vor, das prüft der Konfigurator automatisch."],
+    sloper: ["Sloper", "Die Auflage fällt nach vorne ab, es gibt keine Kante zum Einhaken. Das trainiert die offene Hand und das Handgelenk. Anfangs schwer, mit der Zeit sehr angenehm."],
+    kante: ["Oberkante", "Die gerundete Oberkante ist ein großer runder Griff über die ganze Breite: ideal zum Aufwärmen und für Sloper-Training. R10 ist angenehm griffig, größere Radien werden flacher und schwerer."],
+    befestigung: ["Befestigung", "Wie du dein Brett sicher aufhängst, hängt von deiner Wand ab. Auf der Seite „Befestigung & Montage“ findest du einen kurzen Wand-Check, der dir das passende Set zeigt."],
+    gewicht: ["Gewicht", "Ungefähres Gewicht des fertigen Bretts ohne Befestigung, berechnet aus Holzart und Volumen. Holz schwankt von Stamm zu Stamm, rechne mit etwa 10 % Abweichung."]
+  };
+  function infoKnopf(key, label) { return '<button type="button" class="hbk-info" data-info="' + key + '" aria-label="Info: ' + esc(label || INFO[key][0]) + '">i</button>'; }
+
   /* ------------------------------------------------------------ Zustand */
   var S, uid = 1, sel = null, snap = 5, ansicht = "2d", sets = {}, vorlageAktiv = null;
   var spiegel = true; try { spiegel = localStorage.getItem("hbs-spiegeln") !== "0"; } catch (e) {}
@@ -69,7 +88,8 @@
   D.vorlagen.forEach(function (v) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "hbk-vorlage"; b.dataset.vorlage = v.key;
-    b.innerHTML = "<strong>" + esc(v.titel) + "</strong><span>" + esc(v.untertitel) + "</span>";
+    b.innerHTML = (v.niveau ? '<em class="hbk-niveau hbk-niveau--' + esc(v.key) + '">' + esc(v.niveau) + "</em>" : "") + "<strong>" + esc(v.titel) + "</strong><span>" + esc(v.untertitel) + "</span>";
+    b.title = v.text || "";
     b.addEventListener("click", function () {
       if (S.elemente.length && vorlageAktiv !== v.key && !confirmLeise()) return;
       S = mitIds(Core.ausDaten(CFG, kopie(v.zustand))); sel = null; vorlageAktiv = v.key;
@@ -85,12 +105,12 @@
     hoehe_y: { label: "Höhe", min: CFG.grenzen.brett_y_min, max: Math.min(CFG.ui.max_hoehe_y, CFG.maschine.max_spannhoehe_y), step: 5 },
     dicke_z: { label: "Dicke", min: CFG.grenzen.brett_z_min, max: CFG.grenzen.brett_z_max, step: 1 }
   };
-  function reglerHtml(id, label, einheit) {
-    return '<label class="hbk-regler__label" for="' + id + '">' + label + '</label><input type="range" id="' + id + '"><span class="hbk-zahl"><input id="' + id + 'n" inputmode="decimal" aria-label="' + label + ' in ' + einheit + '"><span>' + einheit + "</span></span>";
+  function reglerHtml(id, label, einheit, info) {
+    return '<span class="hbk-regler__label"><label for="' + id + '">' + label + "</label>" + (info ? infoKnopf(info, label) : "") + "</span>" + '<input type="range" id="' + id + '"><span class="hbk-zahl"><input id="' + id + 'n" inputmode="decimal" aria-label="' + label + ' in ' + einheit + '"><span>' + einheit + "</span></span>";
   }
   var brettUpd = Object.keys(REGLER).map(function (k) {
     var r = REGLER[k], host = $('[data-regler="' + k + '"]');
-    host.innerHTML = reglerHtml("hbk-" + k, r.label, "mm");
+    host.innerHTML = reglerHtml("hbk-" + k, r.label, "mm", k);
     var range = host.querySelector("input[type=range]"), num = host.querySelector(".hbk-zahl input");
     range.min = r.min; range.max = r.max; range.step = r.step;
     range.addEventListener("input", function () { setzeBrett(k, +range.value); renderAll(); });
@@ -287,15 +307,18 @@
   function gewaehlt() { return S.elemente.filter(function (e) { return e.id === sel; })[0]; }
 
   /* ------------------------------------------------------------ 2D-Zeichnung */
-  var svg = $("[data-svg]"), fehlerCache = [];
+  var svg = $("[data-svg]"), fehlerCache = [], tippCache = [];
   function rr(x, y, w, h, r) { return "M" + (x + r) + "," + y + "h" + (w - 2 * r) + "a" + r + "," + r + " 0 0 1 " + r + "," + r + "v" + (h - 2 * r) + "a" + r + "," + r + " 0 0 1 " + -r + "," + r + "h" + -(w - 2 * r) + "a" + r + "," + r + " 0 0 1 " + -r + "," + -r + "v" + -(h - 2 * r) + "a" + r + "," + r + " 0 0 1 " + r + "," + -r + "z"; }
   function holzFarbe() { var m = CFG.materialien.filter(function (x) { return x.name === S.brett.material; })[0]; return m ? m.farbe : "#d9b68a"; }
   function zeichne() {
     var b = S.brett, DX = b.laenge_x, DY = b.hoehe_y, g = CFG.grenzen;
     var mL = 46, mR = 16, mT = 18, mB = 46, fs = Math.max(9, (DX + mL + mR) / 62);
+    /* Unsichtbarer Rand um jeden Griff, damit man ihn auch auf dem Handy mit dem Finger trifft (ca. 8 px) */
+    var pxJeMm = (svg.clientWidth || 600) / (DX + mL + mR), trefferRand = Math.min(2 * CFG.grenzen.min_steg, Math.max(2, 16 / pxJeMm));
     svg.setAttribute("viewBox", -mL + " " + -mT + " " + (DX + mL + mR) + " " + (DY + mT + mB));
     var Y = function (y) { return DY - y; };
     var bad = {}; fehlerCache.forEach(function (f) { f.ids.forEach(function (i) { bad[i] = 1; }); });
+    var tipp = {}; tippCache.forEach(function (f) { f.ids.forEach(function (i) { tipp[i] = 1; }); });
     var selPartner = spiegel ? partnerVon(gewaehlt()) : null;
     var h = '<defs><pattern id="hbk-maser" patternUnits="userSpaceOnUse" width="240" height="36"><rect width="240" height="36" fill="' + holzFarbe() + '"/>' +
       '<path d="M0 6 C60 3 120 10 240 5 M0 15 C80 18 150 11 240 16 M0 24 C50 21 140 28 240 23 M0 32 C90 35 170 29 240 33" stroke="#000" stroke-opacity=".09" stroke-width="1.1" fill="none"/></pattern>' +
@@ -320,8 +343,9 @@
     S.elemente.forEach(function (el) {
       var bx = box(el), w = bx[2] - bx[0], hh = el.hoehe, r = Math.max(0, Math.min(el.eckradius, w / 2, hh / 2));
       var op = Math.min(1, 0.4 + 0.6 * el.tiefe / Math.max(1, b.dicke_z - g.min_restboden));
-      var cls = "hbk-s-griff" + (el.id === sel ? " ist-gewaehlt" : "") + (selPartner === el ? " ist-partner" : "") + (bad[el.id] ? " ist-fehler" : "");
+      var cls = "hbk-s-griff" + (el.id === sel ? " ist-gewaehlt" : "") + (selPartner === el ? " ist-partner" : "") + (bad[el.id] ? " ist-fehler" : "") + (tipp[el.id] && !bad[el.id] ? " ist-tipp" : "");
       h += '<g class="' + cls + '" data-id="' + el.id + '" tabindex="0" role="button" aria-label="' + esc(el.name) + ", " + fmt(el.breite) + " mal " + fmt(el.hoehe) + ' mm">';
+      h += '<path class="hbk-s-treffer" d="' + rr(bx[0], Y(bx[3]), w, hh, r) + '" stroke-width="' + trefferRand + '"/>';
       h += '<path class="hbk-s-koerper" d="' + rr(bx[0], Y(bx[3]), w, hh, r) + '" fill-opacity="' + op.toFixed(2) + '"/>';
       if (w > 6 && hh > 6) h += '<path class="hbk-s-wand" d="' + rr(bx[0] + 2, Y(bx[3]) + 2, w - 4, hh - 4, Math.max(0, r - 2)) + '"/>';
       var kl = Core.keil(CFG, el);
@@ -362,7 +386,9 @@
     var id = +g.dataset.id, el = S.elemente.filter(function (x) { return x.id === id; })[0], p = svgPunkt(e);
     sel = id; drag = { id: id, dx: el.x - p.x, dy: el.y - p.y, partner: spiegel ? partnerVon(el) : null };
     svg.setPointerCapture(e.pointerId); svg.classList.add("ist-ziehen");
-    zeigeTab("griffe"); renderAll(); e.preventDefault();
+    /* Erst im nächsten Frame neu zeichnen: Der Browser schickt nach pointerdown noch touchstart an genau
+       dieses Element. Ist es dann schon ersetzt, kommt preventDefault nicht an und die Seite scrollt mit. */
+    requestAnimationFrame(function () { zeigeTab("griffe"); renderAll(); }); e.preventDefault();
   });
   svg.addEventListener("pointermove", function (e) {
     if (!drag) return;
@@ -393,6 +419,8 @@
     }
   });
   function dragEnde(e) { if (!drag) return; drag = null; svg.classList.remove("ist-ziehen"); try { svg.releasePointerCapture(e.pointerId); } catch (x) {} renderAll(); merke(); }
+  /* Auf dem Handy: Wischen über freie Fläche scrollt die Seite, Wischen auf einem Griff verschiebt ihn. */
+  svg.addEventListener("touchstart", function (e) { if (e.target.closest && e.target.closest(".hbk-s-griff")) e.preventDefault(); }, { passive: false });
   svg.addEventListener("pointerup", dragEnde);
   svg.addEventListener("pointercancel", dragEnde);
   svg.addEventListener("keydown", function (e) {
@@ -433,10 +461,10 @@
     if (editorFuer !== el.id) {
       editorFuer = el.id;
       editor.innerHTML = '<div class="hbk-editor__kopf"><input type="text" class="hbk-editor__name" maxlength="40" aria-label="Name des Griffs" data-e="name"><span class="hbk-editor__wz" data-e="wz"></span></div>' +
-        Object.keys(namen).map(function (k) { return '<div class="hbk-regler">' + reglerHtml("hbk-e-" + k, namen[k], "mm") + "</div>"; }).join("") +
+        Object.keys(namen).map(function (k) { return '<div class="hbk-regler">' + reglerHtml("hbk-e-" + k, namen[k], "mm", k) + "</div>"; }).join("") +
         '<div class="hbk-pos"><span class="hbk-regler__label">Position</span><span class="hbk-zahl"><input data-e="x" inputmode="decimal" aria-label="X Mitte in mm"><span>X</span></span><span class="hbk-zahl"><input data-e="y" inputmode="decimal" aria-label="Y Mitte in mm"><span>Y</span></span></div>' +
-        (SLOPER.length ? '<div class="hbk-sloperwahl"><span class="hbk-regler__label">Auflage</span><div class="hbk-seg" role="group" aria-label="Auflagefläche" data-e="sloper"><button type="button" data-s="0">Gerade</button>' + SLOPER.map(function (g) { return '<button type="button" data-s="' + g + '">Sloper ' + fmt(g) + "°</button>"; }).join("") + '</div></div><p class="hbk-klein" data-e="sloperinfo"></p>' : "") +
-        '<p class="hbk-klein">Tiefe = wie weit die Finger ins Holz greifen. X/Y = Mitte des Griffs ab linker und unterer Brettkante.</p><p class="hbk-paar" data-e="paar" hidden></p>' +
+        (SLOPER.length ? '<div class="hbk-sloperwahl"><span class="hbk-regler__label">Auflage ' + infoKnopf("sloper") + "</span>" + '<div class="hbk-seg" role="group" aria-label="Auflagefläche" data-e="sloper"><button type="button" data-s="0">Gerade</button>' + SLOPER.map(function (g) { return '<button type="button" data-s="' + g + '">Sloper ' + fmt(g) + "°</button>"; }).join("") + '</div></div><p class="hbk-klein" data-e="sloperinfo"></p>' : "") +
+        '<p class="hbk-klein">Tiefe = wie weit die Finger ins Holz greifen. X/Y = Mitte des Griffs ab linker und unterer Brettkante.</p><p class="hbk-paar" data-e="paar" hidden></p><p class="hbk-tipp" data-e="tipp" hidden></p>' +
         '<div class="hbk-editor__aktionen"><button type="button" class="hbk-btn hbk-btn--klein" data-e="spiegeln">Gespiegelt kopieren</button><button type="button" class="hbk-btn hbk-btn--klein" data-e="dup">Duplizieren</button><button type="button" class="hbk-btn hbk-btn--klein hbk-btn--gefahr" data-e="del">Löschen</button></div>';
       Object.keys(namen).forEach(function (k) {
         var r = $("#hbk-e-" + k, editor), n = $("#hbk-e-" + k + "n", editor);
@@ -492,6 +520,8 @@
     else if (spiegel && mittig(el)) { pz.hidden = false; pz.textContent = "Sitzt genau in der Mitte, daher ohne Gegenstück."; }
     else if (spiegel) { pz.hidden = false; pz.textContent = "Noch ohne Gegenstück. Einmal verschieben, dann entsteht es automatisch."; }
     else pz.hidden = true;
+    var tp = $('[data-e="tipp"]', editor), th = tippCache.filter(function (t) { return t.ids.indexOf(el.id) >= 0; })[0];
+    tp.hidden = !th; if (th) tp.textContent = th.msg;
     var nr = Core.werkzeugFuer(CFG, el), vnr = el.sloper ? Core.vWerkzeug(CFG, el.sloper) : null;
     $('[data-e="wz"]', editor).textContent = "Fräser Ø " + CFG.werkzeuge[nr].durchmesser + " mm" + (vnr ? " + V " + CFG.werkzeuge[vnr].winkel + "°" : "");
     $$('[data-e="sloper"] button', editor).forEach(function (bt) { bt.setAttribute("aria-pressed", String(+bt.dataset.s === (el.sloper || 0))); });
@@ -532,6 +562,10 @@
     rows.push('<tr class="hbk-zwischen"><td>Brett' + (menge > 1 ? " × " + menge : "") + "</td><td>" + eur(p.summe * menge) + "</td></tr>");
     ids.forEach(function (id) { rows.push("<tr><td>" + esc(sets[id].name) + "</td><td>" + eur(sets[id].preis) + "</td></tr>"); });
     $("[data-aufstellung]").innerHTML = rows.join("");
+    var kg = Core.gewicht(CFG, S);
+    $("[data-fakten]").innerHTML = "<div><dt>Maße</dt><dd>" + fmt(S.brett.laenge_x) + " × " + fmt(S.brett.hoehe_y) + " × " + fmt(S.brett.dicke_z) + " mm</dd></div>" +
+      "<div><dt>Gewicht " + infoKnopf("gewicht") + "</dt><dd>ca. " + kg.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg</dd></div>" +
+      "<div><dt>Griffe</dt><dd>" + S.elemente.length + (S.griffkante ? " + Oberkante" : "") + "</dd></div>";
     var felder = $("[data-feld-sets]"); felder.innerHTML = ids.map(function (id) { return '<input type="hidden" name="hbs_sets[]" value="' + +id + '">'; }).join("");
   }
   function renderStatus() {
@@ -542,7 +576,10 @@
     var box2 = $("[data-fehler]");
     box2.innerHTML = ok ? "" : '<ul class="hbk-fehler">' + F.slice(0, 8).map(function (f) { return "<li>" + esc(f.msg) + (f.ids.length ? ' <button type="button" data-zeige="' + f.ids[0] + '">zeigen</button>' : "") + "</li>"; }).join("") + (F.length > 8 ? "<li>… und " + (F.length - 8) + " weitere</li>" : "") + "</ul>";
     $$("[data-zeige]", box2).forEach(function (b) { b.addEventListener("click", function () { sel = +b.dataset.zeige; zeigeTab("griffe"); renderAll(); svg.scrollIntoView({ behavior: "smooth", block: "center" }); }); });
-    var k = $("[data-kaufen]"); k.disabled = !ok; k.textContent = ok ? "In den Warenkorb" : "Bitte Hinweise beheben";
+    var tb = $("[data-tipps]");
+    tb.innerHTML = tippCache.length ? '<div class="hbk-tipps"><strong>Gut zu wissen</strong><ul>' + tippCache.map(function (t) { return "<li>" + esc(t.msg) + (t.ids.length ? ' <button type="button" data-zeige="' + t.ids[0] + '">zeigen</button>' : "") + "</li>"; }).join("") + "</ul></div>" : "";
+    $$("[data-zeige]", tb).forEach(function (b) { b.addEventListener("click", function () { sel = +b.dataset.zeige; zeigeTab("griffe"); renderAll(); svg.scrollIntoView({ behavior: "smooth", block: "center" }); }); });
+    var k = $("[data-kaufen]"); k.disabled = !ok; k.textContent = ok ? (root.classList.contains("ist-ersetzen") ? "Änderung übernehmen" : "In den Warenkorb") : "Bitte Hinweise beheben";
   }
 
   /* ------------------------------------------------------------ Render */
@@ -550,6 +587,7 @@
   function renderAll(opt) {
     opt = opt || {};
     fehlerCache = Core.pruefe(CFG, S);
+    tippCache = Core.trainingshinweise(CFG, S);
     zeichne();
     brettUpd.forEach(function (f) { f(); });
     $$('input[name="hbk-holz"]').forEach(function (r) { r.checked = r.value === S.brett.material; });
@@ -615,12 +653,15 @@
   /* Teilen */
   var toastT;
   function toast(msg) { var t = $("[data-toast]"); t.textContent = msg; t.classList.add("ist-sichtbar"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("ist-sichtbar"); }, 3800); }
+  function teileLink(url) {
+    var fertig = function () { toast("Link kopiert. Damit öffnet sich genau dieses Brett, auch auf einem anderen Gerät."); };
+    var zeigen = function () { history.replaceState(null, "", url); toast("Link steht jetzt in der Adresszeile, von dort kopieren."); };
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ title: "Mein Hangboard", text: "Schau dir mein Hangboard an:", url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(fertig, zeigen);
+    else zeigen();
+  }
   $("[data-aktion=teilen]").addEventListener("click", function () {
-    var url = location.origin + location.pathname + "#k=" + Core.b64urlEncode(JSON.stringify(Core.kompakt(S)));
-    var fertig = function () { toast("Link kopiert. Damit öffnet sich genau dieses Brett."); };
-    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(fertig, function () { prompt("Link kopieren:", url); });
-    else prompt("Link kopieren:", url);
+    teileLink(location.origin + location.pathname + "#k=" + Core.b64urlEncode(JSON.stringify(Core.kompakt(S))));
   });
   $("[data-aktion=undo]").addEventListener("click", function () { springe(verlauf, zukunft); });
   $("[data-aktion=redo]").addEventListener("click", function () { springe(zukunft, verlauf); });
@@ -651,7 +692,98 @@
     adminBox.querySelector("pre").textContent = JSON.stringify(Core.bestellung(CFG, S, "HB-ENTWURF"), null, 1);
   }
 
-  if (location.hash.indexOf("k=") >= 0) toast("Geteilte Konfiguration geladen.");
+  /* ------------------------------------------------------------ Info-Symbole */
+  var pop = $("[data-infopop]"), popFuer = null;
+  function infoZu() { if (!popFuer) return; popFuer.setAttribute("aria-expanded", "false"); pop.hidden = true; popFuer = null; }
+  function infoAuf(btn) {
+    var t = INFO[btn.dataset.info]; if (!t) return;
+    if (popFuer === btn) { infoZu(); return; }
+    infoZu(); popFuer = btn; btn.setAttribute("aria-expanded", "true");
+    $("[data-infopop-titel]", pop).textContent = t[0]; $("[data-infopop-text]", pop).textContent = t[1];
+    pop.hidden = false;
+    var r = btn.getBoundingClientRect(), R = root.getBoundingClientRect(), bw = Math.min(320, R.width - 16);
+    pop.style.width = bw + "px";
+    var left = Math.max(8, Math.min(R.width - bw - 8, r.left - R.left - bw / 2 + r.width / 2));
+    pop.style.left = left + "px"; pop.style.top = (r.bottom - R.top + 8) + "px";
+  }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".hbk-info");
+    if (b) { e.preventDefault(); e.stopPropagation(); infoAuf(b); return; }
+  });
+  document.addEventListener("click", function (e) { if (popFuer && !pop.contains(e.target) && !(e.target.closest && e.target.closest(".hbk-info"))) infoZu(); });
+  $("[data-infopop-zu]").addEventListener("click", infoZu);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && popFuer) { var b = popFuer; infoZu(); b.focus(); } });
+  window.addEventListener("resize", infoZu);
+
+  /* ------------------------------------------------------------ Speichern (in diesem Browser) */
+  var MERK = "hbs-gemerkt-v1";
+  function gemerkt() { try { var l = JSON.parse(localStorage.getItem(MERK) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function merkeListe(l) { try { localStorage.setItem(MERK, JSON.stringify(l.slice(0, 20))); return true; } catch (e) { return false; } }
+  var merkForm = $("[data-merken-form]"), merkName = $("[data-merken-name]");
+  function renderGemerkt() {
+    var l = gemerkt(), box3 = $("[data-gemerkt]");
+    box3.hidden = !l.length;
+    $("[data-gemerkt-anzahl]").textContent = "(" + l.length + ")";
+    $("[data-gemerkt-liste]").innerHTML = l.map(function (g, i) {
+      var d = new Date(g.zeit || Date.now());
+      return '<li><span><strong>' + esc(g.name) + "</strong><small>" + d.toLocaleDateString("de-DE") + " · " + fmt(g.k.brett.laenge_x) + " mm · " + esc(g.k.brett.material) + " · " + g.k.elemente.length + ' Griffe</small></span><span class="hbk-gemerkt__aktionen"><button type="button" class="hbk-btn hbk-btn--klein" data-g-laden="' + i + '">Öffnen</button><button type="button" class="hbk-btn hbk-btn--klein" data-g-link="' + i + '">Link</button><button type="button" class="hbk-btn hbk-btn--klein hbk-btn--gefahr" data-g-weg="' + i + '" aria-label="' + esc(g.name) + ' löschen">Löschen</button></span></li>';
+    }).join("");
+  }
+  $("[data-aktion=merken]").addEventListener("click", function () {
+    merkForm.hidden = !merkForm.hidden;
+    if (!merkForm.hidden) { merkName.value = merkName.value || "Mein Board " + (gemerkt().length + 1); merkName.focus(); merkName.select(); }
+  });
+  $("[data-merken-abbrechen]").addEventListener("click", function () { merkForm.hidden = true; });
+  $("[data-merken-submit]").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = merkName.value.trim().slice(0, 40) || "Mein Board";
+    var l = gemerkt().filter(function (g) { return g.name !== name; });
+    l.unshift({ name: name, zeit: Date.now(), k: Core.kompakt(S) });
+    if (!merkeListe(l)) { toast("Speichern nicht möglich (privater Modus?). Nutze „Link teilen“."); return; }
+    merkForm.hidden = true; renderGemerkt(); toast("„" + name + "“ gespeichert. Du findest es oben unter „Meine gespeicherten Boards“.");
+  });
+  $("[data-gemerkt-liste]").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var l = gemerkt(), i;
+    if (b.dataset.gLaden !== undefined) { i = +b.dataset.gLaden; var st = Core.ausDaten(CFG, l[i].k); if (st) { S = mitIds(st); sel = null; vorlageAktiv = null; renderAll(); merke(); toast("„" + l[i].name + "“ geöffnet."); } }
+    else if (b.dataset.gLink !== undefined) { i = +b.dataset.gLink; teileLink(location.origin + location.pathname + "#k=" + Core.b64urlEncode(JSON.stringify(l[i].k))); }
+    else if (b.dataset.gWeg !== undefined) { i = +b.dataset.gWeg; var weg = l.splice(i, 1)[0]; merkeListe(l); renderGemerkt(); toast("„" + weg.name + "“ gelöscht."); }
+  });
+
+  /* ------------------------------------------------------------ Lieferung */
+  function feiertage(jahr) {
+    var a = jahr % 19, b = Math.floor(jahr / 100), c = jahr % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    var h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var monat = Math.floor((h + l - 7 * m + 114) / 31), tag = (h + l - 7 * m + 114) % 31 + 1, ostern = new Date(jahr, monat - 1, tag);
+    var rel = function (n) { var x = new Date(ostern); x.setDate(x.getDate() + n); return x; };
+    return [new Date(jahr, 0, 1), rel(-2), rel(1), new Date(jahr, 4, 1), rel(39), rel(50), new Date(jahr, 9, 3), new Date(jahr, 11, 25), new Date(jahr, 11, 26)].map(function (x) { return x.toDateString(); });
+  }
+  function plusWerktage(start, n) {
+    var d = new Date(start), ft = {};
+    var istFrei = function (x) { var j = x.getFullYear(); if (!ft[j]) ft[j] = feiertage(j); return x.getDay() === 0 || x.getDay() === 6 || ft[j].indexOf(x.toDateString()) >= 0; };
+    if (d.getHours() >= 14 || istFrei(d)) { do { d.setDate(d.getDate() + 1); } while (istFrei(d)); }
+    while (n > 0) { d.setDate(d.getDate() + 1); if (!istFrei(d)) n--; }
+    return d;
+  }
+  function lieferung() {
+    var L = D.lieferung || {}, el = $("[data-versanddatum]");
+    if (!(L.max > 0)) { el.textContent = ""; return; }
+    var jetzt = new Date(), a = plusWerktage(jetzt, L.min || L.max), b = plusWerktage(jetzt, L.max);
+    var f = function (x) { return x.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" }); };
+    el.textContent = "Bei Bestellung heute voraussichtlich versandbereit " + (a.getTime() === b.getTime() ? "am " + f(b) : "zwischen " + f(a) + " und " + f(b));
+  }
+  $("[data-versand-info]").textContent = D.versand_info || "";
+
+  /* Aus dem Warenkorb zum Ändern geöffnet: beim Absenden das alte Board ersetzen */
+  var ersetze = new URLSearchParams(location.search).get("ersetze");
+  if (ersetze && /^[a-f0-9]{32}$/.test(ersetze)) {
+    var fe = document.createElement("input"); fe.type = "hidden"; fe.name = "hbs_ersetze"; fe.value = ersetze; $("[data-form]").appendChild(fe);
+    root.classList.add("ist-ersetzen");
+  } else ersetze = null;
+  if (ersetze) toast("Du änderst ein Board aus deinem Warenkorb. Mit „Änderung übernehmen“ wird es ersetzt.");
+  else if (location.hash.indexOf("k=") >= 0) toast("Geteilte Konfiguration geladen.");
+  renderGemerkt();
+  lieferung();
   $("[data-lieferzeit]").textContent = D.lieferzeit || "";
   knoepfeVerlauf();
   if (!(CFG.maschine.spannzone_unten_y > 0)) $$("[data-legende-zone]").forEach(function (x) { x.hidden = true; });

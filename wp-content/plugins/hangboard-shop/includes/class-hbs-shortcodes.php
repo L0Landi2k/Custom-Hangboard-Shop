@@ -7,6 +7,7 @@
  *   [hb_newsletter]           Newsletter-Formular (Shortcode aus den Einstellungen)
  *   [hb_kontakt]              Schlichtes Kontaktformular (Nonce + Honeypot, schickt an Admin-E-Mail)
  *   [hb_firma feld="email"]   Einzelne Firmenangabe aus den Einstellungen
+ *   [hb_wandcheck]            "Hält das an meiner Wand?" – Wand wählen, passendes Set sehen (ohne JavaScript)
  *
  * @package HangboardShop
  */
@@ -22,6 +23,7 @@ class HBS_Shortcodes {
 		add_shortcode( 'hb_newsletter', array( __CLASS__, 'newsletter' ) );
 		add_shortcode( 'hb_kontakt', array( __CLASS__, 'kontakt' ) );
 		add_shortcode( 'hb_firma', array( __CLASS__, 'firma' ) );
+		add_shortcode( 'hb_wandcheck', array( __CLASS__, 'wandcheck' ) );
 		add_action( 'init', array( __CLASS__, 'kontakt_senden' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets_registrieren' ) );
 	}
@@ -86,11 +88,79 @@ class HBS_Shortcodes {
 				'waehrung'   => get_woocommerce_currency(),
 				'steuer'     => wc_prices_include_tax() ? 'inkl. MwSt.' : 'zzgl. MwSt.',
 				'versand'    => function_exists( 'wc_get_page_permalink' ) ? self::versand_link() : '',
+				'versand_info' => self::versand_info( $e ),
+				'lieferung'  => array(
+					'min' => (int) $e['fertigung_min'],
+					'max' => (int) $e['fertigung_max'],
+				),
 			)
 		);
 		ob_start();
 		include HBS_PFAD . 'templates/konfigurator.php';
 		return ob_get_clean();
+	}
+
+	/**
+	 * Versandkosten als kurzer Satz, z. B. "Versand in Deutschland 6,90 €, ab 150,00 € versandkostenfrei."
+	 * Eigener Text aus den Einstellungen hat Vorrang, sonst aus den WooCommerce-Versandzonen gelesen.
+	 */
+	public static function versand_info( array $e = array() ) {
+		$e = $e ? $e : HBS::einst();
+		if ( '' !== trim( (string) $e['versand_text'] ) ) {
+			return (string) $e['versand_text'];
+		}
+		if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+			return '';
+		}
+		$saetze = array();
+		foreach ( WC_Shipping_Zones::get_zones() as $z ) {
+			$zone   = new WC_Shipping_Zone( $z['id'] );
+			$laender = array();
+			foreach ( $zone->get_zone_locations() as $ort ) {
+				if ( 'country' === $ort->type ) {
+					$laender[] = $ort->code;
+				}
+			}
+			if ( ! $laender ) {
+				continue;
+			}
+			$kosten = null;
+			$frei   = null;
+			foreach ( $zone->get_shipping_methods( true ) as $m ) {
+				if ( 'flat_rate' === $m->id && is_numeric( $m->get_option( 'cost' ) ) ) {
+					$netto = (float) $m->get_option( 'cost' );
+					$steuer = 0;
+					if ( wc_tax_enabled() && 'taxable' === $m->get_option( 'tax_status' ) ) {
+						$steuer = array_sum( WC_Tax::calc_tax( $netto, WC_Tax::find_shipping_rates( array( 'country' => $laender[0], 'tax_class' => '' ) ), false ) );
+					}
+					$brutto = $netto + $steuer;
+					$kosten = null === $kosten ? $brutto : min( $kosten, $brutto );
+				} elseif ( 'free_shipping' === $m->id && in_array( $m->get_option( 'requires' ), array( 'min_amount', 'either' ), true ) && is_numeric( $m->get_option( 'min_amount' ) ) ) {
+					$frei = (float) $m->get_option( 'min_amount' );
+				} elseif ( 'free_shipping' === $m->id && '' === $m->get_option( 'requires' ) ) {
+					$frei = 0.0;
+				}
+			}
+			if ( null === $kosten && null === $frei ) {
+				continue;
+			}
+			$land = WC()->countries->get_countries()[ $laender[0] ] ?? $z['zone_name'];
+			$t    = 'Versand nach ' . ( 'DE' === $laender[0] ? 'Deutschland' : $land ) . ' ';
+			if ( 0.0 === $frei ) {
+				$t .= 'kostenlos';
+			} else {
+				$t .= null !== $kosten ? wp_strip_all_tags( wc_price( round( $kosten, 2 ) ) ) : '';
+				if ( $frei ) {
+					$t .= ', ab ' . wp_strip_all_tags( wc_price( $frei ) ) . ' versandkostenfrei';
+				}
+			}
+			$saetze[ $laender[0] ] = $t;
+		}
+		if ( ! $saetze ) {
+			return '';
+		}
+		uksort( $saetze, static function ( $a, $b ) { return ( 'DE' === $b ) - ( 'DE' === $a ); } );
+		return implode( ' · ', $saetze ) . '.';
 	}
 
 	private static function versand_link() {
@@ -117,12 +187,96 @@ class HBS_Shortcodes {
 				$skizze, // phpcs:ignore WordPress.Security.EscapeOutput
 				esc_html( $v['titel'] ),
 				$v['zustand']['elemente'] ? 'ab ' . wp_strip_all_tags( wc_price( $preis ) ) : '',
-				esc_html( $v['untertitel'] ),
+				( ! empty( $v['niveau'] ) ? '<span class="hb-niveau">' . esc_html( $v['niveau'] ) . '</span> ' : '' ) . esc_html( $v['untertitel'] ),
 				esc_html( $v['text'] ),
 				esc_html( sprintf( '%d × %d × %d mm · %s · %d Griffe', $b['laenge_x'], $b['hoehe_y'], $b['dicke_z'], $b['material'], count( $v['zustand']['elemente'] ) ) )
 			);
 		}
 		return $o . '</div>';
+	}
+
+	/** Link + Name eines Befestigungs-Sets per Produkt-Slug ('' wenn es das Produkt nicht gibt). */
+	private static function set_link( $slug ) {
+		$p = get_page_by_path( $slug, OBJECT, 'product' );
+		if ( ! $p || 'publish' !== $p->post_status ) {
+			return '';
+		}
+		return sprintf( '<a class="hb-wandcheck__set" href="%s">%s <span aria-hidden="true">→</span></a>', esc_url( get_permalink( $p ) ), esc_html( get_the_title( $p ) ) );
+	}
+
+	/**
+	 * Wand-Check: Radiobuttons, die Antwort blendet CSS (:has) ein. Funktioniert ohne JavaScript.
+	 * Texte bewusst vorsichtig: ersetzt keine Fachberatung, keine Traglastzusagen.
+	 */
+	public static function wandcheck() {
+		$w = array(
+			'beton'    => array(
+				'Beton oder Vollziegel',
+				'Bohrmehl grau oder durchgehend rot, der Bohrer läuft gleichmäßig schwer.',
+				'gut',
+				'Die beste Grundlage. Mit dem Wandmontage-Set und zugelassenen Markendübeln hängt dein Brett sicher. Achte auf die Randabstände der Dübel und bohre nicht in Fugen.',
+				array( 'wandmontage-set-beton' ),
+			),
+			'loch'     => array(
+				'Lochziegel oder Kalksandstein',
+				'Der Bohrer fällt immer wieder in Hohlräume.',
+				'mittel',
+				'Geht, aber nur mit Dübeln für Lochsteine und ohne Schlag gebohrt. Am sichersten ist die Montageplatte, sie verteilt die Last auf mehr Befestigungspunkte. Schreib uns vorher kurz, dann sagen wir dir, welche Dübel passen.',
+				array( 'montageplatte-multiplex' ),
+			),
+			'holz'     => array(
+				'Holzbalken, Sparren oder Holzständerwand',
+				'Dachschräge, Keller, Gartenhaus.',
+				'gut',
+				'Ideal, wenn du direkt in tragende Balken schraubst und nicht nur in die Verkleidung. Liegen die Balken weiter auseinander als dein Brett lang ist, kommt die Montageplatte dazwischen.',
+				array( 'montage-set-holzbalken', 'montageplatte-multiplex' ),
+			),
+			'trocken'  => array(
+				'Gipskarton oder Trockenbau',
+				'Klingt hohl, Bohrmehl weiß.',
+				'schlecht',
+				'Bitte nicht direkt an Gipskarton schrauben, die Platte reißt aus. Entweder du findest die Holz- oder Metallständer dahinter und setzt eine Montageplatte darauf, oder du hängst dein Brett portabel auf. Im Zweifel frag einen Fachbetrieb.',
+				array( 'portables-set', 'montageplatte-multiplex' ),
+			),
+			'poren'    => array(
+				'Porenbeton (Gasbeton, Ytong)',
+				'Sehr leicht zu bohren, weißgraues, feines Bohrmehl.',
+				'schlecht',
+				'Ohne Fachberatung ungeeignet: Normale Dübel halten die ruckartige Last hier nicht zuverlässig. Lass dich von einem Fachbetrieb beraten oder nutze das portable Set.',
+				array( 'portables-set' ),
+			),
+			'mobil'    => array(
+				'Mietwohnung, Türrahmen oder unterwegs',
+				'Du willst oder darfst nicht bohren.',
+				'gut',
+				'Kein Bohren nötig: Mit dem portablen Set hängst du das Brett mit Bandschlingen an eine Klimmzugstange, einen Deckenbalken oder einen Baum.',
+				array( 'portables-set' ),
+			),
+		);
+		$stufen = array(
+			'gut'      => 'Passt',
+			'mittel'   => 'Geht mit Vorsicht',
+			'schlecht' => 'Nicht direkt',
+		);
+		$o = '<div class="hb-wandcheck"><fieldset><legend>Woraus besteht deine Wand?</legend><div class="hb-wandcheck__optionen">';
+		foreach ( $w as $k => $x ) {
+			$o .= sprintf( '<label class="hb-wandcheck__option"><input type="radio" name="hb-wand" value="%1$s"><span><strong>%2$s</strong><small>%3$s</small></span></label>', esc_attr( $k ), esc_html( $x[0] ), esc_html( $x[1] ) );
+		}
+		$o .= '</div></fieldset><div class="hb-wandcheck__antworten" aria-live="polite">';
+		$o .= '<p class="hb-wandcheck__start">Wähle oben deine Wand. Weißt du es nicht? Eine kleine Probebohrung an unauffälliger Stelle verrät es am Bohrmehl.</p>';
+		foreach ( $w as $k => $x ) {
+			$sets = array_filter( array_map( array( __CLASS__, 'set_link' ), $x[4] ) );
+			$o   .= sprintf(
+				'<div class="hb-wandcheck__antwort hb-wandcheck__antwort--%1$s" data-wand="%2$s"><p class="hb-wandcheck__stufe">%3$s</p><p>%4$s</p>%5$s</div>',
+				esc_attr( $x[2] ),
+				esc_attr( $k ),
+				esc_html( $stufen[ $x[2] ] ),
+				esc_html( $x[3] ),
+				$sets ? '<p class="hb-wandcheck__sets">Passend: ' . implode( ' ', $sets ) . '</p>' : ''
+			);
+		}
+		$o .= '</div><p class="hb-wandcheck__hinweis">Der Wand-Check ersetzt keine Fachberatung vor Ort. Prüfe vor dem Bohren auf Leitungen und halte dich an die Angaben des Dübelherstellers.</p></div>';
+		return $o;
 	}
 
 	public static function befestigung() {

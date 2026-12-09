@@ -36,7 +36,7 @@ faelle.forEach((S, i) => {
   const jsPreis = Core.preis(CFG, S).summe;
   const jsWz = Core.bestellung(CFG, S).elemente.map(e => e.werkzeug);
   if (jsOk) ok++;
-  const preisGleich = Math.abs(jsPreis - P.preis) < 1e-9;
+  const preisGleich = Math.abs(jsPreis - P.preis) < 1e-9 && (P.kg === null || Math.abs(Core.gewicht(CFG, S) - P.kg) < 1e-6);
   if (jsOk !== P.ok || !preisGleich || JSON.stringify(jsWz) !== JSON.stringify(P.wz)) {
     schlecht++;
     if (schlecht <= 3) console.log("ABWEICHUNG", i, { jsOk, phpOk: P.ok, jsPreis, phpPreis: P.preis, jsWz, phpWz: P.wz, js: jsF.map(f => f.msg), php: P.fehler }, JSON.stringify(Core.kompakt(S)));
