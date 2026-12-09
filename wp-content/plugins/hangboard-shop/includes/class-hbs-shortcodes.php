@@ -176,7 +176,12 @@ class HBS_Shortcodes {
 		$e   = HBS::einst();
 		$url = get_permalink( $pid );
 		$o   = '<div class="hb-vorlagen">';
+		$leer = null;
 		foreach ( HBS::vorlagen() as $v ) {
+			if ( empty( $v['zustand']['elemente'] ) ) {
+				$leer = $v; // Leeres Brett nicht als Karte, sondern als Link darunter.
+				continue;
+			}
 			$r      = HBS_Konfiguration::pruefe( $v['zustand'], $e );
 			$preis  = $r['zustand'] ? HBS_Konfiguration::preis( $r['zustand'], $e ) : 0;
 			$skizze = $r['zustand'] ? HBS_Shop::skizze( $r['zustand'], 560 ) : '';
@@ -192,7 +197,11 @@ class HBS_Shortcodes {
 				esc_html( sprintf( '%d × %d × %d mm · %s · %d Griffe', $b['laenge_x'], $b['hoehe_y'], $b['dicke_z'], $b['material'], count( $v['zustand']['elemente'] ) ) )
 			);
 		}
-		return $o . '</div>';
+		$o .= '</div>';
+		if ( $leer ) {
+			$o .= sprintf( '<p class="hb-vorlagen__leer">Lieber bei null anfangen? <a href="%s">Mit leerem Brett starten <span aria-hidden="true">→</span></a></p>', esc_url( add_query_arg( 'vorlage', $leer['key'], $url ) ) );
+		}
+		return $o;
 	}
 
 	/** Link + Name eines Befestigungs-Sets per Produkt-Slug ('' wenn es das Produkt nicht gibt). */

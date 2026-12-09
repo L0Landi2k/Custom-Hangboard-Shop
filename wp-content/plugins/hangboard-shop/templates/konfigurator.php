@@ -55,7 +55,7 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 			<p class="hbk-spiegelhinweis" data-spiegelhinweis hidden><strong>Freie Anordnung:</strong> Griffe werden nicht mehr automatisch gespiegelt. Achtung, ungleich platzierte Griffe belasten Hände und Schultern ungleichmäßig. <span data-asym></span></p>
 			<div class="hbk-flaeche">
-				<svg class="hbk-svg" data-svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Draufsicht auf dein Hangboard mit allen Griffen"></svg>
+				<svg class="hbk-svg" data-svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Draufsicht auf dein Hangboard mit allen Griffen"></svg>
 				<div class="hbk-3d" data-3d hidden>
 					<p class="hbk-3d__lade">3D-Ansicht wird geladen …</p>
 					<div class="hbk-3d__aktionen">

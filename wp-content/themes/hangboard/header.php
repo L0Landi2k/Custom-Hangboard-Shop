@@ -27,7 +27,7 @@ $haupt   = array( hb_konfigurator_url() => 'Konfigurator' ) + array_slice( $haup
 <?php wp_body_open(); ?>
 <a class="hb-skip" href="#inhalt">Zum Inhalt springen</a>
 <?php if ( $hinweis ) : ?>
-	<div class="hb-hinweis"><p><?php echo esc_html( $hinweis ); ?></p></div>
+	<aside class="hb-hinweis" aria-label="Hinweis"><p><?php echo esc_html( $hinweis ); ?></p></aside>
 <?php endif; ?>
 <header class="hb-kopf" data-kopf>
 	<div class="hb-kopf__innen">

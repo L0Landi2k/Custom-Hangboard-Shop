@@ -28,7 +28,7 @@ $hb_img = get_template_directory_uri() . '/assets/img/';
 <!-- wp:columns {"align":"wide","className":"hb-holz-raster"} -->
 <div class="wp-block-columns alignwide hb-holz-raster"><!-- wp:column {"className":"hb-holzkarte"} -->
 <div class="wp-block-column hb-holzkarte"><!-- wp:image {"className":"hb-holzkarte__bild"} -->
-<figure class="wp-block-image hb-holzkarte__bild"><img src="<?php echo esc_url( $hb_img . 'holz-buche.webp' ); ?>" alt="Oberfläche Buche"/></figure>
+<figure class="wp-block-image hb-holzkarte__bild"><img src="<?php echo esc_url( $hb_img . 'holz-buche.webp' ); ?>" width="960" height="600" loading="lazy" decoding="async" alt="Oberfläche Buche"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:heading {"level":3} -->
@@ -42,7 +42,7 @@ $hb_img = get_template_directory_uri() . '/assets/img/';
 
 <!-- wp:column {"className":"hb-holzkarte"} -->
 <div class="wp-block-column hb-holzkarte"><!-- wp:image {"className":"hb-holzkarte__bild"} -->
-<figure class="wp-block-image hb-holzkarte__bild"><img src="<?php echo esc_url( $hb_img . 'holz-esche.webp' ); ?>" alt="Oberfläche Esche"/></figure>
+<figure class="wp-block-image hb-holzkarte__bild"><img src="<?php echo esc_url( $hb_img . 'holz-esche.webp' ); ?>" width="960" height="600" loading="lazy" decoding="async" alt="Oberfläche Esche"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:heading {"level":3} -->
@@ -56,7 +56,7 @@ $hb_img = get_template_directory_uri() . '/assets/img/';
 
 <!-- wp:column {"className":"hb-holzkarte"} -->
 <div class="wp-block-column hb-holzkarte"><!-- wp:image {"className":"hb-holzkarte__bild"} -->
-<figure class="wp-block-image hb-holzkarte__bild"><img src="<?php echo esc_url( $hb_img . 'holz-ahorn.webp' ); ?>" alt="Oberfläche Ahorn"/></figure>
+<figure class="wp-block-image hb-holzkarte__bild"><img src="<?php echo esc_url( $hb_img . 'holz-ahorn.webp' ); ?>" width="960" height="600" loading="lazy" decoding="async" alt="Oberfläche Ahorn"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:heading {"level":3} -->

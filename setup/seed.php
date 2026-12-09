@@ -384,8 +384,8 @@ $start = hb_seite( 'startseite', 'Startseite', 'startseite.html' );
 update_post_meta( $start, '_hbs_seo_titel', 'Individuelle Hangboards aus Holz – selbst gestalten | ' . get_option( 'blogname' ) );
 update_post_meta( $start, '_hbs_seo_beschreibung', 'Gestalte dein Hangboard im Konfigurator: Leisten, Taschen und Griffkante auf den Millimeter. Aus Massivholz, CNC-gefräst und von Hand geölt.' );
 $seiten = array(
-	array( 'vorlagen', 'Vorlagen', 'vorlagen.html', 'Erprobte Hangboard-Layouts als Startpunkt für deine eigene Gestaltung.' ),
-	array( 'befestigung', 'Befestigung & Montage', 'befestigung.html', 'So hängst du dein Hangboard sicher auf: Wandmontage, Holzbalken, Montageplatte oder portabel.' ),
+	array( 'vorlagen', 'Vorlagen', 'vorlagen.html', 'Erprobte Hangboard-Layouts vom Einsteiger- bis zum Profibrett: komplett fräsbar und im Konfigurator frei anpassbar.' ),
+	array( 'befestigung', 'Befestigung & Montage', 'befestigung.html', 'So hängst du dein Hangboard sicher auf: Wand-Check für deine Wand, Sets für Beton, Holzbalken, Montageplatte oder portabel.' ),
 	array( 'ueber-uns', 'Über uns', 'ueber-uns.html', 'Eine Schreinerei, die selbst klettert: wie deine Hangboards entstehen.' ),
 	array( 'faq', 'Häufige Fragen', 'faq.html', 'Antworten zu Holz, Griffen, Montage, Fertigung, Versand und Bezahlung.' ),
 	array( 'kontakt', 'Kontakt', 'kontakt.html', '' ),

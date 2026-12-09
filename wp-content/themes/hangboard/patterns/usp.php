@@ -10,7 +10,11 @@
 
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"hb-usp","layout":{"type":"default"}} -->
-<section class="wp-block-group alignfull hb-usp"><!-- wp:columns {"className":"hb-usp__raster"} -->
+<section class="wp-block-group alignfull hb-usp"><!-- wp:heading {"className":"screen-reader-text"} -->
+<h2 class="wp-block-heading screen-reader-text">Was unsere Hangboards ausmacht</h2>
+<!-- /wp:heading -->
+
+<!-- wp:columns {"className":"hb-usp__raster"} -->
 <div class="wp-block-columns hb-usp__raster"><!-- wp:column {"className":"hb-usp__punkt hb-usp--mass"} -->
 <div class="wp-block-column hb-usp__punkt hb-usp--mass"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading">Auf den Millimeter</h3>
