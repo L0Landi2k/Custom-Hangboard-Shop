@@ -257,6 +257,7 @@
 .hbk-s-sloper { fill: #fff; fill-opacity: .22; stroke: none; pointer-events: none; }
 .hbk-sloperwahl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: .4rem 0 .2rem; }
 .hbk-sloperwahl .hbk-seg button { padding: 6px 11px; font-size: .8rem; }
+.hbk-sloperwahl .fx-glide { --fx-bar: var(--k-soft); --fx-pill: var(--k-card); --fx-text: var(--k-muted); --fx-text-on: var(--k-ink); --fx-focus: var(--k-accent); --fx-radius: 999px; font-size: .8rem; }
 .hbk-kanten { display: grid; gap: 8px; margin-bottom: 1rem; }
 .hbk-kanten .hbk-regler[hidden] { display: none; }
 
