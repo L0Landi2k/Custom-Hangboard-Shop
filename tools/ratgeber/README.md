@@ -14,4 +14,8 @@ Schreibweise: `> [!hinweis] Titel` bzw. `> [!warnung] Titel` für Kästen, `![Al
 für Bilder, Links auf andere Artikel als `/ratgeber/<slug>/`, auf den Konfigurator als `/konfigurator/`.
 
 Die KI-Bilder (Higgsfield) stehen in `bilder.json`, `bilder_holen.py` lädt sie nach `setup/media/`.
-Die Schnittzeichnung zum Hochlochziegel ist selbst gezeichnet (kein KI-Bild).
+Die Zeichnungen zu Hochlochziegel und Leistentiefe sind selbst gezeichnet (keine KI-Bilder): Quellen in `zeichnungen/`,
+mit Playwright als 1600 x 1073 px Screenshot rendern und als WebP speichern.
+
+Bei KI-Bildern vorher prüfen, ob die Szene praxistauglich ist: Hangboard hängt so hoch, dass man daran hängt,
+Werkzeug wird so benutzt wie in echt, keine lesbaren Fantasietexte.

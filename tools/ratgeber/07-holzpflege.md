@@ -5,20 +5,20 @@ seo_titel: Hangboard aus Holz pflegen: Reinigen, Schleifen, Ölen
 auszug: Darf man ein Holz-Hangboard abwischen? Wie entfernst du Chalk, wann wird geschliffen und geölt, und wie reagieren Buche, Esche und Ahorn auf Feuchtigkeit? Tipps vom Schreiner.
 kategorie: Holzpflege
 bild: ratgeber-holz-buersten.webp
-bild_alt: Weiche Bürste entfernt Chalk aus einer Leiste eines Hangboards aus Buchenholz
+bild_alt: Kletterbürste mit Naturborsten entfernt Chalk aus einer Leiste eines Hangboards aus Buchenholz
 datum: 2027-01-08
 ---
 
 Ein Hangboard aus Massivholz ist angenehm für die Haut, griffig und langlebig. Damit das so bleibt, braucht es ein wenig Pflege, aber weniger, als viele denken. In diesem Ratgeber erklären wir aus Sicht der Schreinerwerkstatt, wie du dein Holz-Hangboard reinigst, wann du schleifen und nachölen solltest, ob du es abwischen darfst und wie Holz auf Feuchtigkeit reagiert.
 
 > [!hinweis] Kurz gesagt
-> Chalk regelmäßig mit einer weichen Bürste ausbürsten. Nicht nass reinigen, höchstens kurz nebelfeucht abwischen und sofort trocknen. Wenn die Leisten speckig oder rau werden, leicht mit feinem Schleifpapier nacharbeiten und bei Bedarf dünn nachölen. Nie lackieren. Das Brett in einem normal beheizten, trockenen Raum montieren, nicht draußen und nicht im feuchten Keller.
+> Chalk regelmäßig mit einer Kletterbürste ausbürsten. Nicht nass reinigen, höchstens kurz nebelfeucht abwischen und sofort trocknen. Wenn die Leisten speckig oder rau werden, leicht mit feinem Schleifpapier nacharbeiten. Öl nur selten und hauchdünn. Nie lackieren. Das Brett in einem normal beheizten, trockenen Raum montieren, nicht draußen und nicht im feuchten Keller.
 
 ## Warum Holz die perfekte Oberfläche fürs Hangboard ist
 
 Holz hat eine feine, leicht offene Struktur. Dadurch ist es griffig, ohne die Haut aufzureiben wie raue Kunstharzgriffe. Viele Kletterer trainieren auf Holz länger und häufiger, weil die Fingerkuppen geschont werden. Außerdem nimmt Holz ein wenig Feuchtigkeit von der Haut auf und fühlt sich auch nach mehreren Sätzen noch angenehm an.
 
-Unsere Bretter werden aus massiven Laubhölzern wie Buche, Esche und Ahorn gefertigt, nach dem Fräsen in mehreren Körnungen geschliffen und mit Hartwachsöl behandelt. Das Öl zieht in die Oberfläche ein, schützt vor Schmutz und lässt das Holz atmen, ohne eine glatte Schicht zu bilden.
+Unsere Bretter werden aus massiven Laubhölzern wie Buche, Esche und Ahorn gefertigt, nach dem Fräsen in mehreren Körnungen geschliffen und nur hauchdünn mit Hartwachsöl behandelt. Das Öl zieht in die Oberfläche ein, schützt vor Schmutz und lässt das Holz atmen, ohne eine glatte Schicht zu bilden.
 
 ## Chalk entfernen: regelmäßig bürsten
 
@@ -26,7 +26,7 @@ Magnesia (Chalk) setzt sich mit der Zeit in den Poren und an den Kanten der Leis
 
 **So bürstest du richtig:**
 
-- Nutze eine **weiche Bürste**, zum Beispiel eine Griffbürste aus Naturborsten oder eine weiche Zahnbürste.
+- Nutze eine **Kletterbürste mit Naturborsten**, etwa aus Wildschwein- oder Rosshaar. Sie sieht aus wie eine große Zahnbürste mit langem Holzstiel und schmalem Kopf, mit dem du gut in die Leisten kommst. Eine weiche Zahnbürste geht zur Not auch.
 - Bürste **in Faserrichtung** und besonders die Vorderkante der Leisten, an der deine Finger liegen.
 - Bürste **nach jeder Einheit** oder zumindest jede Woche. Das dauert eine Minute.
 - Verwende **keine Drahtbürste** und keine harten Kunststoffborsten. Sie reißen die Holzfasern auf und machen die Oberfläche rau.
@@ -52,6 +52,8 @@ Wenn ein Brett doch einmal nass geworden ist, lass es langsam bei Raumtemperatur
 
 Nach vielen Monaten Training können die Leistenkanten speckig glänzen oder an einzelnen Stellen rau werden. Dann hilft ein leichter Schliff:
 
+![Feines Schleifpapier auf einem Korkklotz frischt die Griffkante eines Hangboards aus Buche auf](ratgeber-holz-schleifen.webp "Mit Körnung 240 und wenig Druck: Der Schliff frischt nur die Oberfläche auf, die Kantenrundung bleibt.")
+
 1. Schleifpapier mit Körnung **180 bis 240** verwenden, am besten um einen kleinen Schleifklotz oder einen Holzstab gewickelt.
 2. **In Faserrichtung** und mit wenig Druck schleifen. Es geht nur darum, die Oberfläche aufzufrischen, nicht darum, Material abzutragen.
 3. Die **Kantenrundung erhalten.** Nicht zu viel an den Vorderkanten schleifen, sonst verändert sich die Leistentiefe und die Griffigkeit.
@@ -59,11 +61,9 @@ Nach vielen Monaten Training können die Leistenkanten speckig glänzen oder an 
 
 Tipp: Ist das Holz nur etwas zu glatt, reicht oft schon feines Schleifvlies oder eine Bürste, um wieder mehr Grip zu bekommen.
 
-![Hartwachsöl wird mit einem Baumwolltuch auf ein Hangboard aus Buche aufgetragen](ratgeber-holz-oelen.webp "Dünn auftragen, einziehen lassen, Überschuss abnehmen: So bleibt das Holz griffig.")
+## Nachölen: selten und hauchdünn
 
-## Nachölen: dünn ist besser als dick
-
-Nach dem Schleifen oder wenn das Holz sehr trocken und grau wirkt, kannst du dein Brett nachölen. Verwende ein Hartwachsöl oder ein reines Holzöl für Möbel.
+Ein Hangboard braucht kaum Öl. Viele Kletterer trainieren auf ganz rohem, fein geschliffenem Holz, denn jede Ölschicht macht die Leisten etwas glatter. Nachölen ist nur sinnvoll, wenn das Holz nach dem Schleifen sehr trocken, grau oder fleckig wirkt. Dann reicht ein Hauch Hartwachsöl oder reines Holzöl für Möbel.
 
 1. Das Brett ist sauber, trocken und frei von Schleifstaub.
 2. Öl **sehr dünn** mit einem fusselfreien Baumwolltuch auftragen.
@@ -71,14 +71,14 @@ Nach dem Schleifen oder wenn das Holz sehr trocken und grau wirkt, kannst du dei
 4. **Überschüssiges Öl vollständig abnehmen.** Auf der Oberfläche darf kein glänzender Film bleiben.
 5. Gut trocknen lassen, meist mindestens 24 Stunden, bevor du wieder trainierst.
 
-Zu viel Öl macht das Brett rutschig. Ein dünner Auftrag einmal im Jahr oder seltener reicht völlig. An den Griffleisten kannst du auch ganz darauf verzichten, wenn dir die Oberfläche griffig genug ist.
+Zu viel Öl macht das Brett rutschig. Wenn überhaupt, reicht ein Hauch alle paar Jahre. An den Griffleisten verzichtest du am besten ganz darauf, solange dir die Oberfläche griffig genug ist.
 
 > [!warnung] Achtung, Brandgefahr
 > Mit Öl getränkte Lappen können sich beim Trocknen selbst entzünden. Lege benutzte Lappen ausgebreitet im Freien zum Trocknen aus oder bewahre sie in einem verschlossenen Metallbehälter mit Wasser auf, so wie es der Ölhersteller empfiehlt. Nie zusammengeknüllt in den Mülleimer werfen.
 
 ### Warum du dein Hangboard niemals lackieren solltest
 
-Lack bildet eine geschlossene, glatte Schicht auf dem Holz. Das mag auf einem Tisch schön aussehen, am Hangboard macht es die Leisten rutschig, vor allem mit schwitzigen Fingern. Außerdem platzt Lack an stark beanspruchten Kanten ab. Öl dagegen zieht ins Holz ein und erhält die natürliche Griffigkeit.
+Lack bildet eine geschlossene, glatte Schicht auf dem Holz. Das mag auf einem Tisch schön aussehen, am Hangboard macht es die Leisten rutschig, vor allem mit schwitzigen Fingern. Außerdem platzt Lack an stark beanspruchten Kanten ab. Rohes oder hauchdünn geöltes Holz behält dagegen seine natürliche Griffigkeit.
 
 ## Wie verhält sich Holz bei Feuchtigkeit?
 
@@ -120,14 +120,14 @@ Kleine Haarrisse in der Oberfläche sind bei Massivholz normal. Wenn du aber ein
 | Nach jeder Einheit | Leisten ausbürsten |
 | Alle paar Wochen | Staub abbürsten, bei Bedarf nebelfeucht abwischen und trocknen |
 | Bei Bedarf, oft einmal im Jahr | Leicht anschleifen mit Körnung 180–240 |
-| Nach dem Schleifen, wenn nötig | Dünn nachölen, gut trocknen lassen |
+| Nur wenn das Holz sehr trocken wirkt | Hauchdünn nachölen, gut trocknen lassen |
 | Regelmäßig | Schrauben und Brett auf Risse und festen Sitz prüfen |
 
 ## Fazit
 
-Ein gutes Holz-Hangboard braucht keine aufwendige Pflege. Regelmäßig bürsten, Wasser und Reinigungsmittel meiden, gelegentlich leicht anschleifen und dünn ölen: Mehr ist nicht nötig. Wer sein Brett in einem trockenen, beheizten Raum montiert, hat viele Jahre Freude daran.
+Ein gutes Holz-Hangboard braucht keine aufwendige Pflege. Regelmäßig bürsten, Wasser und Reinigungsmittel meiden, gelegentlich leicht anschleifen: Mehr ist nicht nötig. Öl ist die Ausnahme, nicht die Regel. Wer sein Brett in einem trockenen, beheizten Raum montiert, hat viele Jahre Freude daran.
 
-Unsere Hangboards sind handgemacht aus massiver Buche, Esche oder Ahorn und werden mit Hartwachsöl behandelt. Welches Holz zu dir passt, siehst du im [Konfigurator](/konfigurator/), wo du dein individuelles Hangboard in allen drei Holzarten gestalten kannst.
+Unsere Hangboards sind handgemacht aus massiver Buche, Esche oder Ahorn und werden nur hauchdünn mit Hartwachsöl behandelt. Welches Holz zu dir passt, siehst du im [Konfigurator](/konfigurator/), wo du dein individuelles Hangboard in allen drei Holzarten gestalten kannst.
 
 ## Quellen
 

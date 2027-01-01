@@ -59,7 +59,7 @@ Hier funktioniert die klassische Dübelmontage mit zugelassenen Markendübeln un
 
 ### Hochlochziegel und Lochstein
 
-Lochziegel haben dünne Stege mit vielen Hohlräumen. Normale Dübel finden darin wenig Halt. Hier brauchst du spezielle Befestigungen, etwa Injektionsmörtel mit Siebhülse, und schonendes Bohren ohne Schlag. Alles dazu im Ratgeber [Hangboard an Hochlochziegel montieren](/ratgeber/hangboard-hochlochziegel-montieren/).
+Lochziegel haben dünne Stege mit vielen Hohlräumen. Kurze Dübel finden darin wenig Halt. Hier bohrst du ohne Schlag, nimmst lange Dübel mit Freigabe für Lochsteine und verteilst die Last mit einer Montageplatte auf mehrere Punkte. Injektionsmörtel brauchst du nur in schwierigen Fällen. Alles dazu im Ratgeber [Hangboard an Hochlochziegel montieren](/ratgeber/hangboard-hochlochziegel-montieren/).
 
 ### Holzbalken, Sparren und Holzständerwände
 

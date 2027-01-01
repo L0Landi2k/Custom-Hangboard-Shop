@@ -40,7 +40,7 @@ Wenn du an einer Leiste nicht 10 Sekunden sauber hängen kannst, ist das kein Gr
 
 Entlastung ist auch nach einer Verletzungspause ideal, um die Finger in Absprache mit Arzt oder Physiotherapie schrittweise wieder an Last zu gewöhnen.
 
-![Nahaufnahme eines Hangboards mit Messschieber an einer Leiste](ratgeber-leistentiefe.webp "Schon zwei bis drei Millimeter Unterschied in der Leistentiefe verändern die Belastung deutlich.")
+![Schnittzeichnung: Finger im Halbcrimp auf Leisten mit 25, 20 und 15 mm Tiefe, rot markiert die tatsächliche Auflage](ratgeber-leistentiefe.webp "Schon zwei bis drei Millimeter Unterschied in der Leistentiefe verändern die Belastung deutlich.")
 
 ## Zusatzgewicht: der stärkste Reiz für Maximalkraft
 
