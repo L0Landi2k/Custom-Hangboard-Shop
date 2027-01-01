@@ -30,7 +30,7 @@ Anbieter meist die einfachste Wahl.
    ```bash
    wp plugin install woocommerce --activate
    wp theme activate hangboard && wp plugin activate hangboard-shop
-   wp rewrite structure '/%postname%/'
+   wp rewrite structure '/ratgeber/%postname%/' --category-base=thema
    HB_SEED_DIR=~/hangboard-setup wp eval 'define("HB_SEED_DIR", getenv("HB_SEED_DIR")); define("HB_SEED_FORCE", false); require HB_SEED_DIR . "/seed.php";'
    wp language plugin install --all de_DE
    ```

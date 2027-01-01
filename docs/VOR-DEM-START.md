@@ -17,6 +17,9 @@ Alles, was im Code ging, ist eingebaut. Diese Punkte brauchen dich, ein Konto od
 6. **Verpackung:** LUCID-Registrierung und Lizenzierung vor dem ersten Paket.
 7. **Montage:** Mit Würth/fischer die Dübel festlegen, dann die Platzhalter-Anleitung auf der Seite
    „Befestigung & Montage“ ersetzen. Produkthaftpflicht abschließen.
+   Die Montage-Ratgeber (Beton, Hochlochziegel, Überblick) sind bewusst allgemein gehalten und
+   verweisen auf die Herstellerangaben. Die Haftungshinweise darin am besten einmal vom Anbieter
+   deiner Rechtstexte gegenlesen lassen.
 
 ## Damit es gut aussieht und Vertrauen schafft
 
@@ -27,5 +30,8 @@ Alles, was im Code ging, ist eingebaut. Diese Punkte brauchen dich, ein Konto od
 10. **Bewertungslink:** Google-Unternehmensprofil anlegen und den Bewertungslink unter
     WooCommerce → Hangboard → Preise & Holz eintragen (sonst antworten Kunden einfach auf die Mail).
 11. **Lieferzeit** und **Fertigungstage** an deine echte Auslastung anpassen.
-12. **Startbretter durchsehen:** Passen Maße und Tiefen für Einstieg/Classic/Pro zu dem, was du verkaufen
+12. **Ratgeber lesen:** Die 7 Artikel (Training, Montage, Holzpflege) sind veröffentlicht. Einmal
+    durchlesen und eigene Werkstatt-Erfahrungen ergänzen, das stärkt sie bei Google. Die Fotos sind
+    KI-Bilder, echte Fotos können sie im Editor ersetzen. Neue Artikel: `tools/ratgeber/README.md`.
+13. **Startbretter durchsehen:** Passen Maße und Tiefen für Einstieg/Classic/Pro zu dem, was du verkaufen
     willst? Eine Testfräsung in MDF je Vorlage, bevor sie als „fertig“ beworben wird.

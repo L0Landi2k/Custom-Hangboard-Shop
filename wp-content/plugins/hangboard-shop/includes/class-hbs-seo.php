@@ -3,7 +3,8 @@
  * SEO-Grundlagen ohne Zusatz-Plugin:
  * - Eingabefelder "SEO-Titel", "Meta-Beschreibung", "noindex" an Seiten, Beiträgen, Produkten
  * - Meta-Description, Open Graph, Twitter Card
- * - JSON-LD: Organization + WebSite (Startseite), FAQPage (Seiten mit Aufklapp-Blöcken in .hb-faq)
+ * - JSON-LD: Organization + WebSite (Startseite), FAQPage (Seiten mit Aufklapp-Blöcken in .hb-faq),
+ *   BlogPosting + BreadcrumbList (Ratgeber-Artikel)
  * - Marke im WooCommerce-Produkt-Schema, Sitemap ohne Autorenseiten
  *
  * Schaltet sich ab, sobald Yoast, Rank Math, SEOPress, AIOSEO oder The SEO Framework aktiv ist.
@@ -21,6 +22,19 @@ class HBS_Seo {
 		add_filter( 'woocommerce_structured_data_product', array( __CLASS__, 'produkt_schema' ), 10, 2 );
 		add_filter( 'wp_sitemaps_add_provider', array( __CLASS__, 'sitemap_ohne_autoren' ), 10, 2 );
 		add_action( 'init', array( __CLASS__, 'spaet_init' ), 20 );
+		add_action( 'init', array( __CLASS__, 'ratgeber_seiten' ) );
+	}
+
+	/**
+	 * Blätter-Seiten der Ratgeber-Übersicht (/ratgeber/page/2/), weil die Artikel selbst
+	 * unter /ratgeber/<name>/ liegen und WordPress "page" sonst als Artikelnamen liest.
+	 */
+	public static function ratgeber_seiten() {
+		$seite = (int) get_option( 'page_for_posts' );
+		$slug  = $seite ? get_post_field( 'post_name', $seite ) : '';
+		if ( $slug && 0 === strpos( (string) get_option( 'permalink_structure' ), '/' . $slug . '/' ) ) {
+			add_rewrite_rule( '^' . preg_quote( $slug, '#' ) . '/page/([0-9]+)/?$', 'index.php?pagename=' . $slug . '&paged=$matches[1]', 'top' );
+		}
 	}
 
 	public static function spaet_init() {
@@ -87,6 +101,9 @@ class HBS_Seo {
 		}
 		if ( function_exists( 'is_shop' ) && is_shop() ) {
 			return (int) wc_get_page_id( 'shop' );
+		}
+		if ( is_home() && get_option( 'page_for_posts' ) ) {
+			return (int) get_option( 'page_for_posts' );
 		}
 		return is_singular() ? (int) get_queried_object_id() : 0;
 	}
@@ -212,9 +229,52 @@ class HBS_Seo {
 				);
 			}
 		}
+		if ( is_singular( 'post' ) ) {
+			$graph = array_merge( $graph, self::artikel_schema( get_queried_object_id() ) );
+		}
 		if ( $graph ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "</script>\n";
 		}
+	}
+
+	/** BlogPosting und Brotkrumen für einen Ratgeber-Artikel. */
+	private static function artikel_schema( $id ) {
+		$url     = get_permalink( $id );
+		$artikel = array(
+			'@type'            => 'BlogPosting',
+			'@id'              => $url . '#artikel',
+			'headline'         => wp_strip_all_tags( get_the_title( $id ) ),
+			'description'      => self::beschreibung(),
+			'mainEntityOfPage' => $url,
+			'datePublished'    => get_the_date( 'c', $id ),
+			'dateModified'     => get_the_modified_date( 'c', $id ),
+			'inLanguage'       => 'de-DE',
+			'author'           => array( '@type' => 'Organization', 'name' => get_bloginfo( 'name' ), 'url' => home_url( '/' ) ),
+			'publisher'        => array( '@type' => 'Organization', 'name' => get_bloginfo( 'name' ), 'url' => home_url( '/' ) ),
+			'wordCount'        => count( preg_split( '/\s+/u', trim( wp_strip_all_tags( get_post_field( 'post_content', $id ) ) ), -1, PREG_SPLIT_NO_EMPTY ) ),
+		);
+		if ( has_post_thumbnail( $id ) ) {
+			$artikel['image'] = wp_get_attachment_image_url( get_post_thumbnail_id( $id ), 'full' );
+		}
+		$kats = get_the_category( $id );
+		if ( $kats ) {
+			$artikel['articleSection'] = $kats[0]->name;
+		}
+		$logo = get_theme_mod( 'custom_logo' );
+		if ( $logo ) {
+			$artikel['publisher']['logo'] = array( '@type' => 'ImageObject', 'url' => wp_get_attachment_image_url( $logo, 'full' ) );
+		}
+		$krumen = array( array( 'Start', home_url( '/' ) ) );
+		$blog   = (int) get_option( 'page_for_posts' );
+		if ( $blog ) {
+			$krumen[] = array( get_the_title( $blog ), get_permalink( $blog ) );
+		}
+		$krumen[] = array( wp_strip_all_tags( get_the_title( $id ) ), $url );
+		$liste    = array();
+		foreach ( $krumen as $n => $k ) {
+			$liste[] = array( '@type' => 'ListItem', 'position' => $n + 1, 'name' => $k[0], 'item' => $k[1] );
+		}
+		return array( $artikel, array( '@type' => 'BreadcrumbList', 'itemListElement' => $liste ) );
 	}
 
 	/** Fragen/Antworten aus core/details-Blöcken (auch in Gruppen und Mustern). */

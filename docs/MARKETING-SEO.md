@@ -8,8 +8,11 @@
 - **Strukturierte Daten:** Organisation, Website, Produkt mit Marke und Preis, FAQ
   (aus den aufklappbaren Fragen auf FAQ- und Startseite)
 - **Sitemap:** `/wp-sitemap.xml` (WordPress-Standard, ohne Benutzerseiten)
-- **Ratgeber** (Blog) für Suchbegriffe wie „Hangboard montieren“, „Leistentiefe Hangboard“.
-  Zwei Entwürfe liegen bereit.
+- **Ratgeber** (Blog) unter `/ratgeber/<artikel>/` mit 7 fertigen Fachartikeln (je 5–9 Minuten
+  Lesezeit, Quellen, Inhaltsverzeichnis, interne Links, Kategorien Training / Montage / Holzpflege).
+  Suchbegriffe u. a.: Hangboard Training, Fingerkraft trainieren, wie oft hangboarden, Hangboard
+  Zusatzgewicht, Hangboard montieren, Hochlochziegel Dübel, Beton bohren, Hangboard Holz pflegen,
+  handgemachtes / individuelles Hangboard. Strukturierte Daten: BlogPosting + Brotkrumen.
 - **Geschwindigkeit:** eigenes schlankes Theme, Schriften lokal (keine Google-Fonts-Abfrage),
   3D-Ansicht lädt erst beim Anklicken, Bilder als WebP
 - **Tracking nur mit Einwilligung:** GA4 und Meta-Pixel starten erst nach Zustimmung im
@@ -27,7 +30,8 @@
 5. MailPoet: Willkommensmail mit Montage-Tipps, Formular-Shortcode eintragen
 6. Echte Fotos: Werkstatt, Fräsen, fertige Bretter an der Wand. Die jetzigen Bilder sind
    fotorealistische Renderings (`tools/foto/`), echte Fotos wirken trotzdem am besten. Dateinamen beibehalten oder im Editor tauschen
-7. Ratgeber-Artikel fertig schreiben und regelmäßig ergänzen (1–2 pro Monat reicht)
+7. Ratgeber regelmäßig ergänzen (1–2 Artikel pro Monat reicht), Ideen: Campusboard, Aufwärmen am Fels,
+   Hangboard für Kinder?, Leistentiefe im Vergleich, Einarmig hängen, Holzarten im Vergleich
 8. Kletterhallen / Vereine: Teilen-Links mit Vorlage, z. B. `/konfigurator/?vorlage=kompakt`
 
 ## Ideen für den Premium-Eindruck
