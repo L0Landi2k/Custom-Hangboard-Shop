@@ -4,7 +4,7 @@
  *
  * - WooCommerce: Deutschland, Euro, Bruttopreise 19 %, Versandzonen, Vorkasse
  * - Kategorien, Konfigurator-Produkt, Befestigungs-Sets (Platzhalterpreise)
- * - Seiten aus setup/content/*.html, Menüs, Startseite, Ratgeber-Entwürfe
+ * - Seiten aus setup/content/*.html, Menüs, Startseite, Ratgeber-Artikel (setup/content/ratgeber/)
  * - Bilder aus setup/media in die Mediathek
  *
  * Seiten, die im Editor geändert wurden, werden NICHT überschrieben
@@ -412,17 +412,122 @@ foreach ( array( 'impressum', 'datenschutz', 'agb', 'widerruf', 'barrierefreihei
 	update_post_meta( $ids[ $s ], '_hbs_noindex', in_array( $s, array( 'impressum', 'datenschutz', 'agb', 'widerruf', 'barrierefreiheit' ), true ) ? '1' : '' );
 }
 
-/* ---------------------------------------------------------------- Ratgeber-Entwürfe */
-$artikel = array(
-	array( 'hangboard-richtig-montieren', 'Hangboard richtig montieren: Wand, Dübel, Höhe', 'ratgeber-montage.html', 'Welche Wand trägt, welche Dübel passen und in welcher Höhe dein Brett hängen sollte.' ),
-	array( 'welche-leistentiefe', 'Welche Leistentiefe passt zu mir?', 'ratgeber-leistentiefe.html', 'Von 25 bis 8 mm: Wie du die richtigen Griffe für dein Niveau findest und dein Brett mitwachsen lässt.' ),
+/* ---------------------------------------------------------------- Ratgeber */
+// Artikel entstehen aus tools/ratgeber/*.md (python3 tools/ratgeber/build.py).
+// Im Editor geänderte Artikel werden nicht überschrieben (außer mit --inhalte-neu).
+$hb_artikel = json_decode( (string) file_get_contents( $hb_dir . '/content/ratgeber/artikel.json' ), true );
+$hb_artikel = is_array( $hb_artikel ) ? $hb_artikel : array();
+$hb_kats    = array(
+	'Training'   => array( 'training', 'Fingerkraft, Hangboard-Training, Trainingspläne und Regeneration.' ),
+	'Montage'    => array( 'montage', 'Wand erkennen, bohren, dübeln: allgemeine Ratgeber zur Hangboard-Montage.' ),
+	'Holzpflege' => array( 'holzpflege', 'Reinigen, schleifen, ölen: So bleibt dein Holz-Hangboard griffig.' ),
 );
-foreach ( $artikel as $a ) {
-	if ( get_page_by_path( $a[0], OBJECT, 'post' ) ) {
-		continue;
+$hb_kat_ids = array();
+foreach ( $hb_kats as $name => $k ) {
+	$term = get_term_by( 'slug', $k[0], 'category' );
+	if ( ! $term ) {
+		$r    = wp_insert_term( $name, 'category', array( 'slug' => $k[0], 'description' => $k[1] ) );
+		$term = is_wp_error( $r ) ? null : get_term( $r['term_id'], 'category' );
 	}
-	wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_name' => $a[0], 'post_title' => $a[1], 'post_content' => file_get_contents( $hb_dir . '/content/' . $a[2] ), 'post_excerpt' => $a[3] ) );
-	hb_log( 'Ratgeber-Entwurf: ' . $a[1] );
+	if ( $term ) {
+		$hb_kat_ids[ $name ] = (int) $term->term_id;
+	}
+}
+$unkat = get_term_by( 'slug', 'uncategorized', 'category' );
+if ( $unkat && ! $unkat->count ) {
+	wp_update_term( $unkat->term_id, 'category', array( 'name' => 'Allgemein', 'slug' => 'allgemein' ) );
+}
+
+// Alte Entwürfe aus der ersten Version (Inhalt steckt jetzt in den neuen Artikeln).
+foreach ( array( 'hangboard-richtig-montieren', 'welche-leistentiefe' ) as $alt ) {
+	$p = get_page_by_path( $alt, OBJECT, 'post' );
+	if ( $p && 'draft' === $p->post_status ) {
+		wp_trash_post( $p->ID );
+	}
+}
+
+// Durchgang 1: Beiträge anlegen (für die Verlinkung untereinander brauchen alle eine Adresse).
+$hb_artikel_ids = array();
+foreach ( $hb_artikel as $a ) {
+	$p = get_page_by_path( $a['slug'], OBJECT, 'post' );
+	if ( ! $p ) {
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'post',
+				'post_status'  => 'publish',
+				'post_name'    => $a['slug'],
+				'post_title'   => $a['titel'],
+				'post_excerpt' => $a['auszug'],
+				'post_date'    => $a['datum'] . ' 09:00:00',
+				'post_content' => '',
+			)
+		);
+		update_post_meta( $id, '_hb_seed_neu', '1' );
+		$p = get_post( $id );
+	}
+	$hb_artikel_ids[ $a['slug'] ] = (int) $p->ID;
+}
+
+// Durchgang 2: Inhalt, Bilder, Kategorie, SEO.
+foreach ( $hb_artikel as $a ) {
+	$id     = $hb_artikel_ids[ $a['slug'] ];
+	$post   = get_post( $id );
+	$roh    = (string) file_get_contents( $hb_dir . '/content/ratgeber/' . $a['datei'] );
+	$neu    = get_post_meta( $id, '_hb_seed_neu', true );
+	$alt_h  = get_post_meta( $id, '_hb_seed_inhalt_hash', true );
+	$editor = $alt_h && md5( $post->post_content ) !== $alt_h;
+	if ( ! $neu && ( $editor || ! $alt_h ) && ! HB_SEED_FORCE ) {
+		continue; // Im Editor gepflegt oder von Hand angelegt: nicht anfassen.
+	}
+	// Bilder: fehlt eine Datei, fällt der Bildblock weg (Artikel funktioniert trotzdem).
+	$inhalt = preg_replace_callback(
+		'/<!-- wp:image [^>]*-->\s*<figure[^>]*><img src="\{\{bild:([^}]+)\}\}"[^>]*\/>.*?<\/figure>\s*<!-- \/wp:image -->/s',
+		function ( $m ) {
+			$bid = hb_medium( $m[1], '' );
+			if ( ! $bid ) {
+				return '';
+			}
+			$url = wp_get_attachment_image_url( $bid, 'large' );
+			$out = str_replace( '{{bild:' . $m[1] . '}}', esc_url( $url ), $m[0] );
+			$out = preg_replace( '/<!-- wp:image \{/', '<!-- wp:image {"id":' . $bid . ',', $out, 1 );
+			return str_replace( '<img src=', '<img class="wp-image-' . $bid . '" src=', $out );
+		},
+		$roh
+	);
+	$inhalt = preg_replace_callback(
+		'/\{\{artikel:([a-z0-9-]+)\}\}/',
+		function ( $m ) use ( $hb_artikel_ids ) {
+			return isset( $hb_artikel_ids[ $m[1] ] ) ? get_permalink( $hb_artikel_ids[ $m[1] ] ) : home_url( '/' );
+		},
+		$inhalt
+	);
+	$inhalt = str_replace(
+		array( '{{HOME}}/konfigurator/', '{{HOME}}' ),
+		array( get_permalink( HBS::produkt_id() ), untrailingslashit( home_url() ) ),
+		$inhalt
+	);
+	wp_update_post(
+		array(
+			'ID'           => $id,
+			'post_title'   => $a['titel'],
+			'post_excerpt' => $a['auszug'],
+			'post_content' => wp_slash( $inhalt ),
+			'post_status'  => 'publish',
+		)
+	);
+	update_post_meta( $id, '_hb_seed_inhalt_hash', md5( get_post_field( 'post_content', $id ) ) );
+	delete_post_meta( $id, '_hb_seed_neu' );
+	update_post_meta( $id, '_hbs_seo_titel', $a['seo_titel'] );
+	update_post_meta( $id, '_hbs_seo_beschreibung', $a['auszug'] );
+	update_post_meta( $id, '_hb_lesezeit', (int) $a['lesezeit'] );
+	if ( isset( $hb_kat_ids[ $a['kategorie'] ] ) ) {
+		wp_set_post_categories( $id, array( $hb_kat_ids[ $a['kategorie'] ] ) );
+	}
+	$bid = hb_medium( $a['bild'], $a['bild_alt'] );
+	if ( $bid ) {
+		set_post_thumbnail( $id, $bid );
+	}
+	hb_log( 'Ratgeber: ' . $a['titel'] );
 }
 $hallo = get_page_by_path( 'hallo-welt', OBJECT, 'post' );
 if ( ! $hallo ) {

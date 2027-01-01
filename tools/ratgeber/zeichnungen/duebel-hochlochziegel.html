@@ -1,0 +1,79 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f4efe6;font-family:"DejaVu Sans",Arial,sans-serif}</style></head><body>
+<svg width="1600" height="1073" viewBox="0 0 1600 1073" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker>
+<marker id="pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<pattern id="holz" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#e3c79b"/><path d="M0,6 Q10,3 20,6 T40,6" stroke="#cfae7c" stroke-width="1.5" fill="none"/></pattern>
+<pattern id="ply" width="12" height="60" patternUnits="userSpaceOnUse"><rect width="12" height="60" fill="#ead7b4"/><line x1="0" y1="0" x2="0" y2="60" stroke="#c9ab7b" stroke-width="2"/></pattern>
+<pattern id="plyh" width="60" height="12" patternUnits="userSpaceOnUse"><rect width="60" height="12" fill="#ead7b4"/><line x1="0" y1="0" x2="60" y2="0" stroke="#c9ab7b" stroke-width="2"/></pattern>
+</defs>
+<text x="60" y="78" font-size="40" font-weight="bold" fill="#2b2b2b">So hält ein Dübel im Hochlochziegel</text>
+<text x="60" y="118" font-size="23" fill="#555">Vereinfachte Darstellung, nicht maßstäblich. Verbindlich sind die Angaben des Dübelherstellers.</text>
+
+<!-- LEFT: plan section -->
+<g transform="translate(60,160)">
+ <text x="0" y="30" font-size="26" font-weight="bold" fill="#2b2b2b">Schnitt von oben durch die Wand</text>
+ <g transform="translate(0,20)">
+ <rect x="330" y="80" width="520" height="540" fill="#c8623b"/>
+ <g fill="#f7e9dc">
+  <rect x="350" y="100" width="105" height="60"/><rect x="475" y="100" width="105" height="60"/><rect x="600" y="100" width="105" height="60"/><rect x="725" y="100" width="105" height="60"/>
+ </g>
+ <g id="r1" fill="#f7e9dc"><rect x="350" y="180" width="105" height="60"/><rect x="475" y="180" width="105" height="60"/><rect x="600" y="180" width="105" height="60"/><rect x="725" y="180" width="105" height="60"/></g>
+ <use href="#r1" y="80"/><use href="#r1" y="160"/><use href="#r1" y="240"/><use href="#r1" y="320"/>
+ <!-- plaster + plate -->
+ <rect x="305" y="80" width="25" height="540" fill="#ddd6ca"/>
+ <rect x="245" y="80" width="60" height="540" fill="url(#ply)" stroke="#a88a5a" stroke-width="2"/>
+ <!-- dowel in row y=340..400: body + knots inside chambers -->
+ <rect x="330" y="352" width="340" height="36" rx="6" fill="#9aa0a7"/>
+ <g fill="#9aa0a7"><ellipse cx="402" cy="370" rx="42" ry="28"/><ellipse cx="527" cy="370" rx="42" ry="28"/><ellipse cx="640" cy="370" rx="30" ry="24"/></g>
+ <!-- screw -->
+ <rect x="230" y="363" width="450" height="14" fill="#4a4f55"/>
+ <rect x="214" y="346" width="16" height="48" rx="3" fill="#4a4f55"/>
+ <rect x="230" y="342" width="15" height="56" fill="#6b7178"/>
+ </g>
+ <g font-size="21" fill="#2b2b2b">
+  <text x="150" y="80">Montageplatte (Multiplex)</text><line x1="275" y1="88" x2="275" y2="128" stroke="#2b2b2b" stroke-width="1.5"/>
+  <text x="560" y="80">Hohlkammern</text><line x1="625" y1="88" x2="650" y2="150" stroke="#2b2b2b" stroke-width="1.5"/>
+  <text x="300" y="690">Putz</text><line x1="318" y1="670" x2="318" y2="640" stroke="#2b2b2b" stroke-width="1.5"/>
+  <text x="0" y="470">Schraube mit</text><text x="0" y="496">Unterlegscheibe</text><line x1="90" y1="450" x2="215" y2="400" stroke="#2b2b2b" stroke-width="1.5"/>
+  <text x="430" y="700">Langer Dübel spreizt oder verknotet sich</text>
+  <text x="430" y="726">in mehreren Kammern hinter den Stegen</text>
+  <line x1="527" y1="680" x2="527" y2="420" stroke="#2b2b2b" stroke-width="1.5"/>
+  <text x="0" y="790" font-weight="bold">Ohne Schlag bohren, damit die dünnen Stege heil bleiben.</text>
+ </g>
+</g>
+
+<!-- RIGHT: forces -->
+<g transform="translate(1000,180)">
+ <rect x="0" y="0" width="550" height="830" rx="18" fill="#fffaf2" stroke="#d8cdbb"/>
+ <text x="30" y="50" font-size="26" font-weight="bold" fill="#2b2b2b">Kräfte, seitlich betrachtet</text>
+ <rect x="430" y="80" width="90" height="620" fill="#c8623b"/>
+ <rect x="412" y="80" width="18" height="620" fill="#ddd6ca"/>
+ <rect x="377" y="120" width="35" height="540" fill="url(#plyh)" stroke="#a88a5a" stroke-width="2"/>
+ <!-- board -->
+ <rect x="322" y="300" width="55" height="170" fill="url(#holz)" stroke="#a88a5a" stroke-width="2"/>
+ <rect x="322" y="340" width="30" height="22" fill="#fffaf2"/>
+ <!-- dowels -->
+ <g fill="#4a4f55"><rect x="392" y="150" width="90" height="10"/><rect x="392" y="620" width="90" height="10"/><rect x="392" y="380" width="90" height="10" opacity="0.5"/></g>
+ <!-- load -->
+ <line x1="334" y1="364" x2="334" y2="560" stroke="#2b2b2b" stroke-width="6" marker-end="url(#pf)"/>
+ <g font-size="21" fill="#2b2b2b">
+  <text x="30" y="520">Körpergewicht zieht</text>
+  <text x="30" y="546">nach unten: das ist</text>
+  <text x="30" y="572" font-weight="bold">die Hauptlast.</text>
+ </g>
+ <!-- pull-out at top dowel -->
+ <line x1="392" y1="155" x2="300" y2="155" stroke="#b3261e" stroke-width="5" marker-end="url(#pr)"/>
+ <g font-size="21" fill="#b3261e">
+  <text x="30" y="200">Die Griffe liegen vor der</text>
+  <text x="30" y="226">Wand. Dieser Hebel zieht</text>
+  <text x="30" y="252">die oberen Dübel zusätzlich</text>
+  <text x="30" y="278">ein Stück aus der Wand.</text>
+ </g>
+ <g font-size="20" fill="#555">
+  <text x="30" y="730">Hohe Platte, Dübel weit oben und unten:</text>
+  <text x="30" y="756">kleinerer Hebel, weniger Zug je Dübel.</text>
+  <text x="30" y="796">Mehr Dübel: weniger Last je Dübel.</text>
+ </g>
+</g>
+</svg></body></html>

@@ -30,9 +30,11 @@ class HBS_Shortcodes {
 
 	public static function assets_registrieren() {
 		$v = HBS_VERSION;
-		wp_register_style( 'hbs-konfigurator', HBS_URL . 'assets/css/konfigurator.css', array(), $v );
+		wp_register_style( 'hbs-fx-glide', HBS_URL . 'assets/css/fx-glide.css', array(), $v );
+		wp_register_style( 'hbs-konfigurator', HBS_URL . 'assets/css/konfigurator.css', array( 'hbs-fx-glide' ), $v );
 		wp_register_script( 'hbs-core', HBS_URL . 'assets/js/konfigurator-core.js', array(), $v, true );
-		wp_register_script( 'hbs-konfigurator', HBS_URL . 'assets/js/konfigurator.js', array( 'hbs-core' ), $v, true );
+		wp_register_script( 'hbs-fx-glide', HBS_URL . 'assets/js/fx-glide.js', array(), $v, true );
+		wp_register_script( 'hbs-konfigurator', HBS_URL . 'assets/js/konfigurator.js', array( 'hbs-core', 'hbs-fx-glide' ), $v, true );
 	}
 
 	/** Sets (Produkte der Kategorie "befestigung"). */

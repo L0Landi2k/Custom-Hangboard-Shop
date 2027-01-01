@@ -441,7 +441,7 @@
   });
 
   /* ------------------------------------------------------------ Griff-Editor */
-  var editor = $("[data-griff-editor]"), editorFuer;
+  var editor = $("[data-griff-editor]"), editorFuer, glideStop = null;
   function griffEditor() {
     var el = gewaehlt();
     if (!el) {
@@ -460,10 +460,11 @@
     var namen = { breite: "Breite", hoehe: "Höhe", tiefe: "Tiefe", eckradius: "Eckradius" };
     if (editorFuer !== el.id) {
       editorFuer = el.id;
+      if (glideStop) { glideStop(); glideStop = null; }
       editor.innerHTML = '<div class="hbk-editor__kopf"><input type="text" class="hbk-editor__name" maxlength="40" aria-label="Name des Griffs" data-e="name"><span class="hbk-editor__wz" data-e="wz"></span></div>' +
         Object.keys(namen).map(function (k) { return '<div class="hbk-regler">' + reglerHtml("hbk-e-" + k, namen[k], "mm", k) + "</div>"; }).join("") +
         '<div class="hbk-pos"><span class="hbk-regler__label">Position</span><span class="hbk-zahl"><input data-e="x" inputmode="decimal" aria-label="X Mitte in mm"><span>X</span></span><span class="hbk-zahl"><input data-e="y" inputmode="decimal" aria-label="Y Mitte in mm"><span>Y</span></span></div>' +
-        (SLOPER.length ? '<div class="hbk-sloperwahl"><span class="hbk-regler__label">Auflage ' + infoKnopf("sloper") + "</span>" + '<div class="hbk-seg" role="group" aria-label="Auflagefläche" data-e="sloper"><button type="button" data-s="0">Gerade</button>' + SLOPER.map(function (g) { return '<button type="button" data-s="' + g + '">Sloper ' + fmt(g) + "°</button>"; }).join("") + '</div></div><p class="hbk-klein" data-e="sloperinfo"></p>' : "") +
+        (SLOPER.length ? '<div class="hbk-sloperwahl"><span class="hbk-regler__label">Auflage ' + infoKnopf("sloper") + "</span>" + '<fieldset class="fx-glide" data-e="sloper"><legend>Auflagefläche</legend><span class="fx-glide-pill" aria-hidden="true"></span><label><input type="radio" name="hbk-sloper" value="0"><span>Gerade</span></label>' + SLOPER.map(function (g) { return '<label><input type="radio" name="hbk-sloper" value="' + g + '"><span>Sloper ' + fmt(g) + "°</span></label>"; }).join("") + '</fieldset></div><p class="hbk-klein" data-e="sloperinfo"></p>' : "") +
         '<p class="hbk-klein">Tiefe = wie weit die Finger ins Holz greifen. X/Y = Mitte des Griffs ab linker und unterer Brettkante.</p><p class="hbk-paar" data-e="paar" hidden></p><p class="hbk-tipp" data-e="tipp" hidden></p>' +
         '<div class="hbk-editor__aktionen"><button type="button" class="hbk-btn hbk-btn--klein" data-e="spiegeln">Gespiegelt kopieren</button><button type="button" class="hbk-btn hbk-btn--klein" data-e="dup">Duplizieren</button><button type="button" class="hbk-btn hbk-btn--klein hbk-btn--gefahr" data-e="del">Löschen</button></div>';
       Object.keys(namen).forEach(function (k) {
@@ -481,13 +482,12 @@
           renderAll(); merke();
         });
       });
-      $$('[data-e="sloper"] button', editor).forEach(function (bt) {
-        bt.addEventListener("click", function () {
-          var e = gewaehlt(); if (!e) return;
-          var pk = spiegel ? partnerVon(e) : null;
-          e.sloper = +bt.dataset.s; if (pk) pk.sloper = e.sloper;
-          vorlageAktiv = null; renderAll(); merke();
-        });
+      var sw = $('[data-e="sloper"]', editor);
+      if (sw) sw.addEventListener("change", function (ev) {
+        var e = gewaehlt(); if (!e || (e.sloper || 0) === +ev.target.value) return; /* per Code gesetzt: nichts zu tun */
+        var pk = spiegel ? partnerVon(e) : null;
+        e.sloper = +ev.target.value; if (pk) pk.sloper = e.sloper;
+        vorlageAktiv = null; renderAll(); merke();
       });
       $('[data-e="name"]', editor).addEventListener("input", function (ev) { var e = gewaehlt(); if (e) { e.name = ev.target.value; renderAll(); } });
       $('[data-e="name"]', editor).addEventListener("change", merke);
@@ -524,7 +524,11 @@
     tp.hidden = !th; if (th) tp.textContent = th.msg;
     var nr = Core.werkzeugFuer(CFG, el), vnr = el.sloper ? Core.vWerkzeug(CFG, el.sloper) : null;
     $('[data-e="wz"]', editor).textContent = "Fräser Ø " + CFG.werkzeuge[nr].durchmesser + " mm" + (vnr ? " + V " + CFG.werkzeuge[vnr].winkel + "°" : "");
-    $$('[data-e="sloper"] button', editor).forEach(function (bt) { bt.setAttribute("aria-pressed", String(+bt.dataset.s === (el.sloper || 0))); });
+    $$('[data-e="sloper"] input', editor).forEach(function (inp) {
+      var an = +inp.value === (el.sloper || 0);
+      if (inp.checked !== an) { inp.checked = an; if (an && glideStop) inp.dispatchEvent(new Event("change", { bubbles: true })); }
+    });
+    if (!glideStop && typeof window.fxGlide === "function") glideStop = window.fxGlide(editor);
     var si = $('[data-e="sloperinfo"]', editor);
     if (si) si.textContent = vnr ? "Die untere Auflagefläche fällt nach vorne um " + fmt(el.sloper) + "° ab (" + fmt(Core.keil(CFG, el)) + " mm auf " + fmt(el.tiefe) + " mm Tiefe). Gefräst mit einem V-Fräser " + CFG.werkzeuge[vnr].winkel + "° in mehreren Ebenen." : "Gerade Leiste: waagrechte Auflage, senkrechte Wand.";
   }

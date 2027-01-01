@@ -70,7 +70,7 @@ wp theme delete twentytwentythree twentytwentyfour >/dev/null 2>&1 || true
 wp plugin delete hello akismet >/dev/null 2>&1 || true
 
 info "Shop einrichten und Inhalte anlegen"
-wp rewrite structure '/%postname%/' >/dev/null
+wp rewrite structure '/ratgeber/%postname%/' --category-base=thema >/dev/null
 wp eval-file /setup/seed.php
 wp rewrite flush >/dev/null
 wp cache flush >/dev/null 2>&1 || true

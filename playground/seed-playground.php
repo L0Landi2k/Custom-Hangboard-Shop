@@ -11,7 +11,8 @@ if ( class_exists( 'WC_Install' ) && wc_get_page_id( 'shop' ) < 1 ) {
 	WC_Install::create_pages();
 }
 
-update_option( 'permalink_structure', '/%postname%/' );
+update_option( 'permalink_structure', '/ratgeber/%postname%/' ); // Ratgeber-Artikel unter /ratgeber/…
+update_option( 'category_base', 'thema' );
 require '/wordpress/hb-setup/seed.php';
 
 // Kein Einrichtungsassistent von WooCommerce beim ersten Öffnen des Backends.
