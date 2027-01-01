@@ -161,6 +161,8 @@ p { text-wrap: pretty; }
 .wp-block-details[open] summary::after { transform: rotate(45deg); }
 .wp-block-details > :not(summary) { margin-top: .8rem; color: var(--hb-ink-2); }
 .hb-hinweisbox { background: var(--hb-card); border: 1px solid var(--hb-line); border-left: 4px solid var(--hb-wood); border-radius: var(--hb-radius-s); padding: 1.1rem 1.3rem !important; }
+/* Kästen im Fließtext: genau so breit wie die Textspalte, mittig, am Handy mit Seitenabstand */
+.hb-fliesstext > .hb-hinweisbox, .hb-fliesstext > .hb-wandcheck { box-sizing: border-box; width: calc(100% - 2 * var(--hb-gutter)); max-width: var(--hb-content); margin-inline: auto; }
 .hb-hinweisbox--warnung { border-left-color: #c0612b; background: #fdf3ea; }
 .hb-rechtlich-platzhalter { background: #fff3c4; border: 1px dashed #c9a400; border-radius: var(--hb-radius-s); padding: 1rem 1.2rem !important; color: #5a4500; }
 
@@ -334,7 +336,7 @@ p { text-wrap: pretty; }
 .hb-montage--portabel { --icon: url("../img/icons/portabel.svg"); }
 
 /* Wand-Check (Shortcode hb_wandcheck): Antwort per :has(), ohne JavaScript */
-.hb-wandcheck { margin: 1.5rem 0 2.5rem; padding: clamp(1rem, 3vw, 1.6rem); background: var(--hb-card); border: 1px solid var(--hb-line); border-radius: var(--hb-radius); }
+.hb-wandcheck { margin-block: 1.5rem 2.5rem; padding: clamp(1rem, 3vw, 1.6rem); background: var(--hb-card); border: 1px solid var(--hb-line); border-radius: var(--hb-radius); }
 .hb-wandcheck fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .hb-wandcheck legend { font-family: var(--hb-font-display); font-size: 1.3rem; margin-bottom: .8rem; }
 .hb-wandcheck__optionen { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem; }
