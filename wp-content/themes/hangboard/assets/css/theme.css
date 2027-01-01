@@ -188,7 +188,7 @@ p { text-wrap: pretty; }
 /* Ratgeber-Artikel */
 .hb-beitrag__meta { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: 1.4rem 0 0; font-size: .88rem; color: var(--hb-muted); }
 .hb-beitrag__krumen a { text-decoration: none; }
-.hb-fliesstext > .hb-hinweisbox, .hb-fliesstext > .hb-verzeichnis { box-sizing: border-box; width: calc(100% - 2 * var(--hb-gutter)); max-width: calc(var(--hb-content) + 2.8rem); }
+.hb-fliesstext > .hb-verzeichnis { box-sizing: border-box; width: calc(100% - 2 * var(--hb-gutter)); max-width: var(--hb-content); margin-inline: auto; }
 .hb-fliesstext > .hb-hinweisbox { margin-block: 1.6rem; }
 .hb-hinweisbox > p { margin: 0; }
 .hb-hinweisbox > p + p { margin-top: .4rem; }
