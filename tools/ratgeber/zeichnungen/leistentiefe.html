@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f4efe6;font-family:"DejaVu Sans",Arial,sans-serif}</style></head><body>
+<svg width="1600" height="1073" viewBox="0 0 1600 1073" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="holz" width="60" height="14" patternUnits="userSpaceOnUse"><rect width="60" height="14" fill="#e3c79b"/><path d="M0,7 Q15,3 30,7 T60,7" stroke="#cfae7c" stroke-width="1.5" fill="none"/></pattern>
+</defs>
+<text x="60" y="78" font-size="40" font-weight="bold" fill="#2b2b2b">Leistentiefe: wie viel vom Finger Platz hat</text>
+<text x="60" y="118" font-size="23" fill="#555">Vereinfachter Schnitt seitlich durch eine Leiste, Wand rechts. Die vorderste Fingerkuppe ist etwa 25 mm lang.</text>
+<!-- one panel = g; scale 8 px per mm -->
+<g id="p" font-size="22" fill="#2b2b2b"></g>
+<script>
+const svg=document.querySelector('svg');const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+const tiefen=[25,20,15],S=8;
+tiefen.forEach((d,i)=>{
+ const x0=80+i*500, top=260, wand=x0+400; // wall line right
+ const g=el('g',{});
+ // board section: from front face fx to wall
+ const fx=wand-300; // front face of board (board 300px = 37mm thick)
+ // pocket: cut from front face into board, depth d mm, height 30mm, ledge floor at y=top+300
+ const floor=top+330, h=30*S, back=fx+d*S;
+ el('rect',{x:fx,y:top,width:wand-fx,height:560,fill:'url(#holz)',stroke:'#a88a5a','stroke-width':2},g);
+ el('path',{d:`M${fx-2},${floor-h} L${back-30},${floor-h} Q${back},${floor-h} ${back},${floor-h+30} L${back},${floor-30} Q${back},${floor} ${back-30},${floor} L${fx+40},${floor} Q${fx-2},${floor} ${fx-2},${floor+40} Z`,fill:'#f4efe6'},g);
+ el('rect',{x:wand,y:top-40,width:60,height:640,fill:'#ddd6ca'},g);
+ // fingertip: last segment horizontal on floor, length 25mm, thickness 14mm
+ const L=25*S,T=14*S, tipx=Math.min(back-4, fx+L-10);
+ const fxStart=tipx-L;
+ el('rect',{x:fxStart,y:floor-T,width:L,height:T,rx:T/2,fill:'#e9b99a',stroke:'#b07b5e','stroke-width':2},g);
+ // middle segment going down-left (bent finger)
+ el('path',{d:`M${fxStart+30},${floor-T+4} L${fxStart-110},${floor+150} L${fxStart-20},${floor+190} L${fxStart+70},${floor-6} Z`,fill:'#e9b99a',stroke:'#b07b5e','stroke-width':2},g);
+ el('circle',{cx:fxStart+T/2,cy:floor-T/2,r:T/2,fill:'#e9b99a',stroke:'#b07b5e','stroke-width':2},g);
+ el('rect',{x:fxStart+T/2,y:floor-T+2,width:L-T,height:T-4,fill:'#e9b99a'},g);
+ const tl=el('text',{x:fx+4,y:floor+80,'font-size':20,fill:'#2b2b2b'},g);tl.textContent='Tiefe';
+ // depth dimension
+ el('line',{x1:fx,y1:floor+40,x2:back,y2:floor+40,stroke:'#2b2b2b','stroke-width':2},g);
+ el('line',{x1:fx,y1:floor+28,x2:fx,y2:floor+52,stroke:'#2b2b2b','stroke-width':2},g);
+ el('line',{x1:back,y1:floor+28,x2:back,y2:floor+52,stroke:'#2b2b2b','stroke-width':2},g);
+ const t=el('text',{x:x0+40,y:top-60,'font-size':34,'font-weight':'bold',fill:'#2b2b2b'},g);t.textContent=d+' mm';
+ const share=Math.round(Math.min(d,25)/25*100);
+ const t2=el('text',{x:x0+40,y:top-20,'font-size':22,fill:'#555'},g);t2.textContent=d>=25?'ganze Fingerkuppe liegt auf':'nur etwa '+share+' % der Kuppe liegen auf';
+});
+const n=el('text',{x:60,y:1010,'font-size':22,fill:'#2b2b2b'});n.textContent='Je flacher die Leiste, desto weniger Haut trägt das Gewicht und desto stärker werden Sehnen und Ringbänder belastet.';
+</script>
+</svg></body></html>

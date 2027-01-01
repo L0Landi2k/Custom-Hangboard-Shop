@@ -60,7 +60,7 @@
   "bilder": [
    "ratgeber-leitungssucher.webp"
   ],
-  "woerter": 1071,
+  "woerter": 1086,
   "lesezeit": 5
  },
  {
@@ -81,19 +81,19 @@
  },
  {
   "slug": "hangboard-hochlochziegel-montieren",
-  "titel": "Hangboard an Hochlochziegel montieren: Bohren ohne Schlag, Injektionsmörtel und Montageplatte",
+  "titel": "Hangboard an Hochlochziegel montieren: ohne Schlag bohren, lange Dübel, Montageplatte",
   "seo_titel": "Hangboard an Hochlochziegel & Lochstein montieren",
-  "auszug": "Lochziegel sind tückisch: Der Bohrer fällt in Hohlräume, normale Dübel drehen durch. Wie du richtig bohrst, wann Injektionsmörtel mit Siebhülse sinnvoll ist und warum eine Montageplatte hilft.",
+  "auszug": "Hält ein Dübel im Hochlochziegel ein Hangboard? Ja, wenn du ohne Schlag bohrst, lange Dübel nimmst und die Last mit einer Montageplatte verteilst. Mit Herstellerwerten.",
   "kategorie": "Montage",
   "bild": "ratgeber-hochlochziegel.webp",
   "bild_alt": "Hand hält Siebhülse und Gewindestange vor einer Ziegelwand mit frisch gebohrtem Loch",
   "datum": "2027-01-07",
   "datei": "hangboard-hochlochziegel-montieren.html",
   "bilder": [
-   "ratgeber-siebhuelse-schema.webp"
+   "ratgeber-duebel-hochlochziegel.webp"
   ],
-  "woerter": 1084,
-  "lesezeit": 5
+  "woerter": 1298,
+  "lesezeit": 6
  },
  {
   "slug": "hangboard-holz-pflegen",
@@ -102,13 +102,13 @@
   "auszug": "Darf man ein Holz-Hangboard abwischen? Wie entfernst du Chalk, wann wird geschliffen und geölt, und wie reagieren Buche, Esche und Ahorn auf Feuchtigkeit? Tipps vom Schreiner.",
   "kategorie": "Holzpflege",
   "bild": "ratgeber-holz-buersten.webp",
-  "bild_alt": "Weiche Bürste entfernt Chalk aus einer Leiste eines Hangboards aus Buchenholz",
+  "bild_alt": "Kletterbürste mit Naturborsten entfernt Chalk aus einer Leiste eines Hangboards aus Buchenholz",
   "datum": "2027-01-08",
   "datei": "hangboard-holz-pflegen.html",
   "bilder": [
-   "ratgeber-holz-oelen.webp"
+   "ratgeber-holz-schleifen.webp"
   ],
-  "woerter": 1302,
+  "woerter": 1352,
   "lesezeit": 7
  }
 ]

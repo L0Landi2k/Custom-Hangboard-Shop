@@ -94,7 +94,7 @@ Aus den Studien lassen sich ein paar robuste Leitlinien ableiten:
 
 Wie oft, wie lange und wie intensiv du konkret trainieren solltest, erklären wir ausführlich im Artikel [Wie oft hangboarden?](/ratgeber/wie-oft-hangboarden/). Ob du mit Körpergewicht, Zusatzgewicht oder Entlastung trainieren solltest, steht in [Körpergewicht, Zusatzgewicht oder Entlastung](/ratgeber/hangboard-zusatzgewicht-entlastung/).
 
-![Trainingstagebuch, Timer und Chalkbag auf einem Tisch, im Hintergrund ein Hangboard](ratgeber-trainingstagebuch.webp "Wer Leiste, Dauer und Gewicht notiert, sieht Fortschritte schwarz auf weiß.")
+![Trainingstagebuch, Timer, Chalkbag und Tape auf einem Schreibtisch](ratgeber-trainingstagebuch.webp "Wer Leiste, Dauer und Gewicht notiert, sieht Fortschritte schwarz auf weiß.")
 
 ## Wo die Forschung noch Lücken hat
 
