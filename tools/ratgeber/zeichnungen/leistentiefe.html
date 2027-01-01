@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f4efe6;font-family:"DejaVu Sans",Arial,sans-serif}</style></head><body>
+<svg width="1600" height="1073" viewBox="0 0 1600 1073" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="holz" width="60" height="14" patternUnits="userSpaceOnUse"><rect width="60" height="14" fill="#e6cda3"/><path d="M0,7 Q15,3 30,7 T60,7" stroke="#d3b585" stroke-width="1.5" fill="none"/></pattern>
+<linearGradient id="haut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c7aa"/><stop offset="1" stop-color="#e2a988"/></linearGradient>
+</defs>
+<text x="60" y="78" font-size="40" font-weight="bold" fill="#2b2b2b">Leistentiefe: wie viel vom Finger aufliegt</text>
+<text x="60" y="118" font-size="23" fill="#555">Seitlicher Schnitt durch eine Leiste, Finger im Halbcrimp. Maßstäblich, Fingerendglied etwa 24 mm lang.</text>
+<g id="panels"></g>
+<text x="60" y="1000" font-size="22" fill="#2b2b2b">Auf einer flachen Leiste trägt nur die vordere Fingerkuppe. Der Rest des Endglieds ragt frei über die Kante.</text>
+<text x="60" y="1032" font-size="22" fill="#2b2b2b">Weniger Auflage heißt: mehr Druck auf die Haut und mehr Kraft, die Sehnen und Ringbänder halten müssen.</text>
+<script>
+const NS='http://www.w3.org/2000/svg',root=document.getElementById('panels');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const S=5.6;            // px per mm
+const DIST=24, MID=27, PROX=70;   // Fingerglieder in mm
+const TD=12.5, TM=15, TP=17;      // Dicke in mm
+const R=3;            // Kantenradius der Leiste
+[25,20,15].forEach((d,i)=>{
+  const cp=el('clipPath',{id:'c'+i},root);el('rect',{x:0,y:280,width:500,height:660},cp);const g0=el('g',{transform:`translate(${40+i*520},0)`},root);const g=el('g',{'clip-path':`url(#c${i})`},g0);
+  const Y=560;                 // Leistenboden (y)
+  const F=250;                 // Vorderkante Brett (x)
+  const W=F+45*S;              // Wand
+  const H=26*S;                // Taschenhöhe
+  const back=F+d*S;
+  // Brett mit Tasche
+  el('rect',{x:F,y:Y-H-130,width:W-F,height:H+130+400,fill:'url(#holz)'},g);
+  el('path',{d:`M${F-1},${Y-H} L${back-14},${Y-H} Q${back},${Y-H} ${back},${Y-H+14} L${back},${Y-14} Q${back},${Y} ${back-14},${Y} L${F+R*S},${Y} Q${F},${Y} ${F},${Y+R*S} L${F-1},${Y+R*S} Z`,fill:'#f4efe6'},g);
+  el('path',{d:`M${F},${Y-H-130} V${Y-H} M${F},${Y+R*S} V${Y+400} M${F},${Y-H} H${back-14} Q${back},${Y-H} ${back},${Y-H+14} V${Y-14} Q${back},${Y} ${back-14},${Y} H${F+R*S} Q${F},${Y} ${F},${Y+R*S}`,fill:'none',stroke:'#a88a5a','stroke-width':2},g);
+  el('rect',{x:W,y:Y-H-150,width:60,height:H+600,fill:'#ddd6ca'},g);
+  // Finger: Spitze 1,5 mm vor der Rückwand, Unterseite auf dem Leistenboden
+  const tip=back-1.5*S;
+  const dip=tip-DIST*S;               // Endgelenk (x), Mitte auf Höhe Y-TD/2
+  const cy=Y-TD*S/2;
+  // Halbcrimp: Endglied waagrecht, Endgelenk ca. 30 Grad gebeugt, Mittelgelenk ca. 60 Grad, Grundglied haengt senkrecht
+  const rad=x=>x*Math.PI/180;
+  const a1=rad(180-30), a2=rad(180-30-60);
+  const dcy=cy;                                   // Endgelenk-Mittelpunkt
+  const px=dip+Math.cos(a1)*MID*S, py=dcy+Math.sin(a1)*MID*S;   // Mittelgelenk
+  const mx=px+Math.cos(a2)*PROX*S, my2=py+Math.sin(a2)*PROX*S;  // Richtung Hand
+  const shapes=[];
+  function glied(x1,y1,x2,y2,t1,t2){const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;
+    const r1=t1/2,r2=t2/2;
+    return `M${x1+nx*r1},${y1+ny*r1} L${x2+nx*r2},${y2+ny*r2} L${x2-nx*r2},${y2-ny*r2} L${x1-nx*r1},${y1-ny*r1} Z M${x1-r1},${y1} a${r1},${r1} 0 1,0 ${2*r1},0 a${r1},${r1} 0 1,0 ${-2*r1},0 M${x2-r2},${y2} a${r2},${r2} 0 1,0 ${2*r2},0 a${r2},${r2} 0 1,0 ${-2*r2},0`;}
+  // Endglied: flache Unterseite (liegt auf), runde Kuppe
+  shapes.push(`M${dip},${Y} L${tip-TD*S*0.45},${Y} Q${tip},${Y} ${tip},${cy} Q${tip},${Y-TD*S} ${tip-TD*S*0.55},${Y-TD*S} L${dip},${Y-TD*S} Z M${dip-TD*S/2},${dcy} a${TD*S/2},${TD*S/2} 0 1,0 ${TD*S},0 a${TD*S/2},${TD*S/2} 0 1,0 ${-TD*S},0`);
+  shapes.push(glied(dip,dcy,px,py,TD*S,TM*S));
+  shapes.push(glied(px,py,mx,my2,TM*S*1.05,TP*S));
+  const pip=px;
+  const fg=el('g',{},g);
+  shapes.forEach(s=>el('path',{d:s,fill:'none',stroke:'#a9705a','stroke-width':4,'stroke-linejoin':'round'},fg));
+  shapes.forEach(s=>el('path',{d:s,fill:'url(#haut)'},fg));
+  // Fade nach unten
+  
+  // Fingernagel
+  el('path',{d:`M${tip-13*S},${Y-TD*S*0.98} L${tip-TD*S*0.6},${Y-TD*S*0.98} Q${tip-1.2*S},${Y-TD*S*0.9} ${tip-1.5*S},${Y-TD*S*0.62}`,fill:'none',stroke:'#c98f78','stroke-width':5,'stroke-linecap':'round'},fg);
+  // Gelenkfalten
+  // Auflage markieren (Kontakt nur auf dem Leistenboden)
+  const c0=Math.max(F+R*S, dip), c1=tip-TD*S*0.3;
+  el('line',{x1:c0,y1:Y+1,x2:c1,y2:Y+1,stroke:'#b3261e','stroke-width':7,'stroke-linecap':'round'},g);
+  const auflage=Math.round((c1-c0)/S);
+  if(F-S>dip){ // frei ueberstehender Teil des Endglieds
+    el('path',{d:`M${dip},${Y+8} V${Y+18} H${F} V${Y+8}`,fill:'none',stroke:'#555','stroke-width':2,'stroke-dasharray':'5 4'},g);
+    const tf=el('text',{x:dip-70,y:Y+44,'font-size':18,fill:'#555'},g);tf.textContent='frei, ohne Auflage';
+  }
+  // Masslinie Tiefe unter der Leiste im Holz
+  const my=Y+70;
+  el('path',{d:`M${F},${my-12} V${my+12} M${back},${my-12} V${my+12} M${F},${my} H${back}`,stroke:'#2b2b2b','stroke-width':2,fill:'none'},g);
+  const tl=el('text',{x:F+6,y:my+34,'font-size':19,fill:'#2b2b2b'},g);tl.textContent='Tiefe '+d+' mm';
+  const t=el('text',{x:20,y:200,'font-size':34,'font-weight':'bold',fill:'#2b2b2b'},g0);t.textContent=d+' mm Leiste';
+  const t2=el('text',{x:20,y:238,'font-size':22,fill:'#b3261e'},g0);t2.textContent='Auflage (rot): etwa '+auflage+' mm';
+  const t3=el('text',{x:20,y:268,'font-size':20,fill:'#555'},g0);
+  t3.textContent= d>=25 ? 'Endglied liegt fast ganz auf' : 'Endglied ragt '+Math.round((F-dip)/S)+' mm über die Kante';
+});
+</script>
+<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4efe6" stop-opacity="0"/><stop offset="0.6" stop-color="#f4efe6" stop-opacity="1"/></linearGradient></defs>
+</svg></body></html>

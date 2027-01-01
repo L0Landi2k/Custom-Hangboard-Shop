@@ -115,3 +115,24 @@ add_filter(
 /* Auszugslänge für Ratgeber-Karten. */
 add_filter( 'excerpt_length', fn() => 26 );
 add_filter( 'excerpt_more', fn() => ' …' );
+
+/* Ratgeber: Lesezeit in Minuten (beim Einrichten gespeichert, sonst aus dem Text geschätzt). */
+function hb_lesezeit( $id = 0 ) {
+	$id = $id ? $id : get_the_ID();
+	$m  = (int) get_post_meta( $id, '_hb_lesezeit', true );
+	if ( ! $m ) {
+		$woerter = count( preg_split( '/\s+/u', trim( wp_strip_all_tags( get_post_field( 'post_content', $id ) ) ), -1, PREG_SPLIT_NO_EMPTY ) );
+		$m       = max( 1, (int) round( $woerter / 200 ) );
+	}
+	return $m;
+}
+
+/* Ratgeber: erste Kategorie eines Beitrags (ohne "Allgemein"). */
+function hb_beitrag_kategorie( $id = 0 ) {
+	foreach ( get_the_category( $id ? $id : get_the_ID() ) as $k ) {
+		if ( ! in_array( $k->slug, array( 'allgemein', 'uncategorized' ), true ) ) {
+			return $k;
+		}
+	}
+	return null;
+}
