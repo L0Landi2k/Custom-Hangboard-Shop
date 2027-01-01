@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Hangboard Shop
  * Description:       Hangboard-Konfigurator für WooCommerce: Konfigurator auf der Produktseite, serverseitige Preis- und Fräsregelprüfung, NC-HOPS-.hop-Export pro Bestellung, SEO-Grundlagen und Tracking mit Einwilligung.
- * Version:           1.0.3
+ * Version:           1.1.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HBS_VERSION', '1.0.3' );
+define( 'HBS_VERSION', '1.1.0' );
 define( 'HBS_DATEI', __FILE__ );
 define( 'HBS_PFAD', plugin_dir_path( __FILE__ ) );
 define( 'HBS_URL', plugin_dir_url( __FILE__ ) );
@@ -26,6 +26,7 @@ require_once HBS_PFAD . 'includes/class-hbs.php';
 require_once HBS_PFAD . 'includes/class-hbs-einstellungen.php';
 require_once HBS_PFAD . 'includes/class-hbs-shop.php';
 require_once HBS_PFAD . 'includes/class-hbs-fertigung.php';
+require_once HBS_PFAD . 'includes/class-hbs-mails.php';
 require_once HBS_PFAD . 'includes/class-hbs-shortcodes.php';
 require_once HBS_PFAD . 'includes/class-hbs-seo.php';
 require_once HBS_PFAD . 'includes/class-hbs-tracking.php';
@@ -51,6 +52,7 @@ add_action(
 		if ( class_exists( 'WooCommerce' ) ) {
 			HBS_Shop::init();
 			HBS_Fertigung::init();
+			HBS_Mails::init();
 		} else {
 			add_action(
 				'admin_notices',

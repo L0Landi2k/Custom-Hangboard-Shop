@@ -20,13 +20,23 @@ Bereits automatisch geprüft (siehe CI): PHP-Syntax, Python-Tests, Gleichheit Py
 - [ ] „Link teilen“ → Link in privatem Fenster öffnen → gleiches Brett
 - [ ] Seite neu laden → Entwurf bleibt erhalten
 - [ ] Handy: untere Leiste mit Preis, alle Reiter erreichbar
+- [ ] Handy: Griff mit dem Finger ziehen, Wischen neben dem Brett scrollt die Seite
+- [ ] Startbretter zeigen das Niveau (Einsteiger, Fortgeschritten, Profi, …)
+- [ ] Gewicht und Maße in der Preisbox ändern sich mit Länge, Dicke, Holzart
+- [ ] Pro 650 laden → „Gut zu wissen“ nennt Mono, flache Leisten, Zweifingertaschen; Einstieg 580 → keine Hinweise
+- [ ] i-Symbole antippen → Erklärung erscheint, Tippen daneben oder × schließt
+- [ ] „Speichern“ → Name → erscheint unter „Meine gespeicherten Boards“, Öffnen/Link/Löschen
+- [ ] Versandkosten und voraussichtliches Versanddatum stehen unter dem Preis
 
 ## Kauf
 
 - [ ] Brett + Befestigungs-Set in den Warenkorb → beide Positionen, richtige Preise
 - [ ] Menge 2 → Preis verdoppelt
 - [ ] Versand: unter 150 € 6,90 €, darüber kostenlos; Österreich 14,90 €
-- [ ] Kasse mit Vorkasse → Bestellbestätigung, Mail an Kunde und Shop
+- [ ] Warenkorb: Box mit Skizze, Gewicht, Lieferzeit; „Im Konfigurator ändern“ → ändern → „Änderung übernehmen“ ersetzt das Board
+- [ ] Kasse: Häkchen „Bewertung“ ist **nicht** vorausgewählt
+- [ ] Kasse mit Vorkasse → Bestellbestätigung mit Skizze, Mail an Kunde und Shop
+- [ ] Status „In Fertigung“ → Mail an Kunde; „Fertiggestellt“ mit Bewertungs-Häkchen → Aktion unter WooCommerce → Status → Geplante Aktionen („hbs_bewertung_senden“)
 - [ ] Mit Germanized/PayPal (nach `--empfohlen`): Pflicht-Checkboxen, PayPal-Sandbox
 
 ## Backend
@@ -42,6 +52,7 @@ Bereits automatisch geprüft (siehe CI): PHP-Syntax, Python-Tests, Gleichheit Py
 ## Seiten
 
 - [ ] Alle Menüpunkte, Footer-Links, 404-Seite
+- [ ] Befestigung: Wand-Check, jede Wand anklicken → passende Antwort und Set-Links
 - [ ] Kontaktformular → Mail kommt an
 - [ ] Seite im Editor ändern → Ansicht stimmt
 - [ ] Teilen auf WhatsApp (Vorschau mit Bild)

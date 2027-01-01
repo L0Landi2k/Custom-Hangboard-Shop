@@ -84,12 +84,12 @@ class HBS_Einstellungen {
 		echo '<tr><th colspan="2"><h3 style="margin:0">Holz</h3></th></tr>';
 		$zeilen = array();
 		foreach ( HBS_Konfiguration::materialien( $e ) as $m ) {
-			$zeilen[] = implode( ' | ', array( $m['name'], $m['m3'], $m['farbe'], $m['text'] ) );
+			$zeilen[] = implode( ' | ', array( $m['name'], $m['m3'], $m['farbe'], $m['text'], $m['dichte'] ) );
 		}
 		self::zeile(
 			'Holzarten',
 			'<textarea name="materialien" rows="6" class="large-text code">' . esc_textarea( implode( "\n", $zeilen ) ) . '</textarea>',
-			'Eine Holzart pro Zeile: <code>Name | Preis je m³ in € | Farbe (#hex, für die 3D-Ansicht) | kurze Beschreibung</code>. Neue Holzart = neue Zeile, sie erscheint sofort im Konfigurator.'
+			'Eine Holzart pro Zeile: <code>Name | Preis je m³ in € | Farbe (#hex, für die 3D-Ansicht) | kurze Beschreibung | Dichte in kg/m³</code>. Die Dichte braucht der Konfigurator für das angezeigte Gewicht (Richtwerte: Buche 720, Esche 690, Ahorn 630). Neue Holzart = neue Zeile, sie erscheint sofort im Konfigurator.'
 		);
 		self::zeile( 'Verschnittfaktor', self::zahl( 'preise[verschnitt]', $p['verschnitt'], '0.05', '×' ), 'Fertiges Brettvolumen × Faktor = eingekauftes Holz. 1,4 heißt 40 % Verschnitt. Beispiel: 600 × 180 × 35 mm Buche = 3,78 dm³ × 1,4 × 1.600 €/m³ = 8,47 €.' );
 		echo '<tr><th colspan="2"><h3 style="margin:0">Fertigung</h3></th></tr>';
@@ -105,7 +105,12 @@ class HBS_Einstellungen {
 		self::zeile( 'Längenfaktor', self::zahl( 'preise[laenge_prozent]', $p['laenge_prozent'], '0.5', '% je 100 mm' ), 'Wirkt auf die Fertigung (nicht aufs Holz, das wächst schon mit der Länge). Bei 5 % und Basis 600 mm: 1.500 mm = Faktor 1,45, 400 mm = Faktor 0,9.' );
 		self::zeile( 'Kleinster Faktor', self::zahl( 'preise[faktor_min]', $p['faktor_min'], '0.05', '×' ), 'Kurze Bretter werden höchstens so weit günstiger.' );
 		echo '<tr><th colspan="2"><h3 style="margin:0">Konfigurator</h3></th></tr>';
-		self::zeile( 'Lieferzeit-Hinweis', self::text( 'lieferzeit', $e['lieferzeit'] ), 'Steht im Konfigurator unter dem Preis.' );
+		self::zeile( 'Lieferzeit-Hinweis', self::text( 'lieferzeit', $e['lieferzeit'] ), 'Steht im Konfigurator unter dem Preis, im Warenkorb und in der Kasse.' );
+		self::zeile( 'Fertigungszeit', self::zahl( 'fertigung_min', $e['fertigung_min'], '1', '' ) . ' bis ' . self::zahl( 'fertigung_max', $e['fertigung_max'], '1', 'Werktage' ), 'Daraus rechnet der Konfigurator das voraussichtliche Versanddatum (Mo–Fr, Bestellungen nach 14 Uhr zählen ab dem nächsten Werktag). Bundesweite Feiertage werden übersprungen.' );
+		self::zeile( 'Versandkosten-Hinweis', self::text( 'versand_text', $e['versand_text'], 'large-text', 'leer = automatisch aus den WooCommerce-Versandzonen' ), 'Steht im Konfigurator direkt unter dem Preis. Leer lassen, dann liest der Shop die Kosten aus WooCommerce → Einstellungen → Versand.' );
+		echo '<tr><th colspan="2"><h3 style="margin:0">Mails nach dem Kauf</h3></th></tr>';
+		self::zeile( 'Bitte um Bewertung nach', self::zahl( 'bewertung_tage', $e['bewertung_tage'], '1', 'Tagen nach „Fertiggestellt“' ), 'Geht nur an Kunden, die an der Kasse ausdrücklich zugestimmt haben (Häkchen). 0 = nie senden.' );
+		self::zeile( 'Link für Bewertungen', self::text( 'bewertung_url', $e['bewertung_url'], 'large-text', 'https://g.page/r/…/review' ), 'Zum Beispiel dein Google-Bewertungslink. Leer = Kunden antworten einfach auf die Mail (gern mit Foto).' );
 		self::zeile( 'Max. Griffe je Brett', self::zahl( 'max_griffe', $e['max_griffe'], '1', '' ) );
 		self::zeile( 'Max. Bretthöhe im Konfigurator', self::zahl( 'ui_max_hoehe', $e['ui_max_hoehe'], '1', 'mm' ), 'Die Maschine kann bis zur Spannhöhe (900 mm); für Hangboards reichen 400 mm.' );
 	}
@@ -180,12 +185,20 @@ class HBS_Einstellungen {
 						'farbe' => isset( $t[2] ) && sanitize_hex_color( $t[2] ) ? sanitize_hex_color( $t[2] ) : '#d9b68a',
 						'text'  => isset( $t[3] ) ? sanitize_text_field( $t[3] ) : '',
 					);
+					if ( isset( $t[4] ) && is_numeric( str_replace( ',', '.', $t[4] ) ) && (float) str_replace( ',', '.', $t[4] ) > 0 ) {
+						$mats[ count( $mats ) - 1 ]['dichte'] = (float) str_replace( ',', '.', $t[4] );
+					}
 				}
 			}
 			if ( $mats ) {
 				$e['materialien'] = $mats;
 			}
 			$e['lieferzeit']   = sanitize_text_field( $post['lieferzeit'] ?? '' );
+			$e['fertigung_min'] = max( 0, min( 120, (int) ( $post['fertigung_min'] ?? 7 ) ) );
+			$e['fertigung_max'] = max( $e['fertigung_min'], min( 120, (int) ( $post['fertigung_max'] ?? 10 ) ) );
+			$e['versand_text']  = sanitize_text_field( $post['versand_text'] ?? '' );
+			$e['bewertung_tage'] = max( 0, min( 90, (int) ( $post['bewertung_tage'] ?? 14 ) ) );
+			$e['bewertung_url']  = esc_url_raw( $post['bewertung_url'] ?? '' );
 			$e['max_griffe']   = max( 1, min( 60, (int) ( $post['max_griffe'] ?? 24 ) ) );
 			$e['ui_max_hoehe'] = max( 80, min( 900, (int) ( $post['ui_max_hoehe'] ?? 400 ) ) );
 		} elseif ( 'fertigung' === $tab ) {

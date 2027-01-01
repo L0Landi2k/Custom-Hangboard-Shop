@@ -38,7 +38,7 @@ $hb_img = get_template_directory_uri() . '/assets/img/';
 
 <!-- wp:column {"className":"hb-werkstatt__bildspalte"} -->
 <div class="wp-block-column hb-werkstatt__bildspalte"><!-- wp:image {"className":"hb-werkstatt__bild"} -->
-<figure class="wp-block-image hb-werkstatt__bild"><img src="<?php echo esc_url( $hb_img . 'detail-leiste.webp' ); ?>" alt="Nahaufnahme einer gefrästen Leiste mit gerundeten Ecken"/><figcaption class="wp-element-caption">Platzhalterbild: hier kommt ein Foto aus der Werkstatt hin.</figcaption></figure>
+<figure class="wp-block-image hb-werkstatt__bild"><img src="<?php echo esc_url( $hb_img . 'detail-leiste.webp' ); ?>" width="1200" height="1000" loading="lazy" decoding="async" alt="Nahaufnahme einer gefrästen Leiste mit gerundeten Ecken"/><figcaption class="wp-element-caption">Platzhalterbild: hier kommt ein Foto aus der Werkstatt hin.</figcaption></figure>
 <!-- /wp:image --></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns --></section>

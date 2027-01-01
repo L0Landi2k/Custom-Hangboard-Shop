@@ -24,6 +24,7 @@ foreach ( $in['faelle'] as $z ) {
 		'ok'     => $r['ok'],
 		'fehler' => $r['fehler'],
 		'preis'  => $r['zustand'] ? HBS_Konfiguration::preis( $r['zustand'], $einst ) : null,
+		'kg'     => $r['zustand'] ? HBS_Konfiguration::gewicht( $r['zustand'], $einst ) : null,
 		'wz'     => $wz,
 	);
 }

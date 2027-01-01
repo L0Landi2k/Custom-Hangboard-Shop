@@ -32,13 +32,18 @@ class HBS_Konfiguration {
 				'faktor_min'     => 0.8,
 			),
 			'materialien'     => array(
-				array( 'name' => 'Buche', 'm3' => 1600, 'farbe' => '#d9b68a', 'text' => 'Hart, fein, klassisch hell. Unser Standard.' ),
-				array( 'name' => 'Esche', 'm3' => 1800, 'farbe' => '#e2cba3', 'text' => 'Zäh und elastisch, lebhafte Maserung.' ),
-				array( 'name' => 'Ahorn', 'm3' => 2200, 'farbe' => '#efdcbc', 'text' => 'Sehr hell, sehr glatte Oberfläche.' ),
+				array( 'name' => 'Buche', 'm3' => 1600, 'farbe' => '#d9b68a', 'text' => 'Hart, fein, klassisch hell. Unser Standard.', 'dichte' => 720 ),
+				array( 'name' => 'Esche', 'm3' => 1800, 'farbe' => '#e2cba3', 'text' => 'Zäh und elastisch, lebhafte Maserung.', 'dichte' => 690 ),
+				array( 'name' => 'Ahorn', 'm3' => 2200, 'farbe' => '#efdcbc', 'text' => 'Sehr hell, sehr glatte Oberfläche.', 'dichte' => 630 ),
 			),
 			'max_griffe'      => 24,
 			'ui_max_hoehe'    => 400,
 			'lieferzeit'      => 'Gefertigt in 7–10 Werktagen',
+			'fertigung_min'   => 7,
+			'fertigung_max'   => 10,
+			'versand_text'    => '',
+			'bewertung_tage'  => 14,
+			'bewertung_url'   => '',
 			'werkzeuge_json'  => '',
 			'ga4_id'          => '',
 			'meta_pixel_id'   => '',
@@ -173,10 +178,34 @@ class HBS_Konfiguration {
 				$m['m3'] = isset( $m['satz'] ) ? (float) $m['satz'] * 1000 : 0;
 			}
 			$m['m3'] = (float) $m['m3'];
+			$m['dichte'] = isset( $m['dichte'] ) && (float) $m['dichte'] > 0 ? (float) $m['dichte'] : self::dichte_standard( isset( $m['name'] ) ? $m['name'] : '' );
 			unset( $m['satz'] );
 			$aus[] = $m;
 		}
 		return $aus;
+	}
+
+	/** Rohdichte lufttrocken in kg/m3 (Richtwerte), wie DICHTE in konfigurator-core.js. */
+	public static function dichte_standard( $name ) {
+		$d = array( 'Buche' => 720, 'Esche' => 690, 'Ahorn' => 630, 'Eiche' => 710, 'Nussbaum' => 640 );
+		return isset( $d[ $name ] ) ? (float) $d[ $name ] : 700.0;
+	}
+
+	/** Ungefaehres Gewicht in kg (Brett minus Griffe), wie gewicht() in konfigurator-core.js. */
+	public static function gewicht( array $s, array $einst, array $cfg = array() ) {
+		$cfg    = $cfg ? $cfg : self::werkzeug_cfg( $einst );
+		$b      = $s['brett'];
+		$dichte = self::dichte_standard( $b['material'] );
+		foreach ( self::materialien( $einst ) as $m ) {
+			if ( $m['name'] === $b['material'] ) {
+				$dichte = $m['dichte'];
+			}
+		}
+		$vol = $b['laenge_x'] * $b['hoehe_y'] * $b['dicke_z'];
+		foreach ( $s['elemente'] as $e ) {
+			$vol -= max( 0, $e['breite'] * $e['hoehe'] * $e['tiefe'] - $e['breite'] * self::keil( $cfg, $e ) * $e['tiefe'] / 2 );
+		}
+		return max( 0, $vol ) * 1e-9 * $dichte;
 	}
 
 	public static function tan_grad( $g ) {
@@ -458,6 +487,11 @@ class HBS_Konfiguration {
 			'Griffe'     => $n . ' ' . ( 1 === $n ? 'Griff' : 'Griffe' ) . ( $sl ? ', davon ' . $sl . ' Sloper' : '' ),
 			'Oberkante'  => $kante,
 		);
+	}
+
+	/** Gewicht als Text, z. B. "ca. 2,4 kg". */
+	public static function gewicht_text( $kg ) {
+		return 'ca. ' . str_replace( '.', ',', sprintf( '%.1f', $kg ) ) . ' kg';
 	}
 }
 

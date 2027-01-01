@@ -166,7 +166,11 @@ class HBS_Shop {
 
 	public static function preis_setzen_item( $item ) {
 		if ( isset( $item[ self::KEY ]['zustand'] ) ) {
-			$item['data']->set_price( HBS_Konfiguration::preis( $item[ self::KEY ]['zustand'], HBS::einst() ) );
+			$e = HBS::einst();
+			$item['data']->set_price( HBS_Konfiguration::preis( $item[ self::KEY ]['zustand'], $e ) );
+			// Gewicht fuer gewichtsbasierte Versandregeln (WooCommerce rechnet in der eingestellten Einheit).
+			$kg = HBS_Konfiguration::gewicht( $item[ self::KEY ]['zustand'], $e );
+			$item['data']->set_weight( round( function_exists( 'wc_get_weight' ) ? wc_get_weight( $kg, get_option( 'woocommerce_weight_unit', 'kg' ), 'kg' ) : $kg, 2 ) );
 		}
 		return $item;
 	}
@@ -183,9 +187,7 @@ class HBS_Shop {
 			return;
 		}
 		foreach ( $cart->get_cart() as $item ) {
-			if ( isset( $item[ self::KEY ]['zustand'] ) ) {
-				$item['data']->set_price( HBS_Konfiguration::preis( $item[ self::KEY ]['zustand'], HBS::einst() ) );
-			}
+			self::preis_setzen_item( $item );
 		}
 	}
 
@@ -206,18 +208,31 @@ class HBS_Shop {
 			}
 		}
 		self::$sets_laufen = false;
+		// Aus dem Warenkorb heraus bearbeitet: altes Board ersetzen statt ein zweites hinzuzufügen.
+		// phpcs:ignore WordPress.Security.NonceVerification
+		$alt = isset( $_REQUEST['hbs_ersetze'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['hbs_ersetze'] ) ) : '';
+		if ( $alt && $alt !== $key && isset( WC()->cart->cart_contents[ $alt ][ self::KEY ] ) ) {
+			WC()->cart->remove_cart_item( $alt );
+			wc_add_notice( 'Dein geändertes Board ersetzt das bisherige im Warenkorb.', 'success' );
+		}
 	}
 
 	public static function anzeige_daten( $daten, $item ) {
 		if ( ! isset( $item[ self::KEY ]['zustand'] ) ) {
 			return $daten;
 		}
-		foreach ( HBS_Konfiguration::zusammenfassung( $item[ self::KEY ]['zustand'], HBS_Konfiguration::werkzeug_cfg( HBS::einst() ) ) as $k => $v ) {
+		$e   = HBS::einst();
+		$cfg = HBS_Konfiguration::werkzeug_cfg( $e );
+		foreach ( HBS_Konfiguration::zusammenfassung( $item[ self::KEY ]['zustand'], $cfg ) as $k => $v ) {
 			$daten[] = array(
 				'key'   => $k,
 				'value' => $v,
 			);
 		}
+		$daten[] = array(
+			'key'   => 'Gewicht',
+			'value' => HBS_Konfiguration::gewicht_text( HBS_Konfiguration::gewicht( $item[ self::KEY ]['zustand'], $e, $cfg ) ),
+		);
 		return $daten;
 	}
 

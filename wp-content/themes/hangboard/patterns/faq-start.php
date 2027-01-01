@@ -52,7 +52,7 @@
 
 <!-- wp:details -->
 <details class="wp-block-details"><summary>Kann ich mein Brett in der Mietwohnung nutzen?</summary><!-- wp:paragraph -->
-<p>Ja. Mit dem portablen Set hängst du das Brett ohne Bohren an eine Klimmzugstange, einen Balken oder einen Baum. Für die Wand gibt es Sets für Beton, Vollziegel und Holzbalken.</p>
+<p>Ja. Mit dem portablen Set hängst du das Brett ohne Bohren an eine Klimmzugstange, einen Balken oder einen Baum. Für die Wand gibt es Sets für Beton, Vollziegel und Holzbalken. Welches zu deiner Wand passt, zeigt dir der <a href="<?php echo esc_url( home_url( '/befestigung/#wandcheck' ) ); ?>">Wand-Check</a>.</p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details --></div>
 <!-- /wp:column --></div>
