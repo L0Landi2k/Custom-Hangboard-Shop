@@ -1,0 +1,94 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "useRootPaddingAwareAlignments": true,
+    "layout": { "contentSize": "760px", "wideSize": "1280px" },
+    "color": {
+      "defaultPalette": false,
+      "defaultGradients": false,
+      "custom": true,
+      "palette": [
+        { "slug": "ink", "name": "Tinte", "color": "#16140f" },
+        { "slug": "ink-2", "name": "Tinte hell", "color": "#2a2620" },
+        { "slug": "paper", "name": "Papier", "color": "#f6f2ea" },
+        { "slug": "paper-2", "name": "Papier dunkel", "color": "#ede6d9" },
+        { "slug": "card", "name": "Karte", "color": "#fffdf8" },
+        { "slug": "line", "name": "Linie", "color": "#ddd3c2" },
+        { "slug": "muted", "name": "Gedämpft", "color": "#6d6457" },
+        { "slug": "wood", "name": "Holz", "color": "#b98a52" },
+        { "slug": "accent", "name": "Waldgrün", "color": "#1f4d3a" }
+      ]
+    },
+    "typography": {
+      "defaultFontSizes": false,
+      "fluid": true,
+      "fontFamilies": [
+        {
+          "slug": "display", "name": "Fraunces (Überschriften)",
+          "fontFamily": "Fraunces, Georgia, 'Times New Roman', serif",
+          "fontFace": [
+            { "fontFamily": "Fraunces", "fontStyle": "normal", "fontWeight": "300 900", "fontDisplay": "swap", "src": ["file:./assets/fonts/fraunces-wght.woff2"] },
+            { "fontFamily": "Fraunces", "fontStyle": "italic", "fontWeight": "300 900", "fontDisplay": "swap", "src": ["file:./assets/fonts/fraunces-wght-italic.woff2"] }
+          ]
+        },
+        {
+          "slug": "body", "name": "Inter (Text)",
+          "fontFamily": "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+          "fontFace": [
+            { "fontFamily": "Inter", "fontStyle": "normal", "fontWeight": "100 900", "fontDisplay": "swap", "src": ["file:./assets/fonts/inter-wght.woff2"] }
+          ]
+        },
+        {
+          "slug": "mono", "name": "JetBrains Mono (Maße)",
+          "fontFamily": "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
+          "fontFace": [
+            { "fontFamily": "JetBrains Mono", "fontStyle": "normal", "fontWeight": "400", "fontDisplay": "swap", "src": ["file:./assets/fonts/jetbrains-mono-400.woff2"] }
+          ]
+        }
+      ],
+      "fontSizes": [
+        { "slug": "small", "name": "Klein", "size": "0.875rem", "fluid": false },
+        { "slug": "medium", "name": "Normal", "size": "1.0625rem", "fluid": false },
+        { "slug": "large", "name": "Groß", "size": "1.25rem", "fluid": { "min": "1.125rem", "max": "1.25rem" } },
+        { "slug": "x-large", "name": "Sehr groß", "size": "2rem", "fluid": { "min": "1.6rem", "max": "2rem" } },
+        { "slug": "xx-large", "name": "Riesig", "size": "3.25rem", "fluid": { "min": "2.3rem", "max": "3.25rem" } },
+        { "slug": "display", "name": "Display", "size": "4.75rem", "fluid": { "min": "2.7rem", "max": "4.75rem" } }
+      ]
+    },
+    "spacing": {
+      "units": ["px", "rem", "%", "vw"],
+      "spacingSizes": [
+        { "slug": "20", "name": "XS", "size": "0.5rem" },
+        { "slug": "30", "name": "S", "size": "1rem" },
+        { "slug": "40", "name": "M", "size": "1.5rem" },
+        { "slug": "50", "name": "L", "size": "clamp(2rem, 1.4rem + 2vw, 3rem)" },
+        { "slug": "60", "name": "XL", "size": "clamp(3rem, 2rem + 4vw, 5.5rem)" },
+        { "slug": "70", "name": "XXL", "size": "clamp(4rem, 2.5rem + 6vw, 8rem)" }
+      ]
+    }
+  },
+  "styles": {
+    "color": { "background": "var(--wp--preset--color--paper)", "text": "var(--wp--preset--color--ink)" },
+    "typography": { "fontFamily": "var(--wp--preset--font-family--body)", "fontSize": "var(--wp--preset--font-size--medium)", "lineHeight": "1.6" },
+    "spacing": { "padding": { "left": "clamp(1rem, 4vw, 2.5rem)", "right": "clamp(1rem, 4vw, 2.5rem)" }, "blockGap": "1.25rem" },
+    "elements": {
+      "heading": { "typography": { "fontFamily": "var(--wp--preset--font-family--display)", "fontWeight": "500", "lineHeight": "1.1", "letterSpacing": "-0.015em" } },
+      "h1": { "typography": { "fontSize": "var(--wp--preset--font-size--xx-large)" } },
+      "h2": { "typography": { "fontSize": "var(--wp--preset--font-size--x-large)" } },
+      "h3": { "typography": { "fontSize": "var(--wp--preset--font-size--large)", "lineHeight": "1.3" } },
+      "link": { "color": { "text": "var(--wp--preset--color--ink)" }, "typography": { "textDecoration": "underline" }, ":hover": { "color": { "text": "var(--wp--preset--color--accent)" } } },
+      "button": {
+        "color": { "background": "var(--wp--preset--color--ink)", "text": "var(--wp--preset--color--paper)" },
+        "border": { "radius": "999px" },
+        "spacing": { "padding": { "top": "0.85rem", "bottom": "0.85rem", "left": "1.6rem", "right": "1.6rem" } },
+        "typography": { "fontWeight": "600", "fontSize": "0.98rem" },
+        ":hover": { "color": { "background": "var(--wp--preset--color--accent)", "text": "#ffffff" } }
+      }
+    },
+    "blocks": {
+      "core/details": { "border": { "bottom": { "color": "var(--wp--preset--color--line)", "width": "1px", "style": "solid" } }, "spacing": { "padding": { "top": "1rem", "bottom": "1rem" } } }
+    }
+  }
+}

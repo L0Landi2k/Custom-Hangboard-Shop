@@ -1,0 +1,17 @@
+{
+  "name": "Hangboard-Shop (Testumgebung)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "forwardPorts": [8080, 8025],
+  "portsAttributes": {
+    "8080": { "label": "Shop", "onAutoForward": "openBrowser" },
+    "8025": { "label": "E-Mails (Mailpit)", "onAutoForward": "silent" }
+  },
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "customizations": {
+    "codespaces": { "openFiles": ["docs/TESTPLAN.md"] }
+  }
+}

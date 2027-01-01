@@ -1,0 +1,8 @@
+{
+  "bestellnummer": "HB-0001",
+  "brett": {"laenge_x": 600, "hoehe_y": 150, "dicke_z": 35, "material": "Buche"},
+  "elemente": [
+    {"typ": "tasche", "name": "Fingerloch", "x": 300, "y": 85, "breite": 100, "hoehe": 32, "tiefe": 20, "eckradius": 8},
+    {"typ": "griffkante", "name": "Griffkante oben", "werkzeug": "201"}
+  ]
+}

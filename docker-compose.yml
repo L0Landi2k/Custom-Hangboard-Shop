@@ -1,0 +1,80 @@
+# Lokale Entwicklungs- und Testumgebung.
+#   cp .env.example .env && docker compose up -d && ./bin/setup.sh
+# Shop:    http://localhost:8080        Admin: http://localhost:8080/wp-admin
+# E-Mails: http://localhost:8025 (Mailpit fängt alle Shop-Mails ab)
+name: hangboard
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${DB_NAME:-wordpress}
+  WORDPRESS_DB_USER: ${DB_USER:-wordpress}
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-wordpress}
+  WORDPRESS_DEBUG: "1"
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WP_ENVIRONMENT_TYPE', 'local' );
+    // Hinter einem Proxy (z. B. GitHub Codespaces) die öffentliche Adresse übernehmen
+    if ( ! empty( $$_SERVER['HTTP_X_FORWARDED_HOST'] ) ) { $$_SERVER['HTTP_HOST'] = $$_SERVER['HTTP_X_FORWARDED_HOST']; }
+    define( 'WP_DEBUG_LOG', true );
+    define( 'WP_DEBUG_DISPLAY', false );
+    define( 'DISALLOW_FILE_EDIT', true );
+    define( 'WP_POST_REVISIONS', 10 );
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-wordpress}
+      MARIADB_USER: ${DB_USER:-wordpress}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-wordpress}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    volumes:
+      - db_daten:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT:-8080}:80"
+    environment: *wp-env
+    volumes:
+      - wp_daten:/var/www/html
+      - ./wp-content/themes/hangboard:/var/www/html/wp-content/themes/hangboard
+      - ./wp-content/plugins/hangboard-shop:/var/www/html/wp-content/plugins/hangboard-shop
+      - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/hangboard.ini:ro
+
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: ["werkzeug"]
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+    volumes:
+      - wp_daten:/var/www/html
+      - ./wp-content/themes/hangboard:/var/www/html/wp-content/themes/hangboard
+      - ./wp-content/plugins/hangboard-shop:/var/www/html/wp-content/plugins/hangboard-shop
+      - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./setup:/setup:ro
+      - ./.cache/plugins:/plugin-zips:ro
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  db_daten:
+  wp_daten:

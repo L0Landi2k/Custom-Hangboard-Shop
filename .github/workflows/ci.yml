@@ -1,0 +1,44 @@
+name: Prüfungen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: PHP-Syntax (Theme, Plugin, Setup)
+        run: |
+          find wp-content setup tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Python-Tests HOPS-Generator
+        run: python -m unittest discover -s tools/hops-generator
+
+      - name: Gleichheit Python ↔ PHP (.hop byte-gleich)
+        run: python tests/parity/run_parity.py 3000
+
+      - name: Gleichheit Browser ↔ Server (Preis, Fräsregeln)
+        run: node tests/parity/konfigurator_parity.js
+
+      - name: JSON-Konfiguration gültig
+        run: |
+          for f in wp-content/plugins/hangboard-shop/config/*.json tools/hops-generator/*.json; do python -m json.tool "$f" > /dev/null || exit 1; done
