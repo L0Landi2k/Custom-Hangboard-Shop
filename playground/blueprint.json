@@ -22,7 +22,7 @@
       "themeData": {
         "resource": "git:directory",
         "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
-        "ref": "claude/project-thread-1w8dmh",
+        "ref": "main",
         "refType": "branch",
         "path": "wp-content/themes/hangboard"
       },
@@ -33,7 +33,7 @@
       "pluginData": {
         "resource": "git:directory",
         "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
-        "ref": "claude/project-thread-1w8dmh",
+        "ref": "main",
         "refType": "branch",
         "path": "wp-content/plugins/hangboard-shop"
       },
@@ -45,7 +45,7 @@
       "filesTree": {
         "resource": "git:directory",
         "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
-        "ref": "claude/project-thread-1w8dmh",
+        "ref": "main",
         "refType": "branch",
         "path": "setup"
       }
@@ -56,7 +56,7 @@
       "filesTree": {
         "resource": "git:directory",
         "url": "https://github.com/L0Landi2k/Custom-Hangboard-Shop",
-        "ref": "claude/project-thread-1w8dmh",
+        "ref": "main",
         "refType": "branch",
         "path": "playground"
       }
